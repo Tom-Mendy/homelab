@@ -37,9 +37,10 @@ harbor.home.tom-mendy.com/proxy-dockerhub/library/alpine:latest
 ## Security and lifecycle
 
 Proxy projects automatically scan artifacts with Trivy, generate SPDX SBOMs,
-and prevent pulls at `high` severity or above. Harbor's 24-hour proxy cache
-expiry and per-project quotas limit unbounded growth. Keep workload
-references pinned by digest whenever possible.
+and prevent pulls at `high` severity or above. Each proxy project retains images
+pulled in the last seven days and runs its retention policy every five minutes.
+Harbor's garbage collection reclaims unreferenced blobs separately. Keep
+workload references pinned by digest whenever possible.
 
 Harbor supports Cosign and Notation verification, but signature enforcement is
 not enabled on public proxy projects because upstream signatures are not

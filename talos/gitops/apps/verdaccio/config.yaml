@@ -1,6 +1,8 @@
 storage: /verdaccio/storage
 plugins: /verdaccio/conf/plugins
 middlewares:
+  audit:
+    enabled: true
   cache-retention: {}
 auth:
   htpasswd:
