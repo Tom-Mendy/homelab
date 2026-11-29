@@ -11,6 +11,7 @@ auth:
 uplinks:
   npmjs:
     url: https://registry.npmjs.org/
+    timeout: 2m
     cache: true
 packages:
   '**':
