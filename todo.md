@@ -98,3 +98,27 @@
 - [ ] Consider extra control-plane/etcd nodes if hardware budget allows.
 - [ ] Benchmark NFS latency/throughput for media, Forgejo, Prometheus.
 - [ ] Review MetalLB/Traefik ingress throughput and failover behavior.
+
+## Phase P3 - Developer package caches
+
+- [x] Cache container images with [Harbor](docs/harbor-proxy-cache.md).
+- [x] Run [Verdaccio](https://www.verdaccio.org/docs/caching/) as a read-only
+      npm proxy over HTTPS on the LAN. Store cached tarballs on an `nfs-k8s` PVC.
+  - [x] Configure the registry in the NixOS workstation's user-level package
+        manager settings. Verify an existing project's lockfile works and repeat
+        the install with an empty client cache to confirm the proxy serves the
+        tarballs without downloading them again. Document how to switch back
+        to the public registry when away from the LAN.
+- [ ] Run [devpi](https://github.com/devpi/devpi/blob/main/doc/quickstart-pypimirror.rst)
+      as a PyPI caching mirror over HTTPS on the LAN, with an `nfs-k8s` PVC.
+      Verify that a second install with an empty client cache reuses the mirror.
+- [ ] Set up a signed [Nix binary cache](https://nix.dev/guides/recipes/add-binary-cache.html)
+      for locally built Nix outputs. Choose the server implementation and verify
+      that the NixOS workstation can fetch a cached build alongside the default
+      `cache.nixos.org` substituter.
+- [ ] Pilot [Kellnr](https://kellnr.io/documentation) as a crates.io proxy over
+      HTTPS on the LAN, with an `nfs-k8s` PVC. Test Cargo source replacement
+      with an existing lockfile and verify cache hits from an empty client cache.
+- [ ] Evaluate [Blaze's shared build cache](https://ix.dev/blaze/learn/sharing)
+      for compiled Rust artifacts. Test reuse of a build between the NixOS
+      workstation and a CI runner.
