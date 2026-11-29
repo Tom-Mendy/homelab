@@ -106,12 +106,50 @@ def configure_project(project, registry_id):
     }
     if registry_id is not None:
         payload["registry_id"] = registry_id
+        payload["retention_days"] = 7
     existing = project_by_name(name)
     if existing is None:
         request("POST", "/api/v2.0/projects", payload, expected=(201, 409))
     else:
         encoded = urllib.parse.quote(name, safe="")
         request("PUT", f"/api/v2.0/projects/{encoded}", payload, expected=(200,))
+    if registry_id is not None:
+        configure_proxy_retention(name)
+
+
+def configure_proxy_retention(name):
+    project = project_by_name(name)
+    if not project or not project.get("registry_id"):
+        raise RuntimeError(f"{name} is not a proxy cache project")
+
+    policy = {
+        "algorithm": "or",
+        "scope": {"level": "project", "ref": project["project_id"]},
+        "trigger": {"kind": "Schedule", "settings": {"cron": "0 */5 * * * *"}},
+        "rules": [
+            {
+                "id": 1,
+                "priority": 1,
+                "action": "retain",
+                "template": "nDaysSinceLastPull",
+                "params": {"nDaysSinceLastPull": 7},
+                "scope_selectors": {
+                    "repository": [{"kind": "doublestar", "decoration": "repoMatches", "pattern": "**"}]
+                },
+                "tag_selectors": [{"kind": "doublestar", "decoration": "matches", "pattern": "**"}],
+            }
+        ],
+    }
+    retention_id = project["metadata"].get("retention_id")
+    if not retention_id:
+        request("POST", "/api/v2.0/retentions", policy, expected=(201,))
+        return
+
+    path = f"/api/v2.0/retentions/{int(retention_id)}"
+    _, current = request("GET", path, expected=(200,))
+    if (current["rules"] != policy["rules"] or
+            current["trigger"]["settings"].get("cron") != policy["trigger"]["settings"]["cron"]):
+        request("PUT", path, policy, expected=(200,))
 
 
 wait_for_harbor()

@@ -40,9 +40,6 @@ spec:
           image: verdaccio/verdaccio:7.1.2@sha256:4addf64c2fd5f86e963444e8a482d7cd20cd2243e01470d548bdb23d0cd609de
           command: [verdaccio]
           args: [--config, /verdaccio/conf/config.yaml, --listen, '0.0.0.0:4873']
-          env:
-            - name: VERDACCIO_PUBLIC_URL
-              value: https://verdaccio.home.tom-mendy.com
           ports:
             - name: http
               containerPort: 4873
@@ -81,6 +78,11 @@ spec:
         - name: config
           configMap:
             name: verdaccio-config
+            items:
+              - key: config.yaml
+                path: config.yaml
+              - key: cache-retention.js
+                path: plugins/verdaccio-cache-retention/index.js
         - name: storage
           persistentVolumeClaim:
             claimName: verdaccio-storage

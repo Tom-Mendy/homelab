@@ -8,3 +8,4 @@ configMapGenerator:
   - name: verdaccio-config
     files:
       - config.yaml
+      - cache-retention.js
