@@ -41,6 +41,8 @@ spec:
               value: {{ .Values.rootUrl | quote }}
             - name: FORGEJO__server__SSH_DOMAIN
               value: {{ .Values.sshDomain | quote }}
+            - name: FORGEJO__repository__USE_COMPAT_SSH_URI
+              value: "false"
             {{- if eq .Values.database.type "postgres" }}
             - name: FORGEJO__database__DB_TYPE
               value: postgres
