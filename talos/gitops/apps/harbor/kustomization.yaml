@@ -8,6 +8,7 @@
     "storage.json",
     "repository.json",
     "release.json",
-    "internal-http-bridge.json"
+    "internal-http-bridge.json",
+    "dockerhub-mirror.yaml"
   ]
 }
