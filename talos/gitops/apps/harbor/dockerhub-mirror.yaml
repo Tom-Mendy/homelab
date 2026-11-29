@@ -30,6 +30,13 @@ spec:
                 name: harbor-core
                 port:
                   number: 80
+          - path: /service/token
+            pathType: Exact
+            backend:
+              service:
+                name: harbor-core
+                port:
+                  number: 80
   tls:
     - hosts:
         - docker-cache.home.tom-mendy.com

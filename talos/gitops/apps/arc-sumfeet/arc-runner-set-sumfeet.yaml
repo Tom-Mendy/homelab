@@ -25,6 +25,19 @@ spec:
   chartRef:
     kind: OCIRepository
     name: arc-runner-set-sumfeet
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: AutoscalingRunnerSet
+              name: arc-runner-set-sumfleet-tom
+            patch: |
+              - op: test
+                path: /spec/template/spec/initContainers/1/name
+                value: dind
+              - op: add
+                path: /spec/template/spec/initContainers/1/args/-
+                value: --registry-mirror=https://docker-cache.home.tom-mendy.com
   values:
     containerMode:
       type: dind
