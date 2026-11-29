@@ -213,7 +213,10 @@ def upgrade(apply, kube_marker):
             raise RuntimeError(f"{name} did not boot into {tag(talos_target)}")
 
     if kube_pending:
-        args = [*TALOS, "upgrade-k8s", "-n", NODES["node1"], "--to", tag(kube_target)[1:]]
+        args = [
+            *TALOS, "upgrade-k8s", "-n", NODES["node1"], "--to", tag(kube_target)[1:],
+            "--manifests-no-prune",
+        ]
         run([*args, "--dry-run", "--pre-pull-images=false"], timeout=300)
         pending_file = kube_marker.with_suffix(".tmp")
         pending_file.write_text(tag(kube_target) + "\n")

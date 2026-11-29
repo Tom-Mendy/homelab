@@ -13,7 +13,9 @@ upgrades run one node at a time with normal Pod eviction. The script checks
 cluster health and CloudNativePG replica recovery after every node before
 starting the next one. It then runs a Kubernetes upgrade plan and applies the
 cluster-wide upgrade through node1. If a Kubernetes upgrade is interrupted, the
-next run retries that target before advancing further.
+next run retries that target before advancing further. Bootstrap manifest
+pruning is disabled during unattended upgrades. Plan and review any cleanup
+of obsolete resources separately.
 
 ```sh
 python3 scripts/upgrade-talos-cluster.py
