@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   instances: {{ .Values.cluster.instances }}
+  affinity:
+    podAntiAffinityType: required
   imageName: {{ .Values.cluster.imageName }}
   storage:
     size: {{ .Values.cluster.storage.size }}

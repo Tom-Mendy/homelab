@@ -5,6 +5,8 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   instances: {{ .Values.openwebuiPostgres.instances }}
+  affinity:
+    podAntiAffinityType: required
   imageName: {{ .Values.openwebuiPostgres.imageName }}
   storage:
     size: {{ .Values.openwebuiPostgres.storage.size }}

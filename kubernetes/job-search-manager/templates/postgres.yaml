@@ -6,7 +6,9 @@ metadata:
   annotations:
     helm.sh/resource-policy: keep
 spec:
-  instances: 1
+  instances: 2
+  affinity:
+    podAntiAffinityType: required
   imageName: {{ .Values.database.image }}
   storage:
     size: {{ .Values.database.storage }}
