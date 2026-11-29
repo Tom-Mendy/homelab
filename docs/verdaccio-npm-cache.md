@@ -32,7 +32,5 @@ stale tarballs before serving requests and sweeps the cache every five minutes.
 Package metadata can remain after the tarballs expire. The PVC size is a request,
 so use NAS quotas or monitor directory growth to manage storage consumption.
 
-The Sumfeet canary runner uses `http://verdaccio.verdaccio.svc.cluster.local:4873/`
-as its npm and Bun registry. Sumfeet routes one in five eligible workflow runs
-to the canary after the workflow change is merged. Set the repository variable
-`HOMELAB_CACHE_CANARY_DISABLED` to `true` to route those jobs back to the control.
+The existing Sumfeet runner sets `NPM_CONFIG_REGISTRY` to
+`http://verdaccio.verdaccio.svc.cluster.local:4873/` for npm and Bun.

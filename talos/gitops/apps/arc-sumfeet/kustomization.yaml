@@ -3,5 +3,4 @@ kind: Kustomization
 resources:
   - arc.yaml
   - arc-runner-set-sumfeet.yaml
-  - arc-runner-set-cache.yaml
   - infisical.yaml

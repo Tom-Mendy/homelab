@@ -25,6 +25,19 @@ spec:
   chartRef:
     kind: OCIRepository
     name: arc-runner-set-sumfeet
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: AutoscalingRunnerSet
+              name: arc-runner-set-sumfleet-tom
+            patch: |
+              - op: test
+                path: /spec/template/spec/initContainers/1/name
+                value: dind
+              - op: add
+                path: /spec/template/spec/initContainers/1/args/-
+                value: --registry-mirror=https://harbor.home.tom-mendy.com/proxy-dockerhub
   values:
     containerMode:
       type: dind
@@ -43,9 +56,22 @@ spec:
       spec:
         containers:
           - command:
-              - /home/runner/run.sh
+              - /bin/bash
+              - -ec
+              - |
+                mkdir -p "$BUILDX_CONFIG"
+                cat > "$BUILDX_CONFIG/buildkitd.default.toml" <<'EOF'
+                [registry."docker.io"]
+                  mirrors = ["harbor.home.tom-mendy.com/proxy-dockerhub"]
+                EOF
+                exec /home/runner/run.sh
             image: harbor.home.tom-mendy.com/runners/sumfeet-actions-runner@sha256:90e45f1551f4c7a617b1838c97f70695e2c8bc05759a823ec03a824654760b62
             name: runner
+            env:
+              - name: NPM_CONFIG_REGISTRY
+                value: http://verdaccio.verdaccio.svc.cluster.local:4873/
+              - name: BUILDX_CONFIG
+                value: /home/runner/.docker/buildx
             resources:
               limits:
                 cpu: '4'
