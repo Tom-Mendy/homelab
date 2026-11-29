@@ -1,0 +1,23 @@
+storage: /verdaccio/storage
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: -1
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    cache: true
+packages:
+  '**':
+    access: $all
+    publish: []
+    unpublish: []
+    proxy: npmjs
+web:
+  enable: false
+server:
+  hidePingLogs: true
+log:
+  type: stdout
+  format: json
+  level: http
