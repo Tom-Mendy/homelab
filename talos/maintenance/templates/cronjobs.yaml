@@ -1,0 +1,119 @@
+{{- $namespace := .Release.Namespace }}
+{{- range $target, $hour := dict "node1" 4 "node2" 5 "node3" 6 "kubernetes" 7 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: upgrade-{{ $target }}
+  namespace: {{ $namespace }}
+spec:
+  schedule: "45 {{ $hour }} * * 0"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  suspend: {{ $.Values.suspend }}
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3240
+      template:
+        spec:
+          serviceAccountName: cluster-maintenance
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+{{- if ne $target "kubernetes" }}
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchFields:
+                      - key: metadata.name
+                        operator: NotIn
+                        values: [{{ $target }}]
+{{- end }}
+          containers:
+            - name: upgrade
+              image: docker.io/library/python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+              command: [/bin/sh, -ec]
+              args:
+                - |
+                  cp /tools/talos/talosctl /tools/kube/bin/kubectl /work/
+                  chmod 755 /work/talosctl /work/kubectl
+                  export PATH="/work:$PATH"
+                  exec python3 -u /scripts/upgrade.py "$@"
+                - upgrade
+                - {{ $target }}
+                - --apply
+              env:
+                - name: HOME
+                  value: /work
+                - name: TMPDIR
+                  value: /work
+                - name: TALOSCONFIG
+                  value: /var/run/secrets/talos.dev/config
+                - name: POD_UID
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.uid
+                - name: POD_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: NODE_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: spec.nodeName
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  memory: 256Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                - name: tools-talos
+                  mountPath: /tools/talos
+                  readOnly: true
+                - name: tools-kube
+                  mountPath: /tools/kube
+                  readOnly: true
+                - name: talos-secrets
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+                - name: script
+                  mountPath: /scripts
+                  readOnly: true
+          volumes:
+            - name: work
+              emptyDir:
+                sizeLimit: 200Mi
+            - name: tools-talos
+              image:
+                reference: ghcr.io/siderolabs/talosctl:v1.14.6@sha256:82c9a9985fc7292a222e680414c65955ac0566db588b84d88f620b05d16b1d5b
+                pullPolicy: IfNotPresent
+            - name: tools-kube
+              image:
+                reference: registry.k8s.io/kubectl:v1.36.6@sha256:0650805141538d13ccbb6bb9e0dd647bc415bc002898357970211c4d47224396
+                pullPolicy: IfNotPresent
+            - name: talos-secrets
+              secret:
+                secretName: cluster-maintenance-talos
+                defaultMode: 0440
+            - name: script
+              configMap:
+                name: cluster-maintenance-script
+{{- end }}

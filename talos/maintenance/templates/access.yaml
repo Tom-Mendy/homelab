@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cluster-maintenance
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: talos.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: cluster-maintenance-talos
+  namespace: {{ .Release.Namespace }}
+spec:
+  roles:
+    - os:admin
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-maintenance-state
+  namespace: {{ .Release.Namespace }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-maintenance-script
+  namespace: {{ .Release.Namespace }}
+data:
+  upgrade.py: |
+{{ .Files.Get "upgrade.py" | indent 4 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: talos-cluster-maintenance
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "pods"]
+    verbs: ["list"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["clusters"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: talos-cluster-maintenance
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: talos-cluster-maintenance
+subjects:
+  - kind: ServiceAccount
+    name: cluster-maintenance
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cluster-maintenance
+  namespace: {{ .Release.Namespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["cluster-maintenance-state"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cluster-maintenance
+  namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cluster-maintenance
+subjects:
+  - kind: ServiceAccount
+    name: cluster-maintenance
+    namespace: {{ .Release.Namespace }}

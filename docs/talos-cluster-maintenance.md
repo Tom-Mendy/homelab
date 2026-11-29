@@ -1,32 +1,47 @@
 # Talos cluster maintenance
 
-`homelab-cluster-upgrade.timer` runs on the NixOS administration workstation
-every Sunday at 04:45 Europe/Paris. The user systemd manager runs while logged
-out. A missed run catches up the next time the workstation starts. The
-workstation needs LAN access to all three Talos endpoints and the Kubernetes API.
-The unit uses the existing homelab Talos and Kubernetes configuration files.
+The `talos-maintenance` namespace runs four Kubernetes CronJobs on the Talos
+nodes each Sunday, in the Europe/Paris timezone.
 
-The [upgrade script](../scripts/upgrade-talos-cluster.py) tracks stable patch
-releases within the running Talos and Kubernetes minor branches. Review the
-support matrix and release notes before advancing either minor branch. Talos
-upgrades run one node at a time with normal Pod eviction. The script checks
-cluster health and CloudNativePG replica recovery after every node before
-starting the next one. It then runs a Kubernetes upgrade plan and applies the
-cluster-wide upgrade through node1. If a Kubernetes upgrade is interrupted, the
-next run retries that target before advancing further. Bootstrap manifest
-pruning is disabled during unattended upgrades. Plan and review any cleanup
-of obsolete resources separately.
+| Time | Job |
+| --- | --- |
+| 04:45 | Upgrade Talos on node1 |
+| 05:45 | Upgrade Talos on node2 |
+| 06:45 | Upgrade Talos on node3 |
+| 07:45 | Upgrade Kubernetes across the cluster |
+
+Each Talos job runs on a different node from the one it reboots. The jobs use
+a shared lock in Kubernetes and check etcd, the control plane, and PostgreSQL
+replicas before and after applying updates. Kubernetes waits for all three
+nodes to run the latest stable Talos patch. The jobs track stable patch
+releases within the installed minor branches. Advance minor releases through
+a separate maintenance window after reviewing release notes and compatibility.
+
+The chart lives at [talos/maintenance](../talos/maintenance). Talos supplies and
+rotates its API credentials through a Talos ServiceAccount in the maintenance
+namespace. Kubernetes RBAC gives the job's Kubernetes ServiceAccount read
+access for health checks and write access to the maintenance state ConfigMap.
+Restrict Pod, Job, Secret, and Talos ServiceAccount management in this namespace
+to trusted operators. The Talos credential has permission to upgrade the cluster.
+
+## Operations
+
+On a rebuilt cluster, create the dedicated namespace, apply the bundled
+`talos-api-access.yaml` machine config patch with `--mode=no-reboot` on
+each control-plane node, and wait for the `serviceaccounts.talos.dev` CRD.
+Install the chart with the following command from the repository root.
 
 ```sh
-python3 scripts/upgrade-talos-cluster.py
-systemctl --user list-timers homelab-cluster-upgrade.timer
-journalctl --user -u homelab-cluster-upgrade.service
+helm upgrade --install cluster-maintenance talos/maintenance \
+  --namespace talos-maintenance
+kubectl -n talos-maintenance get cronjobs,jobs
+kubectl -n talos-maintenance logs job/JOB_NAME
 ```
 
-Run the Python command to see the selected versions. To pause maintenance, stop
-the timer. To retry after resolving a failed health check, start the service.
-The lock coordinates invocations on this workstation. Pause the timer before
-starting separate manual maintenance.
+Set `--set suspend=true` on the Helm release before starting manual
+maintenance. Suspension blocks new schedules. Check for running jobs before
+starting a manual upgrade. A failed Kubernetes upgrade records its target for
+the next run. Bootstrap manifest pruning is disabled during unattended upgrades.
 
 ## PostgreSQL during node maintenance
 
@@ -39,7 +54,7 @@ backups remain necessary.
 A drain can fail with a rate-limiter deadline after repeated API eviction
 denials. Check PodDisruptionBudgets and the database's Ready replicas before
 retrying. If a node is cordoned alongside another control-plane failure, check
-etcd on all three nodes before rebooting either node. Check the workload
+etcd on all three nodes before rebooting either node. Check workload
 distribution if probes time out after a reboot. During the initial rollout,
-node1 recovered its etcd and kubelet health after its workloads moved to node2
+node1 recovered etcd and kubelet health after its workloads moved to node2
 and node3.

@@ -2,26 +2,28 @@
 """Apply stable patch releases to the homelab control plane."""
 
 import argparse
-import fcntl
 import json
 import os
 import re
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 NODES = {"node1": "10.0.0.21", "node2": "10.0.0.22", "node3": "10.0.0.23"}
 ENDPOINTS = ",".join(NODES.values())
-TALOS = ["talosctl", "--context", "homelab-talos", "--endpoints", ENDPOINTS]
-KUBE = ["kubectl", "--context", "talos-homelab", "--request-timeout=20s"]
+TALOS = ["talosctl", "--endpoints", ENDPOINTS]
+KUBE = ["kubectl", "--request-timeout=20s"]
+STATE = "cluster-maintenance-state"
 SCHEMATIC = "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba"
 VERSION = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 
 
-def run(args, *, capture=False, timeout=60):
+def run(args, *, capture=False, timeout=60, stdin=None):
     return subprocess.run(
-        args, check=True, text=True, capture_output=capture, timeout=timeout
+        args, check=True, text=True, stdout=subprocess.PIPE if capture else None,
+        timeout=timeout, input=stdin,
     ).stdout
 
 
@@ -177,72 +179,139 @@ def check_schematic(address):
     raise RuntimeError(f"Unexpected Image Factory schematic on {address}")
 
 
-def upgrade(apply, kube_marker):
+def state():
+    return kube_json("-n", os.environ["POD_NAMESPACE"], "get", "configmap", STATE)
+
+
+def save_state(config, data):
+    config["data"] = data
+    run([*KUBE, "replace", "-f", "-"], stdin=json.dumps(config))
+
+
+@contextmanager
+def maintenance_lock():
+    config = state()
+    data = config.get("data", {})
+    if int(data.get("lockUntil", "0")) > time.time():
+        raise RuntimeError(f"Another maintenance job holds the lock: {data.get('holder')}")
+    uid = os.environ["POD_UID"]
+    # A crashed Job cannot outlive its active deadline. Wait longer before
+    # allowing a different Job to move the next node.
+    data.update(holder=uid, lockUntil=str(int(time.time()) + 7200))
+    save_state(config, data)
+    try:
+        yield
+    finally:
+        config = state()
+        data = config["data"]
+        if data.get("holder") == uid:
+            del data["holder"]
+            del data["lockUntil"]
+            save_state(config, data)
+
+
+def node_upgrade(target, current, desired, apply):
+    address = NODES[target]
+    check_schematic(address)
+    print(f"{target} running {tag(current)}, latest patch {tag(desired)}")
+    if not apply or current == desired:
+        return
+    if os.environ["NODE_NAME"] == target:
+        raise RuntimeError("The maintenance Pod is running on the node selected for reboot")
+    image = f"factory.talos.dev/metal-installer/{SCHEMATIC}:{tag(desired)}"
+    run([
+        *TALOS, "upgrade", "-n", address, "--image", image, "--wait",
+        "--drain-timeout", "15m", "--timeout", "35m",
+    ], timeout=2400)
+    check_health()
+    installed, _ = installed_versions(inventory())
+    if installed[target] != desired:
+        raise RuntimeError(f"{target} did not boot into {tag(desired)}")
+
+
+def kubernetes_upgrade(versions, apply):
+    branch = minor(versions)
+    config = state()
+    data = config.get("data", {})
+    pending = data.get("pendingKubernetes")
+    target = version(pending) if pending else latest_kubernetes(branch)
+    if target[:2] != branch or target < max(versions.values()):
+        raise RuntimeError("Kubernetes target conflicts with the running version")
+    target_tag = tag(target)
+    print(f"Kubernetes {target_tag}: {'pending' if pending or min(versions.values()) < target else 'up to date'}")
+    if not pending and min(versions.values()) == target:
+        return
+    args = [
+        *TALOS, "upgrade-k8s", "-n", NODES["node1"], "--to", target_tag[1:],
+        "--manifests-no-prune",
+    ]
+    run([*args, "--dry-run", "--pre-pull-images=false"], timeout=300)
+    if not apply:
+        return
+    data["pendingKubernetes"] = target_tag
+    save_state(config, data)
+    run(args, timeout=2400)
+    check_health()
+    _, current = installed_versions(inventory())
+    if any(number != target for number in current.values()):
+        raise RuntimeError(f"Kubelets did not all reach {target_tag}")
+    config = state()
+    del config["data"]["pendingKubernetes"]
+    save_state(config, config["data"])
+
+
+def upgrade(target, apply):
     talos, kubernetes = installed_versions(inventory())
     talos_target = latest_talos(minor(talos))
-    kube_target = latest_kubernetes(minor(kubernetes))
-    if talos_target < max(talos.values()) or kube_target < max(kubernetes.values()):
-        raise RuntimeError("A release endpoint returned a version older than the running cluster")
-    pending = [name for name, current in talos.items() if current < talos_target]
-    if kube_marker.exists():
-        interrupted = version(kube_marker.read_text().strip())
-        if interrupted[:2] != minor(kubernetes) or interrupted < max(kubernetes.values()):
-            raise RuntimeError("Interrupted Kubernetes upgrade conflicts with the running version")
-        kube_target = interrupted
-    kube_pending = kube_marker.exists() or any(
-        current < kube_target for current in kubernetes.values()
-    )
-    print(f"Talos {tag(talos_target)}: {', '.join(pending) or 'up to date'}", flush=True)
-    print(f"Kubernetes {tag(kube_target)}: {'pending' if kube_pending else 'up to date'}", flush=True)
-    if not apply or not (pending or kube_pending):
-        return
-
-    for name in pending:
-        check_schematic(NODES[name])
+    if talos_target < max(talos.values()):
+        raise RuntimeError("The Talos release endpoint returned a downgrade")
     check_health()
-    image = f"factory.talos.dev/metal-installer/{SCHEMATIC}:{tag(talos_target)}"
-    for name in pending:
-        print(f"Upgrading Talos on {name}", flush=True)
-        run([
-            *TALOS, "upgrade", "-n", NODES[name], "--image", image, "--wait",
-            "--drain-timeout", "15m", "--timeout", "35m",
-        ], timeout=2400)
-        check_health()
-        current, _ = installed_versions(inventory())
-        if current[name] != talos_target:
-            raise RuntimeError(f"{name} did not boot into {tag(talos_target)}")
+    if target in NODES:
+        node_upgrade(target, talos[target], talos_target, apply)
+    else:
+        if apply and any(current != talos_target for current in talos.values()):
+            raise RuntimeError(f"Finish rolling out Talos {tag(talos_target)} before Kubernetes")
+        kubernetes_upgrade(kubernetes, apply)
 
-    if kube_pending:
-        args = [
-            *TALOS, "upgrade-k8s", "-n", NODES["node1"], "--to", tag(kube_target)[1:],
-            "--manifests-no-prune",
-        ]
-        run([*args, "--dry-run", "--pre-pull-images=false"], timeout=300)
-        pending_file = kube_marker.with_suffix(".tmp")
-        pending_file.write_text(tag(kube_target) + "\n")
-        pending_file.replace(kube_marker)
-        run(args, timeout=3600)
-        check_health()
-        _, current = installed_versions(inventory())
-        if any(number != kube_target for number in current.values()):
-            raise RuntimeError(f"Kubelets did not all reach {tag(kube_target)}")
-        kube_marker.unlink()
+
+def configure_kubectl():
+    credentials = Path("/var/run/secrets/kubernetes.io/serviceaccount")
+    config = {
+        "apiVersion": "v1",
+        "kind": "Config",
+        "clusters": [{
+            "name": "in-cluster",
+            "cluster": {
+                "server": "https://kubernetes.default.svc",
+                "certificate-authority": str(credentials / "ca.crt"),
+            },
+        }],
+        "users": [{
+            "name": "maintenance",
+            "user": {"tokenFile": str(credentials / "token")},
+        }],
+        "contexts": [{
+            "name": "maintenance",
+            "context": {"cluster": "in-cluster", "user": "maintenance"},
+        }],
+        "current-context": "maintenance",
+    }
+    path = Path("/work/kubeconfig")
+    path.write_text(json.dumps(config))
+    KUBE.extend(["--kubeconfig", str(path)])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("target", choices=[*NODES, "kubernetes"])
     parser.add_argument("--apply", action="store_true", help="apply updates; default shows the plan")
     args = parser.parse_args()
-    state_home = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state"))
-    state = state_home / "homelab-cluster-upgrade"
-    kube_marker = state / "kubernetes-in-progress"
-    if not args.apply:
-        upgrade(False, kube_marker)
-        return
-    state.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with (state / "upgrade.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        upgrade(True, kube_marker)
+    configure_kubectl()
+    if args.apply:
+        with maintenance_lock():
+            upgrade(args.target, True)
+    else:
+        upgrade(args.target, False)
 
 
 if __name__ == "__main__":
