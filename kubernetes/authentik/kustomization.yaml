@@ -21,5 +21,6 @@ configMapGenerator:
       - 80-infisical.yaml=blueprints/80-infisical.yaml
       - 90-harbor.yaml=blueprints/90-harbor.yaml
       - 95-synology.yaml=blueprints/95-synology.yaml
+      - 96-wakapi.yaml=blueprints/96-wakapi.yaml
 generatorOptions:
   disableNameSuffixHash: true
