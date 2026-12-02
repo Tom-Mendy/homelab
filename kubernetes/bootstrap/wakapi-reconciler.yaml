@@ -48,6 +48,10 @@ spec:
   path: ./kubernetes/gitops/apps/wakapi
   serviceAccountName: talos-wakapi-reconciler
   prune: false
+  healthCheckExprs:
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      current: "has(status.conditions) && status.conditions.exists(c, c.type == 'Ready' && c.status == 'True')"
   healthChecks:
     - apiVersion: apps/v1
       kind: Deployment
