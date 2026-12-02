@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-postgres-backups
+  namespace: media
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: nfs-k8s
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: radarr-postgres-backup
+  namespace: media
+spec:
+  schedule: "35 2 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 900
+      backoffLimit: 1
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 26
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: ghcr.io/cloudnative-pg/postgresql:17.11@sha256:70664ebcfa1100361b5bdc28bbf06fdbe08db2dc4ad7bd14de33c5e05fe8ea8e
+              command: ["/bin/sh", "-ec"]
+              args:
+                - |
+                  umask 077
+                  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+                  stage=$(mktemp -d /backups/.radarr.XXXXXX)
+                  trap 'rm -rf "$stage"' EXIT
+                  for database in radarr_main radarr_log; do
+                    archive="$stage/$database.dump"
+                    pg_dump --no-password --format=custom --file="$archive" "$database"
+                    pg_restore --list "$archive" >/dev/null
+                  done
+                  mv "$stage" "/backups/radarr-$stamp"
+                  find /backups -mindepth 1 -maxdepth 1 -type d -name 'radarr-*' -mtime +30 -exec rm -rf {} +
+              env:
+                - {name: PGHOST, value: radarr-postgres-rw}
+                - {name: PGUSER, value: radarr}
+                - {name: PGSSLMODE, value: require}
+                - {name: PGCONNECT_TIMEOUT, value: "10"}
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: radarr-postgres-app
+                      key: password
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "1", memory: 256Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - {name: backups, mountPath: /backups}
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: radarr-postgres-backups

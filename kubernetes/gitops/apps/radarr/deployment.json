@@ -49,6 +49,40 @@
               {
                 "name": "RADARR__AUTH__REQUIRED",
                 "value": "Enabled"
+              },
+              {
+                "name": "RADARR__POSTGRES__HOST",
+                "value": "radarr-postgres-rw"
+              },
+              {
+                "name": "RADARR__POSTGRES__PORT",
+                "value": "5432"
+              },
+              {
+                "name": "RADARR__POSTGRES__MAINDB",
+                "value": "radarr_main"
+              },
+              {
+                "name": "RADARR__POSTGRES__LOGDB",
+                "value": "radarr_log"
+              },
+              {
+                "name": "RADARR__POSTGRES__USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "radarr-postgres-app",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "RADARR__POSTGRES__PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "radarr-postgres-app",
+                    "key": "password"
+                  }
+                }
               }
             ],
             "image": "lscr.io/linuxserver/radarr@sha256:adb6c09d6b729ea5e642c99cea35af72702ef476bf4763f153299ac5db9f0b4f",

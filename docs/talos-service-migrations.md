@@ -78,3 +78,16 @@ Six samples spaced one minute apart over 301 seconds confirmed stable health,
 public Authentik redirection, and exclusive Garage access. The app and Garage
 remained Ready 1/1 with zero restarts, Ubuntu writers stayed at zero, and no new
 LMDB contention appeared.
+
+## Radarr database cutover
+
+On 2026-12-02 Radarr moved from SQLite to CloudNativePG 17 on `nfs-k8s`.
+The stopped-writer backups passed SQLite integrity checks. After import,
+row counts matched for 40 main tables and both log tables. The original
+SQLite files remain on the existing Radarr config PVC.
+
+The `radarr-postgres-backup` CronJob dumps both databases daily and retains
+30 days of archives on `radarr-postgres-backups`. The first manual job
+completed. To roll back, suspend the Radarr Flux Kustomization, stop the
+PostgreSQL-backed deployment, and account for writes since cutover before
+restarting the SQLite configuration.
