@@ -12,6 +12,7 @@
       "kind": "Role",
       "metadata": { "name": "talos-atuin-reconciler", "namespace": "atuin" },
       "rules": [
+        { "apiGroups": ["postgresql.cnpg.io"], "resources": ["clusters"], "verbs": ["get", "list", "watch", "create", "update", "patch"] },
         { "apiGroups": ["apps"], "resources": ["deployments"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },
         { "apiGroups": [""], "resources": ["services", "persistentvolumeclaims"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },
         { "apiGroups": ["networking.k8s.io"], "resources": ["ingresses"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },
@@ -41,7 +42,7 @@
         "serviceAccountName": "talos-atuin-reconciler",
         "prune": true,
         "healthChecks": [
-          { "apiVersion": "apps/v1", "kind": "Deployment", "name": "postgres", "namespace": "atuin" },
+          { "apiVersion": "postgresql.cnpg.io/v1", "kind": "Cluster", "name": "atuin-postgres19", "namespace": "atuin" },
           { "apiVersion": "apps/v1", "kind": "Deployment", "name": "atuin", "namespace": "atuin" }
         ],
         "wait": true

@@ -99,3 +99,20 @@ Synology failure domain as the database volumes.
 To roll back, suspend the app's Flux Kustomization and stop the
 PostgreSQL-backed deployment. Account for writes since cutover before
 restarting the SQLite configuration.
+
+## Atuin and Vaultwarden PostgreSQL 19 cutover
+
+Atuin and Vaultwarden use dedicated two-instance CloudNativePG 19 clusters on
+`nfs-k8s`. Each app uses the operator-generated connection URI. Vaultwarden's
+encrypted backup job uses a PostgreSQL 19 client against the new read-write
+service.
+
+For the cutover, stop each application before taking a logical dump, restore
+with the application role as owner, and compare row counts before restarting
+the application. Keep the PostgreSQL 16 deployments scaled to zero and their
+PVCs available for rollback.
+
+To roll back, suspend the application Kustomization and stop the app before
+switching its connection back. Account for writes accepted by PostgreSQL 19
+since cutover before reopening the PostgreSQL 16-backed app. A PostgreSQL 19
+data directory cannot be used with a PostgreSQL 16 server.

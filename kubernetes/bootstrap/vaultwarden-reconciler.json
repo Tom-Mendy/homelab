@@ -12,6 +12,7 @@
       "kind": "Role",
       "metadata": { "name": "talos-vaultwarden-reconciler", "namespace": "vaultwarden" },
       "rules": [
+        { "apiGroups": ["postgresql.cnpg.io"], "resources": ["clusters"], "verbs": ["get", "list", "watch", "create", "update", "patch"] },
         { "apiGroups": ["apps"], "resources": ["deployments"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },
         { "apiGroups": [""], "resources": ["services", "persistentvolumeclaims", "configmaps"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },
         { "apiGroups": ["batch"], "resources": ["cronjobs"], "verbs": ["get", "list", "watch", "create", "update", "patch", "delete"] },

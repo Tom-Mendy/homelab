@@ -13,7 +13,7 @@
         }
       },
       "spec": {
-        "replicas": 1,
+        "replicas": 0,
         "strategy": {
           "type": "Recreate"
         },
@@ -167,8 +167,8 @@
                     "name": "ATUIN_DB_URI",
                     "valueFrom": {
                       "secretKeyRef": {
-                        "name": "atuin-secrets",
-                        "key": "ATUIN_DB_URI"
+                        "name": "atuin-postgres19-app",
+                        "key": "uri"
                       }
                     }
                   },

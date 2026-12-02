@@ -68,7 +68,7 @@ spec:
                   mountPath: /tools
           containers:
             - name: backup
-              image: postgres:16.15@sha256:1a6ab3f5345eb6dbe04a1349529caabdb0ab09293a09590fad07b2246bfa4b54
+              image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
               imagePullPolicy: IfNotPresent
               command: ["/bin/bash", "-euo", "pipefail", "-c"]
               args:
@@ -97,7 +97,7 @@ spec:
                     -name '????????T??????Z' -mtime +30 -exec rm -rf -- {} +
               env:
                 - name: PGHOST
-                  value: vaultwarden-postgres
+                  value: vaultwarden-postgres19-rw
                 - name: PGPORT
                   value: "5432"
                 - name: PGUSER
@@ -107,8 +107,8 @@ spec:
                 - name: PGPASSWORD
                   valueFrom:
                     secretKeyRef:
-                      name: vaultwarden-postgres
-                      key: POSTGRES_PASSWORD
+                      name: vaultwarden-postgres19-app
+                      key: password
                 - name: BACKUP_AGE_RECIPIENT
                   valueFrom:
                     configMapKeyRef:
