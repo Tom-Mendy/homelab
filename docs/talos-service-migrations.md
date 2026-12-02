@@ -79,15 +79,23 @@ public Authentik redirection, and exclusive Garage access. The app and Garage
 remained Ready 1/1 with zero restarts, Ubuntu writers stayed at zero, and no new
 LMDB contention appeared.
 
-## Radarr database cutover
+## SQLite to CloudNativePG cutover
 
-On 2026-12-02 Radarr moved from SQLite to CloudNativePG 17 on `nfs-k8s`.
-The stopped-writer backups passed SQLite integrity checks. After import,
-row counts matched for 40 main tables and both log tables. The original
-SQLite files remain on the existing Radarr config PVC.
+On 2026-12-02 Grafana, Prowlarr, Radarr, and Sonarr moved to dedicated
+CloudNativePG 17 clusters. Each cluster runs two instances on distinct nodes
+with `nfs-k8s` storage. The original SQLite files remain on the app PVCs.
 
-The `radarr-postgres-backup` CronJob dumps both databases daily and retains
-30 days of archives on `radarr-postgres-backups`. The first manual job
-completed. To roll back, suspend the Radarr Flux Kustomization, stop the
-PostgreSQL-backed deployment, and account for writes since cutover before
+| Application | Verified import |
+| --- | --- |
+| Grafana | Row counts matched across 90 tables. The import converted four timestamp fields to PostgreSQL format. |
+| Prowlarr | Row counts matched across 19 main tables and two log tables after recovery. The damaged `IndexerStatus` table yielded no rows. |
+| Radarr | Row counts matched across 40 main tables and two log tables. |
+| Sonarr | Row counts matched across 37 main tables and two log tables after recovery. One damaged scheduled-task timestamp was corrected. |
+
+The `*-postgres-backup` CronJobs dump the databases daily and retain 30 days
+of archives on app-specific `nfs-k8s` PVCs. The backup PVCs share the same
+Synology failure domain as the database volumes.
+
+To roll back, suspend the app's Flux Kustomization and stop the
+PostgreSQL-backed deployment. Account for writes since cutover before
 restarting the SQLite configuration.

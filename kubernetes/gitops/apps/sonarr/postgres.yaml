@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: sonarr-postgres
+  namespace: media
+spec:
+  instances: 2
+  affinity:
+    podAntiAffinityType: required
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11@sha256:70664ebcfa1100361b5bdc28bbf06fdbe08db2dc4ad7bd14de33c5e05fe8ea8e
+  storage:
+    size: 5Gi
+    storageClass: nfs-k8s
+  bootstrap:
+    initdb:
+      database: sonarr_main
+      owner: sonarr
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sonarr-log
+  namespace: media
+spec:
+  name: sonarr_log
+  owner: sonarr
+  cluster:
+    name: sonarr-postgres

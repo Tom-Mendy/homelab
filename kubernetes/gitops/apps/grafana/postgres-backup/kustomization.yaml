@@ -1,0 +1,45 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: grafana
+namePrefix: grafana-
+resources:
+  - ../../authentik-backup
+patches:
+  - target:
+      kind: CronJob
+      name: authentik-postgres-backup
+    patch: |
+      - op: replace
+        path: /metadata/name
+        value: postgres-backup
+      - op: replace
+        path: /spec/schedule
+        value: "30 2 * * *"
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/volumes/0/persistentVolumeClaim/claimName
+        value: grafana-postgres-backups
+      - op: replace
+        path: /spec/jobTemplate/spec/template/spec/containers/0/env
+        value:
+          - {name: BACKUP_NAME, value: grafana}
+          - {name: PGHOST, value: grafana-postgres-rw}
+          - {name: PGDATABASE, value: grafana}
+          - {name: PGUSER, value: grafana}
+          - {name: PGSSLMODE, value: require}
+          - {name: PGCONNECT_TIMEOUT, value: "10"}
+          - name: PGPASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: grafana-postgres-app
+                key: password
+  - target:
+      kind: PersistentVolumeClaim
+      name: authentik-postgres-backups
+    patch: |
+      - op: replace
+        path: /metadata/name
+        value: postgres-backups
+      - op: add
+        path: /metadata/annotations
+        value:
+          kustomize.toolkit.fluxcd.io/prune: disabled

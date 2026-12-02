@@ -3,7 +3,7 @@ kind: Kustomization
 resources:
   - persistentvolumeclaims.json
   - postgres.yaml
-  - postgres-backup.yaml
+  - postgres-backup
   - deployment.json
   - service.json
   - ingress.json

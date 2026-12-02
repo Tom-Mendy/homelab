@@ -103,6 +103,40 @@
                     "name": "grafana-oidc"
                   }
                 }
+              },
+              {
+                "name": "GF_DATABASE_TYPE",
+                "value": "postgres"
+              },
+              {
+                "name": "GF_DATABASE_HOST",
+                "value": "grafana-postgres-rw:5432"
+              },
+              {
+                "name": "GF_DATABASE_NAME",
+                "value": "grafana"
+              },
+              {
+                "name": "GF_DATABASE_SSL_MODE",
+                "value": "require"
+              },
+              {
+                "name": "GF_DATABASE_USER",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "grafana-postgres-app",
+                    "key": "username"
+                  }
+                }
+              },
+              {
+                "name": "GF_DATABASE_PASSWORD",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "grafana-postgres-app",
+                    "key": "password"
+                  }
+                }
               }
             ],
             "image": "docker.io/grafana/grafana@sha256:540b8afb775bf34aefce417e4329039daa5d44b6f2fbda6881397b1b247ca7df",

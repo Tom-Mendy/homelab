@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: media
+namePrefix: sonarr-
+resources:
+  - ../../../components/servarr-postgres-backup
+patches:
+  - patch: |
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: postgres-backup
+      spec:
+        schedule: "40 2 * * *"
+        jobTemplate:
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: backup
+                    env:
+                      - name: BACKUP_NAME
+                        value: sonarr
+                      - name: PGPASSWORD
+                        valueFrom:
+                          secretKeyRef:
+                            name: sonarr-postgres-app

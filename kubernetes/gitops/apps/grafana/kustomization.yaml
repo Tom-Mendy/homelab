@@ -5,6 +5,8 @@ resources:
   - serviceaccount.json
   - dashboards-configmap.json
   - persistentvolumeclaim.json
+  - postgres.yaml
+  - postgres-backup
   - deployment.json
   - service.json
   - ingress.json
