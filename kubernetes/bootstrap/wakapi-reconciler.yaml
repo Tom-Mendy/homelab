@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: talos-wakapi-reconciler
+  namespace: flux-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: talos-wakapi-reconciler
+  namespace: wakapi
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources: ["clusters"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: talos-wakapi-reconciler
+  namespace: wakapi
+subjects:
+  - kind: ServiceAccount
+    name: talos-wakapi-reconciler
+    namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: talos-wakapi-reconciler
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: wakapi
+  namespace: flux-system
+spec:
+  interval: 5m
+  timeout: 5m
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap
+  path: ./kubernetes/gitops/apps/wakapi
+  serviceAccountName: talos-wakapi-reconciler
+  prune: false
+  healthChecks:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: wakapi
+      namespace: wakapi
+    - apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      name: wakapi-postgres
+      namespace: wakapi

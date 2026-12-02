@@ -19,7 +19,8 @@
     "radarr",
     "searxng",
     "sonarr",
-    "vaultwarden"
+    "vaultwarden",
+    "wakapi"
   ],
   "automaticImageUpdates": false,
   "productionTraffic": "requires per-application cutover"

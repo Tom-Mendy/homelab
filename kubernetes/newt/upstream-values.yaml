@@ -28,6 +28,17 @@ newtInstances:
           mode: http
           full-domain: chat.tom-mendy.com
           ssl: true
+        wakapi:
+          name: Wakapi
+          mode: http
+          full-domain: webapi.tom-mendy.com
+          ssl: true
+          auth:
+            sso-enabled: false
+          targets:
+            - hostname: wakapi.wakapi.svc.cluster.local
+              method: http
+              port: 3000
         portfolio:
           name: Portfolio
           mode: http

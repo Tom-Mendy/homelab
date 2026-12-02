@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wakapi
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: wakapi
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: wakapi
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: wakapi
+          image: ghcr.io/muety/wakapi:2.18.2@sha256:7a14217db1b6a47816c8d8d0590cc40fa12fd409dfed6c194bbb4cd50f43d913
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: WAKAPI_PUBLIC_URL
+              value: https://webapi.tom-mendy.com
+            - name: WAKAPI_ALLOW_SIGNUP
+              value: "false"
+            - name: WAKAPI_INSECURE_COOKIES
+              value: "false"
+            - name: WAKAPI_INVITE_CODES
+              value: "false"
+            - name: WAKAPI_IMPORT_HOSTS_WHITELIST
+              value: api.wakatime.com,wakatime.com
+            - name: WAKAPI_DB_TYPE
+              value: postgres
+            - name: WAKAPI_DB_SSL
+              value: "true"
+            - name: WAKAPI_DB_PORT
+              value: "5432"
+            - name: WAKAPI_DB_HOST
+              value: wakapi-postgres-rw
+            - name: WAKAPI_DB_NAME
+              value: wakapi
+            - name: WAKAPI_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi-postgres-app
+                  key: username
+            - name: WAKAPI_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wakapi-postgres-app
+                  key: password
+          envFrom:
+            - secretRef:
+                name: wakapi-security
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wakapi
+spec:
+  selector:
+    app.kubernetes.io/name: wakapi
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
