@@ -1,7 +1,7 @@
 # Talos version and network preparation
 
 Prepared on 2026-11-07. The secret-free allocation and version lock is
-[migration-plan.json](../talos/migration-plan.json). Generated credentials and
+[migration-plan.json](../kubernetes/migration-plan.json). Generated credentials and
 machine configurations remain outside Git at
 `/home/tmendy/.local/state/homelab/talos-migration/20261107T162636Z-talos-network/`.
 Use these new candidates instead of the July configurations or earlier
@@ -133,7 +133,7 @@ Keep it separate from Ubuntu and test TLS and `/readyz` before changing any
 default context. Live Talos API health, VIP ownership and failover, CNI, ingress,
 and NFS recovery are installation gates, not results of this preparation.
 
-The [target MetalLB manifest](../talos/metallb-config.yaml) is outside the Ubuntu
+The [target MetalLB manifest](../kubernetes/metallb-config.yaml) is outside the Ubuntu
 GitOps tree. Install the target controller and CRDs first, verify the explicit
 kubeconfig's API URL and CA, then apply that manifest only to Talos. Test a
 disposable service in the target pool while confirming Ubuntu .60 and .61 remain

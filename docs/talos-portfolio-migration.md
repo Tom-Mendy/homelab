@@ -12,11 +12,11 @@ filesystem transfer was required. The source Deployment, Service, Ingress,
 EndpointSlice, Pod image ID, registry credential, and relevant routing state
 were captured privately before changes.
 
-The dedicated [Talos application directory](../talos/gitops/apps/portfolio/)
+The dedicated [Talos application directory](../kubernetes/gitops/apps/portfolio/)
 contains a Deployment, Service, HTTP Ingress, HTTPS Ingress, and route-proof
 Middleware. It preserves the Ubuntu container security settings and resource
 requests. One replica runs on node2. The
-[application reconciler](../talos/bootstrap/portfolio-reconciler.yaml) can
+[application reconciler](../kubernetes/bootstrap/portfolio-reconciler.yaml) can
 manage these resource types only in namespace `portfolio`. Read-only Pod and
 ReplicaSet permissions allow Flux's Deployment health assessment. It cannot
 read Secrets or create Pods directly. The original validation reconciler was
@@ -78,7 +78,7 @@ Routing rollback to the Ubuntu Service was rehearsed successfully before the
 old Pod was stopped. Traffic was then switched back to Talos and the old
 Deployment scaled to zero. The Ubuntu Helm release remains suspended; its
 persistent suspension is recorded in the Ubuntu Flux manifest and the
-[retirement list](../talos/retired-ubuntu-applications.json). Keep this release
+[retirement list](../kubernetes/retired-ubuntu-applications.json). Keep this release
 out of any bulk maintenance thaw. The original global freeze baseline remains
 unchanged, so merge the reviewed migration changes before selecting a new
 Ubuntu Git revision for thaw.

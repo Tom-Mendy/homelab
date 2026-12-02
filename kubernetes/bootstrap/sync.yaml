@@ -1,0 +1,35 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: talos-bootstrap
+  namespace: flux-system
+spec:
+  interval: 5m
+  timeout: 60s
+  url: ssh://git@10.0.0.76/Tom-Mendy/homelab.git
+  ref:
+    branch: main
+  secretRef:
+    name: talos-forgejo-direct-readonly
+  ignore: |
+    /*
+    !/kubernetes/
+    /kubernetes/*
+    !/kubernetes/gitops/
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: talos-bootstrap
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 30s
+  timeout: 2m
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap
+  path: ./kubernetes/gitops/root
+  serviceAccountName: talos-bootstrap-reconciler
+  prune: false
+  wait: true

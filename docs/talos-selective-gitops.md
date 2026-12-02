@@ -15,20 +15,25 @@ pinned Git source
 were not changed. The migration commit contains only the isolated bootstrap
 and validation manifests added for this stage.
 
-[Flux Operator values](../talos/bootstrap/flux-operator-values.json) enable
+[Flux Operator values](../kubernetes/bootstrap/flux-operator-values.json) enable
 the web interface with an existing Authentik configuration Secret and a
-separate [read-only role](../talos/bootstrap/pending/flux-web-rbac.yaml).
+separate [read-only role](../kubernetes/bootstrap/pending/flux-web-rbac.yaml).
 Operator 0.61.0 installs Flux 2.9.6 through the separate
-[FluxInstance](../talos/bootstrap/flux-instance.yaml). Only source-controller,
+[FluxInstance](../kubernetes/bootstrap/flux-instance.yaml). Only source-controller,
 kustomize-controller, and helm-controller are installed. Image automation is
 absent. The instance has no sync entry that could create an additional root.
 
-The [source and reconciliation definition](../talos/bootstrap/sync.yaml)
-selects only `talos/gitops/root`. The GitRepository artifact was inspected:
-it contains exactly `kustomization.yaml` and `validation.yaml` under that path.
-It excludes Ubuntu's entire `kubernetes/` application tree. The root has
-`prune: false` and uses a dedicated
-[restricted reconciler](../talos/bootstrap/reconciler-rbac.yaml).
+The [source and reconciliation definition](../kubernetes/bootstrap/sync.yaml)
+limits the Talos GitRepository artifact to `kubernetes/gitops/`. The root
+reconciles only `kubernetes/gitops/root`, which contains `kustomization.yaml`
+and `validation.yaml`. The root has `prune: false` and uses a dedicated
+[restricted reconciler](../kubernetes/bootstrap/reconciler-rbac.yaml).
+
+When switching a running cluster to a revision with the new directory layout,
+update the live GitRepository's artifact filter and the paths on the existing
+Talos Kustomizations and Git-backed HelmReleases as part of the same cutover.
+Keep the live source URL and authentication settings, pin the reviewed revision,
+and verify the source and reconcilers are Ready on that revision.
 
 Live authorization checks confirmed the reconciler can create ConfigMaps in
 `talos-gitops-validation` and cannot create Secrets, Deployments, or
@@ -38,7 +43,7 @@ Introduce each application through its own reviewed source path, identity,
 resources, dependencies, and cutover procedure.
 
 Forgejo remains on Ubuntu. The temporary
-[SSH bridge](../talos/bootstrap/ubuntu-forgejo-bridge.json) is an Ubuntu-only
+[SSH bridge](../kubernetes/bootstrap/ubuntu-forgejo-bridge.json) is an Ubuntu-only
 Service at `10.0.0.62:22`. It selects the existing Forgejo Pod and exposes no
 HTTP endpoint. This IP belongs to Ubuntu's .60–.64 pool, outside Talos's
 .70–.89 pool. This bridge is a temporary cross-cluster dependency. Remove it

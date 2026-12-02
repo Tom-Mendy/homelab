@@ -53,7 +53,7 @@ project ID is `758123bc-7eaa-4256-98a2-bb7438a783b8`.
 
 The identity ID was installed in the Talos
 `searxng/searxng-infisical-identity` Secret, and the resources from
-`talos/bootstrap/pending/searxng-secret-sync.json` were applied. Infisical
+`kubernetes/bootstrap/pending/searxng-secret-sync.json` were applied. Infisical
 connection, authentication, and static-secret reconciliation all report
 success. The two synchronized application Secrets match the Ubuntu values.
 

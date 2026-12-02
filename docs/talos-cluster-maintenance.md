@@ -17,7 +17,7 @@ nodes to run the latest stable Talos patch. The jobs track stable patch
 releases within the installed minor branches. Advance minor releases through
 a separate maintenance window after reviewing release notes and compatibility.
 
-The chart lives at [talos/maintenance](../talos/maintenance). Talos supplies and
+The chart lives at [kubernetes/maintenance](../kubernetes/maintenance). Talos supplies and
 rotates its API credentials through a Talos ServiceAccount in the maintenance
 namespace. Kubernetes RBAC gives the job's Kubernetes ServiceAccount read
 access for health checks and write access to the maintenance state ConfigMap.
@@ -32,7 +32,7 @@ each control-plane node, and wait for the `serviceaccounts.talos.dev` CRD.
 Install the chart with the following command from the repository root.
 
 ```sh
-helm upgrade --install cluster-maintenance talos/maintenance \
+helm upgrade --install cluster-maintenance kubernetes/maintenance \
   --namespace talos-maintenance
 kubectl -n talos-maintenance get cronjobs,jobs
 kubectl -n talos-maintenance logs job/JOB_NAME

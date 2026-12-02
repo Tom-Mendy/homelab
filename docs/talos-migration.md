@@ -198,7 +198,7 @@ through Let's Encrypt and Cloudflare DNS-01. Traefik served the newly issued
 certificates on the LAN VIP. The Coder certificate renews on 2027-01-24.
 The issuer uses a Kubernetes Secret for the Cloudflare API token and a
 separate ACME account key. The private values stay outside Git. The
-[issuer and certificate manifests](../talos/bootstrap/pending/cert-manager/)
+[issuer and certificate manifests](../kubernetes/bootstrap/pending/cert-manager/)
 record the pinned installation configuration and renewal targets.
 
 The old DNS IP `10.0.0.61` now belongs to a Talos MetalLB pool that contains
@@ -393,12 +393,12 @@ creates a replica on node1. The database system identifier, WAL
 checkpoint, and table count are recorded in the private release directory.
 
 Coder moved directly to Talos. Its PostgreSQL cluster was provisioned using
-[`coder-postgres.yaml`](../talos/bootstrap/pending/coder-postgres.yaml).
+[`coder-postgres.yaml`](../kubernetes/bootstrap/pending/coder-postgres.yaml).
 It uses the same PostgreSQL image and a new Synology NFS claim. After the
 Ubuntu writer stopped, a final dump was restored in one transaction.
 The target returned 119 public tables and four workspace records. Coder
 chart 2.38.5 runs on Talos through a staged Helm release and
-[`coder-ingress.yaml`](../talos/bootstrap/pending/coder-ingress.yaml).
+[`coder-ingress.yaml`](../kubernetes/bootstrap/pending/coder-ingress.yaml).
 Ubuntu still terminates public TLS and forwards Coder traffic to Talos
 through the `coder-talos-bridge` service. Public health and login endpoints
 responded and the OIDC callback redirected to `authentik.tom-mendy.com`.

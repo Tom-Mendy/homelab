@@ -24,8 +24,8 @@ To reset the default for both clients, run
 `npm config delete registry --location=user`. Projects with an explicit
 registry or custom tarball URLs can override the user setting.
 
-Flux reconciles the manifests from `talos/gitops/apps/verdaccio`. Apply
-`talos/bootstrap/verdaccio-reconciler.yaml` when bootstrapping a new cluster.
+Flux reconciles the manifests from `kubernetes/gitops/apps/verdaccio`. Apply
+`kubernetes/bootstrap/verdaccio-reconciler.yaml` when bootstrapping a new cluster.
 The single replica mounts the `verdaccio-storage` PVC through `nfs-k8s`.
 Successful tarball downloads renew their seven-day lifetime. Verdaccio evicts
 stale tarballs before serving requests and sweeps the cache every five minutes.

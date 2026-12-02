@@ -29,7 +29,7 @@ Forgejo deploy key, and the two optional Flux image controllers.
 
 ## Kubernetes
 
-Talos Flux reconciles the isolated manifests in `talos/gitops/apps/portfolio`.
+Talos Flux reconciles the isolated manifests in `kubernetes/gitops/apps/portfolio`.
 One nginx replica serves port 8080 behind a ClusterIP service on port 80. The
 Pod has no persistent data. The original Ubuntu Helm chart is retained with
 its Deployment stopped and HelmRelease suspended for rollback.

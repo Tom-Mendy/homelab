@@ -20,10 +20,10 @@ Foundation versions and configuration:
 | --- | --- | --- |
 | Talos | 1.14.5 | Existing reviewed node2 configuration |
 | Kubernetes | 1.36.6 | Existing VIP 10.0.0.65 |
-| Cilium | 1.20.4 | [Values](../talos/cilium-values.json) |
-| NFS provisioner chart | 4.0.18, application 4.0.2 | [Values](../talos/nfs-values.json) |
-| MetalLB | 0.15.3 native manifest | [Pool and advertisement](../talos/metallb-config.yaml) |
-| Traefik chart | 42.2.0, image 3.7.17 pinned by digest | [Values](../talos/traefik-values.json) |
+| Cilium | 1.20.4 | [Values](../kubernetes/cilium-values.json) |
+| NFS provisioner chart | 4.0.18, application 4.0.2 | [Values](../kubernetes/nfs-values.json) |
+| MetalLB | 0.15.3 native manifest | [Pool and advertisement](../kubernetes/metallb-config.yaml) |
+| Traefik chart | 42.2.0, image 3.7.17 pinned by digest | [Values](../kubernetes/traefik-values.json) |
 
 Cilium uses Kubernetes IPAM and the existing kube-proxy. Flannel is absent.
 Do not disable kube-proxy unless the corresponding Cilium replacement setting

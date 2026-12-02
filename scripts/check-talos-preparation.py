@@ -121,7 +121,7 @@ def verify(plan, candidates, tool, context):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plan", type=Path, default=Path("talos/migration-plan.json"))
+    parser.add_argument("--plan", type=Path, default=Path("kubernetes/migration-plan.json"))
     parser.add_argument("--candidates", type=Path, required=True)
     parser.add_argument("--talosctl", type=Path, required=True)
     parser.add_argument("--ubuntu-context", default="kubernetes-admin@cluster.local")
