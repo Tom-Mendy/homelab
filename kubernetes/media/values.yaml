@@ -59,7 +59,7 @@ qbittorrentMaintenance: false
 
 apps:
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556
+    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:bed7ec2b4268d7a904c864440a78c18ecc53e6b7e054413e9d1c99afb8c7f163
     port: 8080
     host: torrent.tom-mendy.com
     vpn: true
@@ -72,7 +72,7 @@ apps:
       WEBUI_PORT: "8080"
 
   nzbget:
-    image: lscr.io/linuxserver/nzbget:26.3.20260925@sha256:ac88c1293bec960e287bdaaca174020fab4c0f179f739e26f500d3def8015ed7
+    image: lscr.io/linuxserver/nzbget:26.3.20261127@sha256:c2c2d92d62e6c1c2ed054fc0bbfc9ca3629b38ba7d10714af0031a46ea92e18d
     port: 6789
     host: nzbget.home.tom-mendy.com
     vpn: true
@@ -82,7 +82,7 @@ apps:
       series: false
 
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:f247545d23ba8b233d6604575347e48a623fe6ad75dda02348bf81917f3b5c06
+    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:5c943771636f8f13b833efc0eae81b9373737435a262503a29157842c052ed0b
     port: 8989
     host: sonarr.tom-mendy.com
     vpn: false
@@ -92,7 +92,7 @@ apps:
       series: true
 
   radarr:
-    image: lscr.io/linuxserver/radarr:6.4.4@sha256:adb6c09d6b729ea5e642c99cea35af72702ef476bf4763f153299ac5db9f0b4f
+    image: lscr.io/linuxserver/radarr:6.4.4@sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae
     port: 7878
     host: radarr.tom-mendy.com
     vpn: false
@@ -102,7 +102,7 @@ apps:
       series: false
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:2.6.5@sha256:f2b26429893d4c4cb71941b7ee50b1bdecd9d5f9f9e02d5410615e9f4f7c8d95
+    image: lscr.io/linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef
     port: 9696
     host: prowlarr.home.tom-mendy.com
     vpn: false

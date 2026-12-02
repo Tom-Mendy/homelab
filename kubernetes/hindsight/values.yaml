@@ -6,7 +6,7 @@ maintenance:
 
 image:
   repository: ghcr.io/vectorize-io/hindsight-api
-  digest: sha256:1ba631f950a04460feff6b1e212bad3cdf127b0cfb3d765bdcba12f512481d7b
+  digest: sha256:d304a0c10618a4a8a2da4e2da2360faef5fc306a11ed640c2f02651363a2b47b
   pullPolicy: IfNotPresent
 
 service:

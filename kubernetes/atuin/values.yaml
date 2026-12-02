@@ -9,7 +9,7 @@ nfsPermissions:
 atuin:
   image:
     repository: ghcr.io/atuinsh/atuin
-    tag: 18.24.4@sha256:1cb33a7126b748e0ad6d18d0f52e9bb805a98a196feccd597bf66544f58cf68e
+    tag: 18.25.1@sha256:8049083e74727566e314ca5de07f4d9db6f7baf357035b3adb23cbe23bcc2926
     pullPolicy: IfNotPresent
   host: atuin.home.tom-mendy.com
   port: 8888
@@ -31,7 +31,7 @@ atuin:
 postgres:
   image:
     repository: postgres
-    tag: 16.15@sha256:1a6ab3f5345eb6dbe04a1349529caabdb0ab09293a09590fad07b2246bfa4b54
+    tag: 16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     pullPolicy: IfNotPresent
   port: 5432
   storage:

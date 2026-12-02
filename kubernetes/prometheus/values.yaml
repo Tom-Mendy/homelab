@@ -66,7 +66,7 @@ server:
 
 # Consumed by the local prometheus-extras chart, not the upstream chart.
 nfsProbe:
-  image: docker.io/library/python@sha256:8acac70227ce3b34da9453120c375cc5b66cd0b062d4dc6bc74286f81a3819e1
+  image: docker.io/library/python@sha256:9a432b7f5e2d651c668113227e93fac71728470ccc792061e903c2f074741028
   scratchSize: 1Gi
 
 # Dedicated pod discovery avoids duplicate scraping via annotated services/pods.

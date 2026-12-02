@@ -3,4 +3,4 @@ name: forgejo-local
 description: Local Helm chart for Forgejo and its CloudNativePG PostgreSQL cluster
 type: application
 version: 0.2.0
-appVersion: "15"
+appVersion: "17.0.2"

@@ -2,7 +2,7 @@ namespace: ollama
 
 image:
   repository: ollama/ollama
-  tag: 0.40.13@sha256:b2f0122c476bc9fe7ce679d8bb4bd555351e25e2554eefb156f61cb0a89cf429
+  tag: 0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
   pullPolicy: IfNotPresent
 
 deployment:
@@ -60,7 +60,7 @@ gpu:
   devicePlugin:
     enabled: true
     namespace: kube-system
-    image: nvcr.io/nvidia/k8s-device-plugin:v0.20.1@sha256:27c1b2553a690ca3d29889dcd61df97525d46f58272c0be8dc63c2b18f120075
+    image: nvcr.io/nvidia/k8s-device-plugin:v0.20.2@sha256:7673383d44a84bece724d9ca8feeadf4eee69cd46475fdff614cbbca6732d463
     nodeSelector:
       gpu: "true"
     tolerations:
@@ -77,7 +77,7 @@ openwebui:
 
   image:
     repository: ghcr.io/open-webui/open-webui
-    tag: 0.12.5@sha256:03443b8de6b617da9d900edd09b4bf1cb0ddbfdcba6afb42c548336a0b821ded
+    tag: 0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
     pullPolicy: IfNotPresent
 
   ollama:

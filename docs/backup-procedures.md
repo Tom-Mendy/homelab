@@ -85,6 +85,21 @@ Recommended approach:
 Matrix-specific online backup, Synology snapshot, and restore steps are in
 `kubernetes/matrix/README.md`.
 
+### Forgejo major upgrades
+
+Flush Forgejo's queues before stopping the Deployment. The maintenance job
+defined in `kubernetes/forgejo/templates/maintenance-backup.yaml` stops Forgejo
+and backs up PostgreSQL and `/data` to the `forgejo-maintenance-backups` NFS
+claim. Apply the maintenance resources before running the job. On Talos, run
+the rendered job directly because the live Deployment is outside Flux
+reconciliation. Start the new image only after the job completes and writes
+`manifest.json` with `state: complete`.
+
+Keep the matching database dump, data archive, and Deployment manifest
+together. To roll back after a schema migration, stop Forgejo and restore the
+database and data from that set before starting the previous image.
+[Forgejo upgrade guide](https://forgejo.org/docs/v17.0/admin/upgrade/)
+
 ## 4) Pre-maintenance backup checklist
 
 Before a cluster upgrade, GitOps migration, or destructive maintenance:
