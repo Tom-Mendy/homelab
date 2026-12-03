@@ -34,10 +34,11 @@ Harbor project prefix, for example:
 harbor.home.tom-mendy.com/proxy-dockerhub/library/alpine:latest
 ```
 
-The existing Sumfeet GitHub runner uses `docker-cache.home.tom-mendy.com` as
-its Docker Hub mirror. Traefik maps registry requests on that hostname to
-Harbor's `proxy-dockerhub` project. Buildx builders use the same Harbor
-project through the runner's default BuildKit configuration.
+The GitHub Actions ARC runners (including the scaled Sumfeet runner set) use
+`docker-cache.home.tom-mendy.com` as their Docker Hub mirror. Traefik maps
+registry requests on that hostname to Harbor's `proxy-dockerhub` project.
+Buildx builders use the same Harbor project through the runner's default
+BuildKit configuration.
 
 ## Security and lifecycle
 

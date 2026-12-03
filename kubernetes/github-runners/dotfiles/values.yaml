@@ -18,7 +18,21 @@ template:
     containers:
       - name: runner
         image: ghcr.io/actions/actions-runner:2.338.2@sha256:6d0b2d80d80f143f77dcb676e50920100bbb547e39e883454d57f45ab8c31300
-        command: ["/home/runner/run.sh"]
+        command:
+          - /bin/bash
+          - -ec
+          - |
+            mkdir -p "$BUILDX_CONFIG"
+            cat > "$BUILDX_CONFIG/buildkitd.default.toml" <<'EOF'
+            [registry."docker.io"]
+              mirrors = ["harbor.home.tom-mendy.com/proxy-dockerhub"]
+            EOF
+            exec /home/runner/run.sh
+        env:
+          - name: NPM_CONFIG_REGISTRY
+            value: http://verdaccio.verdaccio.svc.cluster.local:4873/
+          - name: BUILDX_CONFIG
+            value: /home/runner/.docker/buildx
         resources:
           requests:
             cpu: "500m"

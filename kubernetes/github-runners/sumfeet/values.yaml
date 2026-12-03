@@ -8,7 +8,7 @@ scaleSetLabels:
   - dev
 
 maxRunners: 10
-minRunners: 0
+minRunners: 1
 
 containerMode:
   type: "dind"
@@ -22,7 +22,21 @@ template:
     containers:
       - name: runner
         image: harbor.home.tom-mendy.com/runners/sumfeet-actions-runner@sha256:90e45f1551f4c7a617b1838c97f70695e2c8bc05759a823ec03a824654760b62
-        command: ["/home/runner/run.sh"]
+        command:
+          - /bin/bash
+          - -ec
+          - |
+            mkdir -p "$BUILDX_CONFIG"
+            cat > "$BUILDX_CONFIG/buildkitd.default.toml" <<'EOF'
+            [registry."docker.io"]
+              mirrors = ["harbor.home.tom-mendy.com/proxy-dockerhub"]
+            EOF
+            exec /home/runner/run.sh
+        env:
+          - name: NPM_CONFIG_REGISTRY
+            value: http://verdaccio.verdaccio.svc.cluster.local:4873/
+          - name: BUILDX_CONFIG
+            value: /home/runner/.docker/buildx
         resources:
           requests:
             cpu: "500m"
@@ -30,3 +44,5 @@ template:
           limits:
             cpu: "4"
             memory: "4Gi"
+    imagePullSecrets:
+      - name: sumfeet-harbor-pull

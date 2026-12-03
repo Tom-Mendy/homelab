@@ -46,7 +46,7 @@ spec:
       namespace: arc-systems
     githubConfigSecret: arc-github-auth-sumfeet
     githubConfigUrl: https://github.com/MrAmarok/sumfeet
-    maxRunners: 1
+    maxRunners: 10
     minRunners: 1
     runnerScaleSetName: arc-runner-set-sumfleet-tom
     scaleSetLabels:

@@ -1,5 +1,5 @@
 minRunners: 1
-maxRunners: 1
+maxRunners: 10
 
 template:
   spec:

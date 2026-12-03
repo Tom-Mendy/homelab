@@ -32,5 +32,6 @@ stale tarballs before serving requests and sweeps the cache every five minutes.
 Package metadata can remain after the tarballs expire. The PVC size is a request,
 so use NAS quotas or monitor directory growth to manage storage consumption.
 
-The existing Sumfeet runner sets `NPM_CONFIG_REGISTRY` to
-`http://verdaccio.verdaccio.svc.cluster.local:4873/` for npm and Bun.
+The GitHub Actions ARC runners (including the scaled Sumfeet runner set) set
+`NPM_CONFIG_REGISTRY` to `http://verdaccio.verdaccio.svc.cluster.local:4873/`
+for npm and Bun.
