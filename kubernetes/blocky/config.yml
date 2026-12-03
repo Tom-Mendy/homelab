@@ -4,6 +4,9 @@ upstreams:
       - 1.1.1.2
       - 1.1.1.1
       - 8.8.8.8
+      - https://doh.dns.sb/dns-query
+      - https://unfiltered.adguard-dns.com/dns-query
+      - https://unfiltered.joindns4.eu/dns-query
 customDNS:
   mapping:
     prowlarr.home.tom-mendy.com: 10.0.0.60
