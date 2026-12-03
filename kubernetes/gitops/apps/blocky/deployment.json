@@ -28,7 +28,7 @@
           "app": "blocky"
         },
         "annotations": {
-          "checksum/blocky-config": "e1e614ab619c3a16829c91b445b5c764aad9d1e976eedf2043aa8a08dc512336",
+          "checksum/blocky-config": "4be7b6400ffd1427fe4a7b45555f9ff74af5014c46507781ac3b3f9728de3cf4",
           "prometheus.io/scrape": "true",
           "prometheus.io/path": "/metrics",
           "prometheus.io/port": "4000"
