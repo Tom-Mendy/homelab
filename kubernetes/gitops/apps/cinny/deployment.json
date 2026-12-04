@@ -28,11 +28,15 @@
         }
       },
       "spec": {
+        "automountServiceAccountToken": false,
         "containers": [
           {
             "image": "ghcr.io/cinnyapp/cinny:v4.12.8@sha256:e78446681ad5eb68c10dd7c38e2811ff86514c378d0568dcf9bb1a7aabf0cfde",
             "imagePullPolicy": "IfNotPresent",
             "name": "cinny",
+            "securityContext": {
+              "allowPrivilegeEscalation": false
+            },
             "ports": [
               {
                 "containerPort": 80,
