@@ -24,6 +24,24 @@ kubectl rollout status -n coder deployment/coder --timeout=10m
 Open `https://coder.tom-mendy.com`, sign in through Authentik, and finish
 the owner bootstrap if Coder requests it.
 
+## Restore workspace startup after a Talos cutover
+
+Confirm the old cluster's workspaces are stopped before starting them on Talos.
+Restore the namespace policy, Hermes service account and binding, and the
+Infisical syncs for Matrix and Harbor credentials:
+
+```sh
+kubectl apply -f kubernetes/coder/templates/workspace-policy.yaml \
+  -f kubernetes/coder/templates/hermes-rbac.yaml
+kubectl apply -f kubernetes/bootstrap/pending/coder-workspace-secrets.yaml
+kubectl -n coder-workspaces get secret hermes-matrix portfolio-registry-auth
+kubectl -n coder-workspaces delete resourcequota talos-coder-cutover-hold --ignore-not-found
+kubectl -n coder-workspaces get pods,pvc
+```
+
+The workspace Deployments retry pod creation after the hold is removed.
+Keep the existing NFS-backed PVCs attached to their workspaces.
+
 ## Optional Coder Agents integration
 
 Coder Agents and its AI Gateway require a Coder license entitlement. Check the
