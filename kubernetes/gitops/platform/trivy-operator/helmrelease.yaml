@@ -24,3 +24,6 @@ spec:
     operator:
       scanJobsConcurrentLimit: 2
       infraAssessmentScannerEnabled: false
+      builtInTrivyServer: true
+    trivy:
+      storageClassEnabled: false
