@@ -1,0 +1,13 @@
+apiVersion: v1alpha1
+kind: KubeletConfig
+config:
+  systemReserved:
+    cpu: "50m"
+    ephemeral-storage: "256Mi"
+    memory: "1Gi"
+    pid: "100"
+  kubeReserved:
+    memory: "2Gi"
+  evictionHard:
+    memory.available: "500Mi"
+  mergeDefaultEvictionSettings: true
