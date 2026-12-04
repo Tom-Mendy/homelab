@@ -52,13 +52,33 @@ spec:
       architecture: standalone
       image:
         registry: mirror.gcr.io
-        repository: bitnamilegacy/redis
-        digest: sha256:b7460c9b5a848e1c06111d267b2cfbe94d3272b246fe91c62e579fafdcc0560f
+        repository: library/redis
+        tag: 7.2-alpine
+        digest: sha256:2f66de68111e64c3927859f158f8e666066dae2b97d9f82770a6f37a5aa1c335
       usePassword: false
       auth:
         enabled: false
         password: ""
       master:
+        # Keep the existing chart configuration and PVC with the upstream image.
+        command: [redis-server]
+        args:
+          - /opt/bitnami/redis/mounted-etc/master.conf
+          - --include
+          - /opt/bitnami/redis/mounted-etc/redis.conf
+          - --protected-mode
+          - "no"
+        customReadinessProbe:
+          exec:
+            command: [sh, -ec, 'test "$(redis-cli ping)" = PONG']
+          periodSeconds: 5
+          timeoutSeconds: 2
+        customLivenessProbe:
+          exec:
+            command: [sh, -ec, 'test "$(redis-cli ping)" = PONG']
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 5
         resources:
           requests:
             memory: 128Mi
