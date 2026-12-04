@@ -25,6 +25,11 @@ spec:
     spec:
       containers:
         - name: forgejo
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 2Gi
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:

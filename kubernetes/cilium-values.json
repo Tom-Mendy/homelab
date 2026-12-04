@@ -4,7 +4,15 @@
   },
   "kubeProxyReplacement": false,
   "operator": {
-    "replicas": 1
+    "replicas": 1,
+    "resources": {
+      "requests": {
+        "memory": "128Mi"
+      },
+      "limits": {
+        "memory": "512Mi"
+      }
+    }
   },
   "k8sServiceHost": "localhost",
   "k8sServicePort": 7445,
@@ -38,5 +46,31 @@
   },
   "bpf": {
     "hostLegacyRouting": true
+  },
+  "resources": {
+    "requests": {
+      "memory": "384Mi"
+    },
+    "limits": {
+      "memory": "1Gi"
+    }
+  },
+  "initResources": {
+    "requests": {
+      "memory": "64Mi"
+    },
+    "limits": {
+      "memory": "256Mi"
+    }
+  },
+  "envoy": {
+    "resources": {
+      "requests": {
+        "memory": "128Mi"
+      },
+      "limits": {
+        "memory": "512Mi"
+      }
+    }
   }
 }

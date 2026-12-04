@@ -7,6 +7,11 @@ metadata:
     helm.sh/resource-policy: keep
 spec:
   instances: {{ .Values.cluster.instances }}
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 1Gi
   affinity:
     podAntiAffinityType: required
   imageName: {{ .Values.cluster.imageName }}

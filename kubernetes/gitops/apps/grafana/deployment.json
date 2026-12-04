@@ -187,7 +187,14 @@
               "successThreshold": 1,
               "timeoutSeconds": 1
             },
-            "resources": {},
+            "resources": {
+              "requests": {
+                "memory": "384Mi"
+              },
+              "limits": {
+                "memory": "1Gi"
+              }
+            },
             "securityContext": {
               "allowPrivilegeEscalation": false,
               "capabilities": {

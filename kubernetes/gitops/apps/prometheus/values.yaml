@@ -44,6 +44,11 @@ alertmanager:
 # The reloader only reads ConfigMaps; do not share root's node-wide inotify quota.
 configmapReload:
   prometheus:
+    resources:
+      requests:
+        memory: 32Mi
+      limits:
+        memory: 128Mi
     image:
       repository: quay.io/prometheus-operator/prometheus-config-reloader
       tag: v0.94.2
@@ -57,6 +62,11 @@ configmapReload:
         drop: ["ALL"]
 
 server:
+  resources:
+    requests:
+      memory: 1536Mi
+    limits:
+      memory: 4Gi
   replicaCount: 1
   image:
     repository: quay.io/prometheus/prometheus
@@ -77,6 +87,11 @@ prometheus-pushgateway:
   enabled: false
 
 kube-state-metrics:
+  resources:
+    requests:
+      memory: 128Mi
+    limits:
+      memory: 512Mi
   image:
     registry: registry.k8s.io
     repository: kube-state-metrics/kube-state-metrics

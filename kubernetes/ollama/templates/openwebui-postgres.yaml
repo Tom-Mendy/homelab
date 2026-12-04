@@ -5,6 +5,11 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   instances: {{ .Values.openwebuiPostgres.instances }}
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 1Gi
   affinity:
     podAntiAffinityType: required
   imageName: {{ .Values.openwebuiPostgres.imageName }}

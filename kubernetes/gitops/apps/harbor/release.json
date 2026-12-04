@@ -103,7 +103,15 @@
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "secret",
         "replicas": 1,
-        "secretName": "harbor-token-signing"
+        "secretName": "harbor-token-signing",
+        "resources": {
+          "requests": {
+            "memory": "256Mi"
+          },
+          "limits": {
+            "memory": "1Gi"
+          }
+        }
       },
       "jobservice": {
         "image": {
@@ -112,19 +120,43 @@
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "JOBSERVICE_SECRET",
-        "replicas": 1
+        "replicas": 1,
+        "resources": {
+          "requests": {
+            "memory": "128Mi"
+          },
+          "limits": {
+            "memory": "512Mi"
+          }
+        }
       },
       "registry": {
         "registry": {
           "image": {
             "repository": "mirror.gcr.io/goharbor/registry-photon",
             "tag": "v2.15.4@sha256:dc0cb388a6445c69c8a0c406679290d2991c9698833d9e6e86a23bdfaf2f83c3"
+          },
+          "resources": {
+            "requests": {
+              "memory": "256Mi"
+            },
+            "limits": {
+              "memory": "1Gi"
+            }
           }
         },
         "controller": {
           "image": {
             "repository": "mirror.gcr.io/goharbor/harbor-registryctl",
             "tag": "v2.15.4@sha256:30bd1ace4e3bb390d75b84673f98ddb4a69fcc6d116932ea764391df01943fb7"
+          },
+          "resources": {
+            "requests": {
+              "memory": "128Mi"
+            },
+            "limits": {
+              "memory": "512Mi"
+            }
           }
         },
         "existingSecret": "harbor-secrets",
@@ -139,7 +171,15 @@
           "repository": "mirror.gcr.io/goharbor/harbor-portal",
           "tag": "v2.15.4@sha256:01edf478505b21dba23a83c095f6ecac0c1e705690093edbab41e9a4d6754a75"
         },
-        "replicas": 1
+        "replicas": 1,
+        "resources": {
+          "requests": {
+            "memory": "32Mi"
+          },
+          "limits": {
+            "memory": "128Mi"
+          }
+        }
       },
       "trivy": {
         "image": {
@@ -153,7 +193,15 @@
           "repository": "mirror.gcr.io/goharbor/harbor-exporter",
           "tag": "v2.15.4@sha256:9ffede33dc519b4be035596a72f00f354754a22a3769077731f81ee7d6852f4f"
         },
-        "replicas": 1
+        "replicas": 1,
+        "resources": {
+          "requests": {
+            "memory": "64Mi"
+          },
+          "limits": {
+            "memory": "256Mi"
+          }
+        }
       },
       "database": {
         "internal": {
@@ -168,6 +216,26 @@
           "image": {
             "repository": "mirror.gcr.io/goharbor/harbor-db",
             "tag": "v2.15.4@sha256:a32d51e636d76303e086a7c5251a2c8415c6f165b2f87bafa914efd866c5403f"
+          },
+          "resources": {
+            "requests": {
+              "memory": "256Mi"
+            },
+            "limits": {
+              "memory": "1Gi"
+            }
+          },
+          "initContainer": {
+            "permissions": {
+              "resources": {
+                "requests": {
+                  "memory": "32Mi"
+                },
+                "limits": {
+                  "memory": "128Mi"
+                }
+              }
+            }
           }
         }
       },
@@ -176,6 +244,14 @@
           "image": {
             "repository": "mirror.gcr.io/goharbor/valkey-photon",
             "tag": "v2.15.4@sha256:bb022e8f236f56f53cee7bb1f609595e497da67d829048e0af2284f97e6eb54f"
+          },
+          "resources": {
+            "requests": {
+              "memory": "128Mi"
+            },
+            "limits": {
+              "memory": "512Mi"
+            }
           }
         }
       },

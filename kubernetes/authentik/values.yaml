@@ -41,6 +41,11 @@ blueprints:
     - authentik-oidc-blueprint
 
 server:
+  resources:
+    requests:
+      memory: 1Gi
+    limits:
+      memory: 2Gi
   replicas: 1
   # Database latency can exceed the chart's three-second probe timeout.
   # Keep health checks active without repeatedly restarting a responsive server.
@@ -75,4 +80,9 @@ server:
           - authentik.tom-mendy.com
 
 worker:
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 1Gi
   replicas: 1

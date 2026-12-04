@@ -85,7 +85,14 @@
               "successThreshold": 1,
               "timeoutSeconds": 5
             },
-            "resources": {},
+            "resources": {
+              "requests": {
+                "memory": "256Mi"
+              },
+              "limits": {
+                "memory": "1Gi"
+              }
+            },
             "startupProbe": {
               "exec": {
                 "command": [
@@ -128,7 +135,14 @@
             "image": "forgejo.tom-mendy.com/tom-mendy/nymvpn-sidecar:2026.11.3-3@sha256:0728350cf1d4012b09a8674f58d6ad4290da11cf8db115ceb051fe91dfba25d6",
             "imagePullPolicy": "IfNotPresent",
             "name": "nymvpn-state-init",
-            "resources": {},
+            "resources": {
+              "requests": {
+                "memory": "32Mi"
+              },
+              "limits": {
+                "memory": "128Mi"
+              }
+            },
             "terminationMessagePath": "/dev/termination-log",
             "terminationMessagePolicy": "File",
             "volumeMounts": [
@@ -180,7 +194,14 @@
               "successThreshold": 1,
               "timeoutSeconds": 1
             },
-            "resources": {},
+            "resources": {
+              "requests": {
+                "memory": "256Mi"
+              },
+              "limits": {
+                "memory": "512Mi"
+              }
+            },
             "restartPolicy": "Always",
             "securityContext": {
               "capabilities": {

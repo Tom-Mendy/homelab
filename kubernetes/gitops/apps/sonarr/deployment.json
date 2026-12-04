@@ -95,7 +95,14 @@
                 "protocol": "TCP"
               }
             ],
-            "resources": {},
+            "resources": {
+              "requests": {
+                "memory": "256Mi"
+              },
+              "limits": {
+                "memory": "768Mi"
+              }
+            },
             "terminationMessagePath": "/dev/termination-log",
             "terminationMessagePolicy": "File",
             "volumeMounts": [

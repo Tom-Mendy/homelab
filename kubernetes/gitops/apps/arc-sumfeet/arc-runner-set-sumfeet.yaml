@@ -39,6 +39,15 @@ spec:
                 path: /spec/template/spec/initContainers/1/args/-
                 value: --registry-mirror=https://docker-cache.home.tom-mendy.com
   values:
+    listenerTemplate:
+      spec:
+        containers:
+          - name: listener
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 256Mi
     containerMode:
       type: dind
     controllerServiceAccount:

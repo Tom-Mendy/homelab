@@ -21,6 +21,11 @@ spec:
   driftDetection:
     mode: enabled
   values:
+    resources:
+      requests:
+        memory: 768Mi
+      limits:
+        memory: 1536Mi
     operator:
       scanJobsConcurrentLimit: 2
       infraAssessmentScannerEnabled: false

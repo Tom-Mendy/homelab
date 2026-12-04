@@ -22,7 +22,7 @@ Foundation versions and configuration:
 | Kubernetes | 1.36.6 | Existing VIP 10.0.0.65 |
 | Cilium | 1.20.4 | [Values](../kubernetes/cilium-values.json) |
 | NFS provisioner chart | 4.0.18, application 4.0.2 | [Values](../kubernetes/nfs-values.json) |
-| MetalLB | 0.15.3 native manifest | [Pool and advertisement](../kubernetes/metallb-config.yaml) |
+| MetalLB | 0.15.3 native manifest | [Bootstrap overlay](../kubernetes/bootstrap/metallb/) and [pool](../kubernetes/metallb-config.yaml) |
 | Traefik chart | 42.2.0, image 3.7.17 pinned by digest | [Values](../kubernetes/traefik-values.json) |
 
 Cilium uses Kubernetes IPAM and the existing kube-proxy. Flannel is absent.
@@ -112,3 +112,23 @@ The private `talos-foundation-recovery.tar.gz.age` archive preserves 42 files,
 including the reviewed final machine configuration and real Talos access
 files. Its decrypted bytes matched the source archive exactly. The archive
 and `encrypted-recovery-check.json` reside in the private evidence directory.
+
+## Memory requests and limits
+
+Use the [Cilium values](../kubernetes/cilium-values.json) when upgrading the Talos
+Cilium release. Merge the [cert-manager resource values](../kubernetes/cert-manager-values.yaml)
+with the existing Talos Helm values.
+
+Apply the [MetalLB bootstrap overlay](../kubernetes/bootstrap/metallb/) to set
+memory requests and limits on the native controller and speaker.
+
+Forgejo, Open WebUI, Authentik, and PostgreSQL clusters created from the
+pending bootstrap manifests need their existing rollout procedure on Talos.
+Check the deployed pod templates for memory requests and limits after applying
+the corresponding Helm values or manifests.
+
+The PostgreSQL resource changes trigger rolling updates of the existing CNPG
+instances. Check that the clusters have healthy replicas before rolling out and
+check pod restart reasons afterward. The initial limits leave headroom above the
+audit's RSS samples. Check peak usage during scans, ingestion, and backups before
+tightening them.

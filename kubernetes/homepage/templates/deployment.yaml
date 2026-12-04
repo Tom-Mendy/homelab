@@ -19,6 +19,11 @@ spec:
     spec:
       containers:
         - name: homepage
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 512Mi
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:

@@ -13,3 +13,9 @@ rbac:
 containerSecurityContext:
   allowPrivilegeEscalation: false
   readOnlyRootFilesystem: true
+
+resources:
+  requests:
+    memory: 64Mi
+  limits:
+    memory: 256Mi

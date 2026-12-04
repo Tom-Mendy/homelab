@@ -205,7 +205,15 @@
                     "name": "atuin-config",
                     "mountPath": "/config"
                   }
-                ]
+                ],
+                "resources": {
+                  "requests": {
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "memory": "512Mi"
+                  }
+                }
               }
             ],
             "volumes": [

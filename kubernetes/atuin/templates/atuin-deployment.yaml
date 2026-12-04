@@ -17,6 +17,11 @@ spec:
     spec:
       containers:
         - name: atuin
+          resources:
+            requests:
+              memory: 128Mi
+            limits:
+              memory: 512Mi
           image: "{{ .Values.atuin.image.repository }}:{{ .Values.atuin.image.tag }}"
           imagePullPolicy: {{ .Values.atuin.image.pullPolicy }}
           args:

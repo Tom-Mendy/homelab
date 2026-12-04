@@ -53,6 +53,11 @@ spec:
           - 127.0.0.1
       initContainers:
         - name: nymvpn-state-init
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 128Mi
           image: {{ .Values.nymVpn.image | quote }}
           imagePullPolicy: {{ .Values.nymVpn.pullPolicy }}
           command: ["/bin/sh", "-c", "mkdir -p /nym/config /nym/state"]
@@ -60,6 +65,11 @@ spec:
             - name: nymvpn-state
               mountPath: /nym
         - name: nymvpn
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 512Mi
           image: {{ .Values.nymVpn.image | quote }}
           imagePullPolicy: {{ .Values.nymVpn.pullPolicy }}
           restartPolicy: Always
@@ -103,6 +113,11 @@ spec:
       {{- end }}
       containers:
         - name: nzbget
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 1Gi
           image: {{ $app.image | quote }}
           env:
             - name: PUID

@@ -29,6 +29,11 @@ spec:
     spec:
       containers:
         - name: prowlarr
+          resources:
+            requests:
+              memory: 256Mi
+            limits:
+              memory: 768Mi
           image: {{ $app.image | quote }}
           env:
             - name: PUID
