@@ -40,3 +40,7 @@ The scanned PostgreSQL 17.12 Trixie image still reports `CVE-2026-6653` in
 CloudNativePG certificates under `/controller/certificates/`. Cinny's
 SendGrid matches are in the bundled Element Call JavaScript and remain open
 pending upstream verification.
+
+Harbor 2.15.5 still reports the same critical `curl` and `curl-libs`
+findings as 2.15.4 across its images. Re-scan the next upstream build for
+Photon packages at `8.23.0-1.ph5` or later before rolling the registry.
