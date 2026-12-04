@@ -4,8 +4,9 @@ Flux installs Trivy Operator in `trivy-system` using the pinned
 [Aqua Security chart](https://github.com/aquasecurity/helm-charts/releases/tag/trivy-operator-0.38.1).
 The operator scans workload images and audits Kubernetes configuration and RBAC
 across the cluster. It runs up to two scan jobs at a time. Infrastructure
-assessment is disabled to avoid mounting Talos host files. Scan jobs and the built-in Trivy server use
-ephemeral storage and the operator stores reports in the Kubernetes API.
+assessment is disabled to avoid mounting Talos host files.
+Scan jobs and the built-in Trivy server use ephemeral storage. The operator
+stores reports in the Kubernetes API.
 The server shares its vulnerability database across scan jobs and avoids
 filesystem cache locks when a workload has multiple containers.
 
