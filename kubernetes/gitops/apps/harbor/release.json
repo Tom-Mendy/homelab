@@ -98,7 +98,7 @@
       "core": {
         "image": {
           "repository": "mirror.gcr.io/goharbor/harbor-core",
-          "tag": "v2.15.4@sha256:7d2ba5304a729887cdec7cb222a82b500278423de230ae5150c386a6c332b112"
+          "tag": "v2.15.5@sha256:f7c0ad9b8bae40d4a6460e80be88b6c7d624eebdfbb5690b5b7ae13b4c1bd862"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "secret",
@@ -116,7 +116,7 @@
       "jobservice": {
         "image": {
           "repository": "mirror.gcr.io/goharbor/harbor-jobservice",
-          "tag": "v2.15.4@sha256:f143578ef30e2be5c48873298257ed0fca31545025958c534e536a06765d2b82"
+          "tag": "v2.15.5@sha256:aafa49237fef5ce8be2990caf7dcd4c9ff8d921d77c129bd36e4a5c510868a7c"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "JOBSERVICE_SECRET",
@@ -134,7 +134,7 @@
         "registry": {
           "image": {
             "repository": "mirror.gcr.io/goharbor/registry-photon",
-            "tag": "v2.15.4@sha256:dc0cb388a6445c69c8a0c406679290d2991c9698833d9e6e86a23bdfaf2f83c3"
+            "tag": "v2.15.5@sha256:6f9670a13d7f0ba2f896c571543343c1fcd9a36f585e30fe0f8c4edc9a0f8aa9"
           },
           "resources": {
             "requests": {
@@ -148,7 +148,7 @@
         "controller": {
           "image": {
             "repository": "mirror.gcr.io/goharbor/harbor-registryctl",
-            "tag": "v2.15.4@sha256:30bd1ace4e3bb390d75b84673f98ddb4a69fcc6d116932ea764391df01943fb7"
+            "tag": "v2.15.5@sha256:e3c64071cf72f47566f27a16d8a57c6a71ec710e72ba9190168d24103eb57925"
           },
           "resources": {
             "requests": {
@@ -169,7 +169,7 @@
       "portal": {
         "image": {
           "repository": "mirror.gcr.io/goharbor/harbor-portal",
-          "tag": "v2.15.4@sha256:01edf478505b21dba23a83c095f6ecac0c1e705690093edbab41e9a4d6754a75"
+          "tag": "v2.15.5@sha256:2c05137a69a8f1cd51ce238b81f70d774396ff3a92494351857ced142d03253d"
         },
         "replicas": 1,
         "resources": {
@@ -184,14 +184,14 @@
       "trivy": {
         "image": {
           "repository": "mirror.gcr.io/goharbor/trivy-adapter-photon",
-          "tag": "v2.15.4@sha256:813ca81b4a4ea0f44f5fa81cca2645eeb58d4b1f6c66b428df9d506174bb71d9"
+          "tag": "v2.15.5@sha256:953e84bc8aa5f4b60eaccde48d258b7e726a604b65a4d9bda75ee4766cef6be3"
         },
         "replicas": 1
       },
       "exporter": {
         "image": {
           "repository": "mirror.gcr.io/goharbor/harbor-exporter",
-          "tag": "v2.15.4@sha256:9ffede33dc519b4be035596a72f00f354754a22a3769077731f81ee7d6852f4f"
+          "tag": "v2.15.5@sha256:d1fa474567b6b1efb5325570f523de457efec4d2ba871691c2982835f76b87ac"
         },
         "replicas": 1,
         "resources": {
@@ -215,7 +215,7 @@
           },
           "image": {
             "repository": "mirror.gcr.io/goharbor/harbor-db",
-            "tag": "v2.15.4@sha256:a32d51e636d76303e086a7c5251a2c8415c6f165b2f87bafa914efd866c5403f"
+            "tag": "v2.15.5@sha256:2d53a7f581b9fce06971d2ba10d84a3a76bd92e7f60bb5323a96064963cf236d"
           },
           "resources": {
             "requests": {
@@ -243,7 +243,7 @@
         "internal": {
           "image": {
             "repository": "mirror.gcr.io/goharbor/valkey-photon",
-            "tag": "v2.15.4@sha256:bb022e8f236f56f53cee7bb1f609595e497da67d829048e0af2284f97e6eb54f"
+            "tag": "v2.15.5@sha256:74998e252a21893fb87a1c2d49cb33fa3eb41d9088b1a0c59fb4af33466a0ee8"
           },
           "resources": {
             "requests": {
