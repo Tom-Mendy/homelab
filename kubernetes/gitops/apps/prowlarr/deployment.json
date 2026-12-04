@@ -15,11 +15,7 @@
       }
     },
     "strategy": {
-      "rollingUpdate": {
-        "maxSurge": "25%",
-        "maxUnavailable": "25%"
-      },
-      "type": "RollingUpdate"
+      "type": "Recreate"
     },
     "template": {
       "metadata": {
@@ -78,7 +74,7 @@
                 }
               }
             ],
-            "image": "lscr.io/linuxserver/prowlarr:2.6.5@sha256:f2b26429893d4c4cb71941b7ee50b1bdecd9d5f9f9e02d5410615e9f4f7c8d95",
+            "image": "ghcr.io/linuxserver/prowlarr:3.1.0.5799-ls171@sha256:5411875d60114c4cedeb0a681b531da790b22e1901d7b15563a742dccea6e628",
             "imagePullPolicy": "IfNotPresent",
             "name": "prowlarr",
             "ports": [

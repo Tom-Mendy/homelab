@@ -85,7 +85,7 @@
                 }
               }
             ],
-            "image": "lscr.io/linuxserver/radarr@sha256:adb6c09d6b729ea5e642c99cea35af72702ef476bf4763f153299ac5db9f0b4f",
+            "image": "ghcr.io/linuxserver/radarr:7.0.3.10918-ls329@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b",
             "imagePullPolicy": "IfNotPresent",
             "name": "radarr",
             "ports": [

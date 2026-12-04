@@ -9,6 +9,8 @@ Scan jobs and the built-in Trivy server use ephemeral storage. The operator
 stores reports in the Kubernetes API.
 The server shares its vulnerability database across scan jobs and avoids
 filesystem cache locks when a workload has multiple containers.
+The Helm post-renderer removes access to the kubelet proxy. Verify that
+the rule still matches when upgrading the chart.
 
 After restoring the `talos-bootstrap` Flux source, apply the dedicated
 reconciler and verify that the release and reports are present.
@@ -19,3 +21,22 @@ flux --context talos-homelab get kustomization trivy-operator
 flux --context talos-homelab get helmrelease trivy-operator -n trivy-system
 kubectl --context talos-homelab get vulnerabilityreports,configauditreports -A
 ```
+
+## Remediation checks
+
+Compare image findings by digest and architecture. Replica reports and reports
+for older ReplicaSets can count the same findings multiple times. Confirm the
+running Pod image and its new report after each rollout.
+
+For CloudNativePG image updates, check that all instances are ready and that
+the latest backup succeeded. Use a switchover for healthy replicated clusters
+to avoid waiting on application connections during an in-place primary stop.
+Verify that both instances run the new image and run a backup using the updated
+client. Authentik, Forgejo and Job Search Manager each had an unhealthy replica
+before the December 4 review. Restore replication before updating their servers.
+
+The scanned PostgreSQL 17.12 Trixie image still reports `CVE-2026-6653` in
+`libxml2` and contains the Debian snakeoil key. The Grafana database uses the
+CloudNativePG certificates under `/controller/certificates/`. Cinny's
+SendGrid matches are in the bundled Element Call JavaScript and remain open
+pending upstream verification.
