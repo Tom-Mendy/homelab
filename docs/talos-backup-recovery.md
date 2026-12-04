@@ -12,6 +12,33 @@ Never commit that identity, decrypted exports, or private evidence to Git.
 The identity and backup set are on the same workstation. This is not an
 off-site backup, and losing both loses this recovery copy.
 
+## PostgreSQL 19 upgrade rehearsal
+
+On 2026-12-04, a disposable two-instance CloudNativePG cluster on
+`nfs-k8s` upgraded from PostgreSQL 17.12 to 19.0 using CloudNativePG 1.30.1.
+Both instances became ready, and the 10,000-row test table retained its
+checksum. The operator replaced the replica PVC and removed the old data
+directory on the primary. The rehearsal namespace and its PVCs were removed.
+
+Fresh encrypted logical backups of Coder, Grafana, Infisical, Open WebUI,
+Prowlarr, Radarr, Sonarr, and Wakapi passed full restores into isolated
+PostgreSQL 19.0 instances. The dated `pg19-preflight-*` directory under the
+workstation's recovery directory holds the verified archives and checksums.
+Restore logs and database dumps stay private.
+
+Before any live upgrade, stop each application's database writers, capture
+a final backup, and check its completion and checksum. Upgrade and verify one
+cluster at a time. Verify both instances, the application, and a new backup
+with a PostgreSQL 19 client before moving on. After a successful in-place
+conversion, recovery to 17 requires a pre-upgrade backup. See the
+[CloudNativePG upgrade procedure][pg-major-upgrades] and
+[supported releases][cnpg-supported-releases].
+
+[pg-major-upgrades]: https://cloudnative-pg.io/docs/1.30/postgres_upgrades/
+[cnpg-supported-releases]: https://cloudnative-pg.io/docs/devel/supported_releases/
+
+## Workstation backups
+
 The NixOS user timer `homelab-postgres-recovery.timer` runs daily at
 04:15 local time. It uses `~/.config/homelab-recovery/postgres-backup.sh`
 and the explicit Talos kubeconfig. The script streams six complete
