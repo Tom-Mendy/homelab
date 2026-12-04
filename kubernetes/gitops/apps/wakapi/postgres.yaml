@@ -7,6 +7,7 @@ metadata:
     kustomize.toolkit.fluxcd.io/prune: disabled
 spec:
   instances: 2
+  primaryUpdateMethod: switchover
   resources:
     requests:
       memory: 128Mi
@@ -14,7 +15,7 @@ spec:
       memory: 512Mi
   affinity:
     podAntiAffinityType: required
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.11@sha256:70664ebcfa1100361b5bdc28bbf06fdbe08db2dc4ad7bd14de33c5e05fe8ea8e
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie@sha256:3ff66fa8a4f0debce875b8c5d58d6ce7c3218736a976f70d9dd658ffa81698cc
   storage:
     size: 5Gi
     storageClass: nfs-k8s
