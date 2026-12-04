@@ -97,8 +97,8 @@
       "existingSecretSecretKey": "harbor-secrets",
       "core": {
         "image": {
-          "repository": "mirror.gcr.io/goharbor/harbor-core",
-          "tag": "v2.15.5@sha256:f7c0ad9b8bae40d4a6460e80be88b6c7d624eebdfbb5690b5b7ae13b4c1bd862"
+          "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-core",
+          "tag": "2.15.5-curl1@sha256:1d2008de16184f0a12f14af9c0c5722093d5af5be79ad02ec57ae44e20a76bf9"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "secret",
@@ -115,8 +115,8 @@
       },
       "jobservice": {
         "image": {
-          "repository": "mirror.gcr.io/goharbor/harbor-jobservice",
-          "tag": "v2.15.5@sha256:aafa49237fef5ce8be2990caf7dcd4c9ff8d921d77c129bd36e4a5c510868a7c"
+          "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-jobservice",
+          "tag": "2.15.5-curl1@sha256:cc1adc29d8f3702736da430536edaeb531713446fb0343e9a858c5f6962f24cd"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "JOBSERVICE_SECRET",
@@ -133,8 +133,8 @@
       "registry": {
         "registry": {
           "image": {
-            "repository": "mirror.gcr.io/goharbor/registry-photon",
-            "tag": "v2.15.5@sha256:6f9670a13d7f0ba2f896c571543343c1fcd9a36f585e30fe0f8c4edc9a0f8aa9"
+            "repository": "forgejo.tom-mendy.com/tom-mendy/registry-photon",
+            "tag": "2.15.5-curl1@sha256:72751a1a771a000082b703c28de4d606f0c0781a9e1437044f9cb2818ac58dc4"
           },
           "resources": {
             "requests": {
@@ -147,8 +147,8 @@
         },
         "controller": {
           "image": {
-            "repository": "mirror.gcr.io/goharbor/harbor-registryctl",
-            "tag": "v2.15.5@sha256:e3c64071cf72f47566f27a16d8a57c6a71ec710e72ba9190168d24103eb57925"
+            "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-registryctl",
+            "tag": "2.15.5-curl1@sha256:802904e070d69c6c574b4a90e3739bcc512fc85bf213d4c8addc59136fb35ada"
           },
           "resources": {
             "requests": {
@@ -168,8 +168,8 @@
       },
       "portal": {
         "image": {
-          "repository": "mirror.gcr.io/goharbor/harbor-portal",
-          "tag": "v2.15.5@sha256:2c05137a69a8f1cd51ce238b81f70d774396ff3a92494351857ced142d03253d"
+          "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-portal",
+          "tag": "2.15.5-curl1@sha256:9d6cad90258bad3d15fe922c95748a9b58739282a97ee7d3460991fb984c57e5"
         },
         "replicas": 1,
         "resources": {
@@ -183,15 +183,15 @@
       },
       "trivy": {
         "image": {
-          "repository": "mirror.gcr.io/goharbor/trivy-adapter-photon",
-          "tag": "v2.15.5@sha256:953e84bc8aa5f4b60eaccde48d258b7e726a604b65a4d9bda75ee4766cef6be3"
+          "repository": "forgejo.tom-mendy.com/tom-mendy/trivy-adapter-photon",
+          "tag": "2.15.5-curl1@sha256:fa303d5db77abeec0ca102347f306663ab5ee947354f4e7f5d66c04190a3e87b"
         },
         "replicas": 1
       },
       "exporter": {
         "image": {
-          "repository": "mirror.gcr.io/goharbor/harbor-exporter",
-          "tag": "v2.15.5@sha256:d1fa474567b6b1efb5325570f523de457efec4d2ba871691c2982835f76b87ac"
+          "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-exporter",
+          "tag": "2.15.5-curl1@sha256:da87cfadab6262874ecae30c1438f0e639e98e007ebc3a5ec5740e094df88be2"
         },
         "replicas": 1,
         "resources": {
@@ -214,8 +214,8 @@
             "timeoutSeconds": 10
           },
           "image": {
-            "repository": "mirror.gcr.io/goharbor/harbor-db",
-            "tag": "v2.15.5@sha256:2d53a7f581b9fce06971d2ba10d84a3a76bd92e7f60bb5323a96064963cf236d"
+            "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-db",
+            "tag": "2.15.5-curl1@sha256:6914548be40a678ebcb10ce1e8ea3ccd6590c0ee6a60e5c609dcfb49723f7775"
           },
           "resources": {
             "requests": {
@@ -242,8 +242,8 @@
       "redis": {
         "internal": {
           "image": {
-            "repository": "mirror.gcr.io/goharbor/valkey-photon",
-            "tag": "v2.15.5@sha256:74998e252a21893fb87a1c2d49cb33fa3eb41d9088b1a0c59fb4af33466a0ee8"
+            "repository": "forgejo.tom-mendy.com/tom-mendy/valkey-photon",
+            "tag": "2.15.5-curl1@sha256:40203b4027522c5eddebcebd4fa4a71d4c1696c28aacb4d036a297cdc91f7fb2"
           },
           "resources": {
             "requests": {
