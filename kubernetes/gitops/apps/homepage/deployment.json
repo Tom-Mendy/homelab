@@ -26,11 +26,28 @@
         }
       },
       "spec": {
+        "automountServiceAccountToken": false,
+        "securityContext": {
+          "runAsNonRoot": true,
+          "runAsUser": 1000,
+          "runAsGroup": 1000,
+          "fsGroup": 1000,
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
         "containers": [
           {
             "name": "homepage",
             "image": "ghcr.io/gethomepage/homepage:v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e",
             "imagePullPolicy": "IfNotPresent",
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": ["ALL"]
+              }
+            },
             "env": [
               {
                 "name": "HOMEPAGE_ALLOWED_HOSTS",
@@ -44,11 +61,36 @@
                 "protocol": "TCP"
               }
             ],
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/api/services",
+                "port": "http",
+                "httpHeaders": [
+                  {
+                    "name": "Host",
+                    "value": "homepage.home.tom-mendy.com"
+                  }
+                ]
+              }
+            },
             "volumeMounts": [
+              {
+                "name": "config-work",
+                "mountPath": "/app/config"
+              },
               {
                 "name": "config",
                 "mountPath": "/app/config/services.yaml",
+                "readOnly": true,
                 "subPath": "services.yaml"
+              },
+              {
+                "name": "next-cache",
+                "mountPath": "/app/.next/cache"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
               }
             ],
             "resources": {
@@ -62,6 +104,9 @@
           }
         ],
         "volumes": [
+          {"name": "config-work", "emptyDir": {}},
+          {"name": "next-cache", "emptyDir": {}},
+          {"name": "tmp", "emptyDir": {}},
           {
             "name": "config",
             "configMap": {

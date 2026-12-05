@@ -69,6 +69,7 @@
               {
                 "name": "config",
                 "mountPath": "/app/config.yml",
+                "readOnly": true,
                 "subPath": "config.yml"
               }
             ],
@@ -77,6 +78,7 @@
               "runAsUser": 100,
               "runAsGroup": 100,
               "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
               "capabilities": {
                 "drop": [
                   "ALL"

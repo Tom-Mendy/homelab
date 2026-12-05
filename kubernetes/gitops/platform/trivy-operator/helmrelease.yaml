@@ -43,6 +43,12 @@ spec:
         memory: 768Mi
       limits:
         memory: 1536Mi
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 10000
+      runAsGroup: 10000
+      seccompProfile:
+        type: RuntimeDefault
     operator:
       scanJobsConcurrentLimit: 2
       infraAssessmentScannerEnabled: false
@@ -51,3 +57,13 @@ spec:
       image:
         tag: 0.77.0
       storageClassEnabled: false
+      server:
+        podSecurityContext:
+          runAsGroup: 65534
+          seccompProfile:
+            type: RuntimeDefault
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+              - ALL

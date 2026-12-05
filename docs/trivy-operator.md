@@ -48,6 +48,11 @@ CloudNativePG certificates under `/controller/certificates/`. Cinny's
 SendGrid matches are in the bundled Element Call JavaScript and remain open
 pending upstream verification.
 
+Cinny uses a
+[rebuild of the upstream image](../kubernetes/cinny/Dockerfile) with current
+Alpine packages. NGINX runs as UID 101 on container port 8080 with a read-only
+root filesystem. Its cache and PID file use ephemeral volumes.
+
 The upstream Harbor 2.15.5 images contain vulnerable Photon `curl` and
 `curl-libs` packages. The [Harbor image build](../kubernetes/harbor/patched-images/)
 pins the upstream images and upgrades both packages to `8.23.0-1.ph5`.
