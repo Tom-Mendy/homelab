@@ -78,6 +78,7 @@ version. The database roll uses a CloudNativePG switchover.
 Hindsight needs a paired API and control-plane upgrade. Follow the
 [migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
 either active image. Infisical v0.167.23 still reports critical findings,
-including `cross-spawn` and `websocket-driver`. Re-scan a patched image
-before upgrading. Restore both PostgreSQL replicas for Authentik and Forgejo
-before rolling their database images.
+including `cross-spawn` and `websocket-driver`. Its Redis network policy
+limits application access to Infisical pods in the same namespace. Restore
+both PostgreSQL replicas for Authentik and Forgejo before rolling their
+database images.
