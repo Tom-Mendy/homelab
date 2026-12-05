@@ -53,6 +53,16 @@ Cinny uses a
 Alpine packages. NGINX runs as UID 101 on container port 8080 with a read-only
 root filesystem. Its cache and PID file use ephemeral volumes.
 
+The [NFS provisioner build](../kubernetes/nfs-provisioner/Dockerfile) uses a
+pinned upstream revision and patched Go dependencies. The release runs one
+replica with the Recreate strategy because the provisioner's Endpoints lock is
+incompatible with current client-go. Upgrade the existing Talos Helm release
+with its live values and the image and security settings from
+`kubernetes/nfs-provisioner/values.yaml`. Preserve the existing
+`homelab-talos/nfs-k8s` provisioner identity and the Synology Talos export.
+Verify that a fresh `nfs-k8s` claim binds and that both worker nodes can read
+and write it.
+
 The upstream Harbor 2.15.5 images contain vulnerable Photon `curl` and
 `curl-libs` packages. The [Harbor image build](../kubernetes/harbor/patched-images/)
 pins the upstream images and upgrades both packages to `8.23.0-1.ph5`.

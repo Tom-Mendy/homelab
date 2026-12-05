@@ -1,4 +1,22 @@
 replicaCount: 1
+strategyType: Recreate
+
+# The v6 provisioner library uses an Endpoints lock removed by modern client-go.
+# The single replica uses Recreate so Kubernetes replaces it without a surge.
+leaderElection:
+  enabled: false
+
+image:
+  repository: forgejo.tom-mendy.com/tom-mendy/nfs-subdir-external-provisioner
+  tag: 05abcf2-go1.27.4@sha256:464fd6711ab0d40ab83de051282bf3cc6228712197dfbc54f9fa257e6aa50142
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
 
 nfs:
   server: 10.0.0.11
