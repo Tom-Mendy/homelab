@@ -16,10 +16,22 @@ spec:
       backoffLimit: 2
       template:
         spec:
+          automountServiceAccountToken: false
           restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 26
+            runAsGroup: 26
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: backup
               image: ghcr.io/cloudnative-pg/postgresql:18.6-system-trixie@sha256:48a0038fdd9672d12853d5300666b2592f97f9d34a993ea42e3ecb5a9a5e43e3
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
               command: ["/bin/sh", "-ec"]
               args:
                 - stamp=$(date -u +%Y%m%dT%H%M%SZ); tmp=$(mktemp /backups/.pgdump.XXXXXX); trap 'rm -f "$tmp" "$tmp.gz"' EXIT; pg_dump "$DATABASE_URL" > "$tmp"; gzip -c "$tmp" > "$tmp.gz"; mv "$tmp.gz" "/backups/postgres-$stamp.sql.gz"; rm -f "$tmp"; trap - EXIT; find /backups -maxdepth 1 -type f -name 'postgres-*.sql.gz' -mtime +30 -delete
@@ -53,10 +65,16 @@ spec:
       backoffLimit: 2
       template:
         spec:
+          automountServiceAccountToken: false
           restartPolicy: OnFailure
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: backup
               image: public.ecr.aws/aws-cli/aws-cli:2.37.9@sha256:92de75724b6a746951f0e8b915d86bbccd7cb55aff96cd0cb4f7017272160780
+              securityContext:
+                allowPrivilegeEscalation: false
               command: ["aws"]
               args: ["s3", "sync", "s3://job-search-documents", "/backups/objects", "--endpoint-url", "http://job-search-manager-garage:3900"]
               env:

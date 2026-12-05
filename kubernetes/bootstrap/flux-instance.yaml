@@ -9,5 +9,5 @@ spec:
     - kustomize-controller
     - helm-controller
   distribution:
-    version: 2.9.6
+    version: 2.10.1
     registry: ghcr.io/fluxcd

@@ -69,3 +69,15 @@ pins the upstream images and upgrades both packages to `8.23.0-1.ph5`.
 The registry consumes the rebuilt images by digest from Forgejo, which it can
 reach independently of Harbor. Re-scan the next upstream release before
 switching back to upstream images.
+
+Job Search Manager uses PostgreSQL 18.6 on Trixie for both the database and
+its backup client. The upgrade keeps PostgreSQL on the same major version.
+The Trixie scan still reports CVE-2026-6653 in `libxml2` without a fixed
+version. The database roll uses a CloudNativePG switchover.
+
+Hindsight needs a paired API and control-plane upgrade. Follow the
+[migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
+either active image. Infisical v0.167.23 still reports critical findings,
+including `cross-spawn` and `websocket-driver`. Re-scan a patched image
+before upgrading. Restore both PostgreSQL replicas for Authentik and Forgejo
+before rolling their database images.

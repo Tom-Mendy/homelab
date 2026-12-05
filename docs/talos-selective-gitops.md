@@ -18,7 +18,7 @@ and validation manifests added for this stage.
 [Flux Operator values](../kubernetes/bootstrap/flux-operator-values.json) enable
 the web interface with an existing Authentik configuration Secret and a
 separate [read-only role](../kubernetes/bootstrap/pending/flux-web-rbac.yaml).
-Operator 0.61.0 installs Flux 2.9.6 through the separate
+Operator 0.64.0 installs Flux 2.10.1 through the separate
 [FluxInstance](../kubernetes/bootstrap/flux-instance.yaml). Only source-controller,
 kustomize-controller, and helm-controller are installed. Image automation is
 absent. The instance has no sync entry that could create an additional root.

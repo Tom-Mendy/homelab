@@ -94,7 +94,7 @@ kubectl -n flux-system get secret flux-web-client \
   -o jsonpath='{.data.FLUX_WEB_CLIENT_SECRET}' | base64 -d | \
   helm upgrade --install flux-operator \
     oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
-    --version '0.61.0' \
+    --version '0.64.0' \
     --namespace flux-system \
     --create-namespace \
     --values kubernetes/flux/bootstrap/values.yaml \
@@ -165,7 +165,9 @@ This is a maintenance-window operation. The repository change removing
 
 1. Confirm every Argo application is healthy and capture meaningful live drift
    in Git. Do not commit bound PVC `volumeName` changes or generated Secrets.
+
 2. Back up critical data and record PVC/PV bindings and workload status.
+
 3. Stop Argo reconciliation without deleting its Applications:
 
    ```bash
@@ -173,6 +175,7 @@ This is a maintenance-window operation. The repository change removing
    ```
 
 4. Push this Flux migration to Forgejo.
+
 5. Wait for Flux to adopt the existing Helm releases and resources:
 
    ```bash
@@ -185,6 +188,7 @@ This is a maintenance-window operation. The repository change removing
    ```
 
 6. Validate pods, ingress, databases, Infisical Secrets, runners, and PVCs.
+
 7. Remove Argo CD without cascading application resources:
 
    ```bash
