@@ -79,6 +79,9 @@ Hindsight needs a paired API and control-plane upgrade. Follow the
 [migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
 either active image. Infisical v0.167.23 still reports critical findings,
 including `cross-spawn` and `websocket-driver`. Its Redis network policy
-limits application access to Infisical pods in the same namespace. Restore
-both PostgreSQL replicas for Authentik and Forgejo before rolling their
-database images.
+limits application access to Infisical pods in the same namespace.
+
+On December 5 CloudNativePG rebuilt the Authentik and Forgejo standby
+instances after their primary servers had removed required WAL segments.
+Fresh backups completed first. Both clusters returned to two ready instances
+and streaming replication on their existing database images.

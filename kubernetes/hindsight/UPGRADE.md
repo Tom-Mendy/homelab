@@ -14,12 +14,21 @@ No active PostgreSQL directory was copied. Scratch restore omitted roles/ACLs;
 this is database recovery evidence, NOT an Alembic or application recovery test.
 The dump is on the same NAS failure domain and is not an independent backup.
 
+On December 5 a fresh logical dump was streamed into an isolated PostgreSQL 18
+and pgvector container. Hindsight API 1.1.0 advanced Alembic from
+`e5b1c7d3a902` to `c7e2f9a4d1b8`. The database still contained one bank and
+1,276 memory units after migration. The API health check, control-plane health
+check, and recall against the restored bank succeeded. A synthetic memory
+also passed retain and recall with the LLM disabled. The rehearsal used an
+external PostgreSQL container on an internal network.
+
 **Do not activate the upgrade until all gates pass:**
 
 1. Rehearse the target API's pg0/Alembic startup against a second restored copy,
    isolated from production integrations. Check schema revision, bank/memory
    counts and representative recall; test retain/reflect only on scratch data.
-   This target-image migration rehearsal has NOT been performed.
+   The external PostgreSQL rehearsal verified Alembic and recall. Embedded
+   pg0 startup and LLM-backed retain and reflect still need verification.
 2. Preserve configuration, database ownership/roles and pg0 bootstrap credential
    recovery in an approved encrypted escrow. Logical scratch restore alone does
    not prove the original pg0 identity/configuration can be reconstructed.
