@@ -24,6 +24,13 @@ kubectl --context talos-homelab get vulnerabilityreports,configauditreports -A
 
 ## Remediation checks
 
+The operator image is rebuilt from Aqua's v0.36.1 source with containerd
+v2.4.2 to address CVE-2026-95839. The
+[Dockerfile](../kubernetes/trivy-operator/Dockerfile) replaces the operator
+binary and updates the Alpine runtime packages. Flux pulls the rebuilt image
+by digest from Forgejo. When Aqua ships a patched release, scan it before
+switching back.
+
 Compare image findings by digest and architecture. Replica reports and reports
 for older ReplicaSets can count the same findings multiple times. Confirm the
 running Pod image and its new report after each rollout.

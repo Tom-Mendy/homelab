@@ -34,6 +34,10 @@ spec:
               - op: remove
                 path: /rules/14
   values:
+    image:
+      registry: forgejo.tom-mendy.com
+      repository: tom-mendy/trivy-operator
+      tag: 0.36.1-containerd1@sha256:48616c220c01197b2549e01cd47ed9d1c0727a0e9e31883f9d78cf282b8c63ab
     resources:
       requests:
         memory: 768Mi
