@@ -8,6 +8,7 @@ import re
 import subprocess
 import time
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -16,6 +17,9 @@ ENDPOINTS = ",".join(NODES.values())
 TALOS = ["talosctl", "--endpoints", ENDPOINTS]
 KUBE = ["kubectl", "--request-timeout=20s"]
 STATE = "cluster-maintenance-state"
+DATABASE = "clusters.postgresql.cnpg.io"
+INSTANCE_ROLE = "cnpg.io/instanceRole"
+HEALTHY_DATABASE = "Cluster in healthy state"
 SCHEMATIC = "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba"
 VERSION = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 
@@ -107,18 +111,19 @@ def tag(number):
     return "v" + ".".join(map(str, number))
 
 
-def check_database_replicas():
-    clusters = kube_json("get", "clusters.postgresql.cnpg.io", "--all-namespaces")["items"]
+def healthy_databases():
+    clusters = kube_json("get", DATABASE, "--all-namespaces")["items"]
     if not clusters:
         raise RuntimeError("No CloudNativePG clusters found")
     pods = kube_json("get", "pods", "--all-namespaces", "-l", "cnpg.io/podRole")["items"]
+    databases = []
     for cluster in clusters:
         namespace = cluster["metadata"]["namespace"]
         name = cluster["metadata"]["name"]
         spec = cluster["spec"]
         status = cluster.get("status", {})
-        ready_nodes = {
-            pod["spec"]["nodeName"]
+        ready_pods = {
+            pod["metadata"]["name"]: pod
             for pod in pods
             if pod["metadata"]["namespace"] == namespace
             and pod["metadata"]["labels"].get("cnpg.io/cluster") == name
@@ -133,11 +138,82 @@ def check_database_replicas():
             or not spec.get("enablePDB", True)
             or spec.get("affinity", {}).get("podAntiAffinityType") != "required"
             or status.get("readyInstances") != spec["instances"]
-            or len(ready_nodes) != spec["instances"]
+            or len({pod["spec"]["nodeName"] for pod in ready_pods.values()}) != spec["instances"]
             or status.get("currentPrimary") != status.get("targetPrimary")
-            or status.get("phase") != "Cluster in healthy state"
+            or status.get("currentPrimary") not in ready_pods
+            or status.get("phase") != HEALTHY_DATABASE
         ):
             raise RuntimeError(f"Database replicas are not healthy across nodes: {namespace}/{name}")
+        databases.append((cluster, ready_pods))
+    return databases
+
+
+def move_database_primaries(target, apply):
+    deadline = time.monotonic() + 300
+    databases = healthy_databases()
+    while True:
+        for cluster, pods in databases:
+            primary = cluster["status"]["currentPrimary"]
+            if pods[primary]["spec"]["nodeName"] == target:
+                break
+        else:
+            return
+
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Ran out of time preparing PostgreSQL for {target}")
+        metadata = cluster["metadata"]
+        namespace, name = metadata["namespace"], metadata["name"]
+        fenced = json.loads(metadata.get("annotations", {}).get("cnpg.io/fencedInstances", "[]"))
+        candidates = sorted(
+            pod_name for pod_name, pod in pods.items()
+            if pod["spec"]["nodeName"] != target
+            and pod["metadata"]["labels"].get(INSTANCE_ROLE) == "replica"
+            and pod_name not in fenced
+        )
+        if "*" in fenced or primary in fenced or not candidates:
+            raise RuntimeError(f"No eligible switchover for {namespace}/{name} off {target}")
+        replica = candidates[0]
+        print(f"{namespace}/{name}: switch {primary} to {replica} before draining {target}")
+        # Request a CloudNativePG switchover and reject stale cluster state.
+        patch = {
+            "metadata": {"resourceVersion": metadata["resourceVersion"]},
+            "status": {
+                "targetPrimary": replica,
+                "targetPrimaryTimestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "phase": "Switchover in progress",
+                "phaseReason": f"Switching over to {replica}",
+            },
+        }
+        args = [
+            *KUBE, "-n", namespace, "patch", DATABASE, name,
+            "--subresource=status", "--type=merge", "-p", json.dumps(patch),
+        ]
+        if not apply:
+            run([*args, "--dry-run=server"], capture=True)
+            databases = [(other, instances) for other, instances in databases if other is not cluster]
+            continue
+        run(args)
+
+        while time.monotonic() < deadline:
+            try:
+                databases = healthy_databases()
+            except RuntimeError as error:
+                print(f"Waiting for PostgreSQL: {error}")
+            else:
+                for updated, instances in databases:
+                    if updated["metadata"]["uid"] == metadata["uid"]:
+                        break
+                else:
+                    raise RuntimeError(f"Database disappeared during switchover: {namespace}/{name}")
+                if (
+                    updated["status"]["currentPrimary"] == replica
+                    and instances[replica]["metadata"]["labels"].get(INSTANCE_ROLE) == "primary"
+                    and instances[primary]["metadata"]["labels"].get(INSTANCE_ROLE) == "replica"
+                ):
+                    break
+            time.sleep(5)
+        else:
+            raise RuntimeError(f"Switchover did not complete for {namespace}/{name}")
 
 
 def check_health():
@@ -148,7 +224,7 @@ def check_health():
     deadline = time.monotonic() + 300
     while True:
         try:
-            check_database_replicas()
+            healthy_databases()
             break
         except (RuntimeError, subprocess.SubprocessError) as error:
             if time.monotonic() >= deadline:
@@ -214,10 +290,13 @@ def node_upgrade(target, current, desired, apply):
     address = NODES[target]
     check_schematic(address)
     print(f"{target} running {tag(current)}, latest patch {tag(desired)}")
-    if not apply or current == desired:
+    if current == desired:
         return
-    if os.environ["NODE_NAME"] == target:
+    if apply and os.environ["NODE_NAME"] == target:
         raise RuntimeError("The maintenance Pod is running on the node selected for reboot")
+    move_database_primaries(target, apply)
+    if not apply:
+        return
     image = f"factory.talos.dev/metal-installer/{SCHEMATIC}:{tag(desired)}"
     run([
         *TALOS, "upgrade", "-n", address, "--image", image, "--wait",
