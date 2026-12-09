@@ -9,7 +9,11 @@ import tarfile
 import tempfile
 import urllib.request
 
-import yaml
+from ruamel.yaml import YAML
+
+
+yaml = YAML(typ="safe")
+yaml.default_flow_style = False
 
 
 # kubectl matches the documented Kubernetes 1.34 control plane.
@@ -55,6 +59,12 @@ def atomic_write(path, data, mode):
             temporary.unlink(missing_ok=True)
 
 
+def write_yaml(path, data):
+    output = io.StringIO()
+    yaml.dump(data, output)
+    atomic_write(path, output.getvalue().encode(), 0o600)
+
+
 def install_tools(home):
     bin_dir = home / ".local/bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +94,7 @@ def configure_terminal(hermes_home):
     config_path = hermes_home / "config.yaml"
     if not config_path.exists():
         return
-    config = yaml.safe_load(config_path.read_text()) or {}
+    config = yaml.load(config_path) or {}
     terminal = config.setdefault("terminal", {})
     terminal["backend"] = "local"
     terminal["cwd"] = str(hermes_home)
@@ -102,7 +112,7 @@ def configure_terminal(hermes_home):
     if not backup.exists():
         shutil.copyfile(config_path, backup)
         backup.chmod(0o600)
-    atomic_write(config_path, yaml.safe_dump(config, sort_keys=False).encode(), 0o600)
+    write_yaml(config_path, config)
 
 
 def configure_kubeconfig(home):
@@ -122,7 +132,7 @@ def configure_kubeconfig(home):
         }}],
         "current-context": "homelab",
     }
-    atomic_write(home / ".kube/hermes.config", yaml.safe_dump(config).encode(), 0o600)
+    write_yaml(home / ".kube/hermes.config", config)
 
 
 def main():
