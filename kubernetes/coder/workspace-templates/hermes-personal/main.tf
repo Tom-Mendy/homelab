@@ -153,7 +153,7 @@ resource "kubernetes_deployment_v1" "workspace" {
         }
         container {
           name              = "hermes"
-          image             = "harbor.home.tom-mendy.com/homelab/hermes-workspace@sha256:b6ce9d55c6b2d8fff9e6ffb8da930218539c1b4e94eae289b448b7717aa8439c"
+          image             = "harbor.home.tom-mendy.com/homelab/hermes-workspace@sha256:801269c0c15ae3cf71c112d005f7ff451bcf1fb0df98fc2e86ba28cf722c06dd"
           image_pull_policy = "IfNotPresent"
           command           = ["sh", "-c", coder_agent.main.init_script]
           security_context {
@@ -187,7 +187,7 @@ resource "kubernetes_deployment_v1" "workspace" {
           }
           env {
             name  = "UV_CONSTRAINT"
-            value = "/opt/data/.uv-constraints-v2026.9.24.txt"
+            value = "/opt/data/.uv-constraints-v1.0.0.txt"
           }
           env {
             name  = "HINDSIGHT_API_URL"

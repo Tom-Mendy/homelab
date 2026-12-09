@@ -134,7 +134,7 @@ resource "kubernetes_deployment_v1" "workspace" {
 
         container {
           name              = "workspace"
-            image             = "forgejo.tom-mendy.com/tom-mendy/personal-desktop:v2026.9.15-4"
+          image             = "forgejo.tom-mendy.com/tom-mendy/personal-desktop:v1.0.0-desktop1@sha256:5ab70a05dedd7dbdc6d87ffa42a837ee3db355883d5e92f22c0338147ae7cd95"
           image_pull_policy = "IfNotPresent"
           command           = ["sh", "-c", coder_agent.main.init_script]
 
