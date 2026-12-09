@@ -76,6 +76,13 @@ unset secret
 
 ## Verification
 
+On Talos, the two homelab runners use the dedicated `forgejo-runner`
+namespace with `pod-security.kubernetes.io/enforce=privileged` for their
+Docker sidecars. Restore the namespace and repository-scoped registration
+secrets before installing the `forgejo-runner-homelab` and
+`forgejo-runner-buildkit` Helm releases. Pass `--set createNamespace=false`
+to both releases so neither takes ownership of the shared namespace.
+
 Reconcile the release, then confirm that the deployment is available and the
 runner is polling Forgejo:
 
