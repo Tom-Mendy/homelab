@@ -1,0 +1,18 @@
+{
+  "apiVersion": "cert-manager.io/v1",
+  "kind": "Certificate",
+  "metadata": {
+    "name": "gonic-tls",
+    "namespace": "navidrome"
+  },
+  "spec": {
+    "secretName": "gonic-tls",
+    "dnsNames": [
+      "music.home.tom-mendy.com"
+    ],
+    "issuerRef": {
+      "kind": "ClusterIssuer",
+      "name": "letsencrypt-cloudflare"
+    }
+  }
+}

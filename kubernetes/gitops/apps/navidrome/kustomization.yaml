@@ -6,3 +6,6 @@ resources:
   - ingress.json
   - ingress-secure.json
   - route-proof.json
+  - gonic-pvc.json
+  - gonic-certificate.json
+  - gonic-deployment.json
