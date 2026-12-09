@@ -217,7 +217,7 @@ resource "kubernetes_deployment_v1" "workspace" {
         # application exits. Atomic config-file replacement remains supported.
         init_container {
           name           = "settings-sync"
-          image          = "docker.io/library/python:3.14-alpine3.24@sha256:5862d971d1f0ae26b258cefa4e893556b1d3aba81bd2ff30888704ad378bab67"
+          image          = "docker.io/library/python:3.14.11-alpine3.25@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624"
           restart_policy = "Always"
           command        = ["python3", "-u", "-c", file("${path.module}/settings-sync.py"), "watch"]
           # Avoid Python interpreter startup under the sidecar CPU quota.

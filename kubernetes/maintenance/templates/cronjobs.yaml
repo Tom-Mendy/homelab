@@ -41,7 +41,7 @@ spec:
 {{- end }}
           containers:
             - name: upgrade
-              image: docker.io/library/python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+              image: docker.io/library/python:3.14.11-alpine3.25@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
               command: [/bin/sh, -ec]
               args:
                 - |
