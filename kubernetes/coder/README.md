@@ -237,6 +237,16 @@ and verify the image publication before changing the template's image digest;
 this prevents a missing registry secret or failed build from breaking the
 running workspace.
 
+The template installs a pinned standalone `uv` in `$HOME/.local/bin` when the
+image does not provide it. Startup uses it to generate dependency constraints
+from the image's Hermes virtual environment.
+
+Hermes checks ownership and permissions on its gateway control directory.
+The PVC annotations provision the NFS home with UID and GID `10000` and mode
+`0700`. For an existing claim, resolve its bound PV's `spec.nfs.path` and set
+that directory on Synology to owner `10000:10000` and mode `0700`. Apply the
+change to the directory itself, without recursively changing workspace files.
+
 ## Forgejo access
 
 Each workspace uses Coder's managed SSH key through `coder gitssh`. The `t3code`

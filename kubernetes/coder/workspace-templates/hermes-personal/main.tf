@@ -30,7 +30,12 @@ resource "coder_agent" "main" {
     if ! command -v bun >/dev/null 2>&1; then
       curl -fsSL https://bun.sh/install | bash
     fi
-    UV_CONSTRAINT= uv pip freeze --python /opt/hermes/.venv/bin/python3 | grep -v '^-e ' >"$UV_CONSTRAINT"
+    if ! command -v uv >/dev/null 2>&1; then
+      uv_installer="$(curl -fsSL https://astral.sh/uv/0.13.10/install.sh)"
+      UV_UNMANAGED_INSTALL="$HOME/.local/bin" sh -c "$uv_installer"
+    fi
+    constraints="$(UV_CONSTRAINT= uv pip freeze --exclude-editable --python /opt/hermes/.venv/bin/python3)"
+    printf '%s\n' "$constraints" >"$UV_CONSTRAINT"
     [ ! -f "$HOME/.profile" ] || sed -i '\|runtime-venv-v2026.9.24|d' "$HOME/.profile"
     profile_line='export BUN_INSTALL="$HOME/.bun"; export PATH="$BUN_INSTALL/bin:/opt/hermes/bin:/opt/hermes/.venv/bin:$HOME/.local/bin:$PATH"'
     grep -qxF "$profile_line" "$HOME/.profile" 2>/dev/null || printf '\n%s\n' "$profile_line" >> "$HOME/.profile"
@@ -94,6 +99,11 @@ resource "kubernetes_persistent_volume_claim_v1" "home" {
   metadata {
     name      = "coder-${data.coder_workspace.me.id}-hermes"
     namespace = "coder-workspaces"
+    annotations = {
+      "k8s-sigs.io/nfs-directory-uid"  = "10000"
+      "k8s-sigs.io/nfs-directory-gid"  = "10000"
+      "k8s-sigs.io/nfs-directory-mode" = "0700"
+    }
     labels = {
       "app.kubernetes.io/name"   = "hermes-workspace"
       "com.coder.workspace.id"   = data.coder_workspace.me.id
