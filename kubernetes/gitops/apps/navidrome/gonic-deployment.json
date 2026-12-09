@@ -77,10 +77,6 @@
                 "value": "true"
               },
               {
-                "name": "GONIC_SCAN_INTERVAL",
-                "value": "1"
-              },
-              {
                 "name": "GONIC_EXCLUDE_PATTERN",
                 "value": "@eaDir"
               },
