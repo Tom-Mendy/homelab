@@ -9,3 +9,5 @@ resources:
   - gonic-pvc.json
   - gonic-certificate.json
   - gonic-deployment.json
+  - gonic-service.json
+  - gonic-ingress.json

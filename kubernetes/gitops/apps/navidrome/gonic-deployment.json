@@ -58,7 +58,7 @@
               },
               {
                 "name": "GONIC_LISTEN_ADDR",
-                "value": "127.0.0.1:4747"
+                "value": "0.0.0.0:4747"
               },
               {
                 "name": "GONIC_PODCAST_PATH",
@@ -120,7 +120,14 @@
                 "name": "data",
                 "mountPath": "/data"
               }
-            ]
+            ],
+            "readinessProbe": {
+              "httpGet": {
+                "path": "/admin/login",
+                "port": "http"
+              },
+              "periodSeconds": 5
+            }
           }
         ],
         "volumes": [
