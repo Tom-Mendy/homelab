@@ -37,6 +37,19 @@ conversion, recovery to 17 requires a pre-upgrade backup. See the
 [pg-major-upgrades]: https://cloudnative-pg.io/docs/1.30/postgres_upgrades/
 [cnpg-supported-releases]: https://cloudnative-pg.io/docs/devel/supported_releases/
 
+### Live PostgreSQL 19 cutover
+
+On 2026-12-09, Wakapi, Prowlarr, Radarr, Sonarr, Grafana, Open WebUI,
+Coder, Infisical, Authentik, and Forgejo moved from PostgreSQL 17.12
+to 19.0, one application at a time. Each database returned to two
+ready instances with streaming replication. Scheduled logical backups
+for these applications use a PostgreSQL 19 client.
+
+The workstation recovery directory contains the encrypted pre- and
+post-upgrade dumps and their checksums in per-cluster
+`pg19-cutover-*` directories. Use the directory with both checked
+archives for recovery. Earlier attempts may contain partial archives.
+
 ## Workstation backups
 
 The NixOS user timer `homelab-postgres-recovery.timer` runs daily at
