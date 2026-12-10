@@ -1,18 +1,18 @@
 # syntax=docker/dockerfile:1.7
 FROM ubuntu:24.04@sha256:019e8eb29a85e74d64925745884f2ec79aa27e3feab36353d24656f4d6b89467
 
-ARG NYMVPN_VERSION=2026.12.4
-ARG NYMVPN_RELEASE=nym-vpn-v2026.12.4
+ARG NYMVPN_VERSION=2026.17.0
+ARG NYMVPN_RELEASE=nym-vpn-v2026.17.0
 
-ADD --checksum=sha256:dc1d7f43beef5cf05a2dcfa0cee6bc89b335c58bd4ac0ddaf73726cc08d49eab \
+ADD --checksum=sha256:d11ae13fa6ada1bee6e03c2fe2daa1d44cad3402d7bc471087e334b4be4587c5 \
   https://github.com/nymtech/nym-vpn-client/releases/download/${NYMVPN_RELEASE}/nym-vpnc_${NYMVPN_VERSION}_amd64.deb \
   /tmp/nym-vpnc.deb
-ADD --checksum=sha256:c28260de21d6f4ab486a0f37268ab9968184fbab1a6c4432e0e1fc96673c7934 \
+ADD --checksum=sha256:d4e468f918de7d4f9049c9ae443348bd90f2fc4eab4f4367477d5fcccf2b330d \
   https://github.com/nymtech/nym-vpn-client/releases/download/${NYMVPN_RELEASE}/nym-vpnd_${NYMVPN_VERSION}_amd64.deb \
   /tmp/nym-vpnd.deb
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends /tmp/nym-vpnc.deb /tmp/nym-vpnd.deb ca-certificates iproute2 \
+  && apt-get install -y --no-install-recommends /tmp/nym-vpnc.deb /tmp/nym-vpnd.deb ca-certificates iproute2 sqlite3 \
   && rm -rf /var/lib/apt/lists/* /tmp/nym-vpn*.deb
 
 ENV NYMVPN_ACCESS_CODE_FILE=/run/secrets/nymvpn/access-code

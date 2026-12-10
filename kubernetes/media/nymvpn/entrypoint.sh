@@ -5,6 +5,8 @@ ready_file=/run/nymvpn/ready
 initialized_file=/run/nymvpn/initialized
 access_code_file=${NYMVPN_ACCESS_CODE_FILE:-/run/secrets/nymvpn/access-code}
 pod_cidr=${NYMVPN_POD_CIDR:-}
+state_dir=${NYMVPN_STATE_DIR:-/var/lib/nym-vpnd/mainnet}
+daemon_log=${NYMVPN_DAEMON_LOG:-/var/log/nym-vpnd/nym-vpnd.log}
 
 is_connected() {
   printf '%s\n' "$1" | grep -Eqi '^State:[[:space:]]+Connected([[:space:]]|$)'
@@ -18,6 +20,55 @@ rotation_due() {
   [ "$1" -ge 60 ]
 }
 
+next_gateway_from_list() {
+  current=$1
+  printf '%s\n' "$2" | awk -v current="$current" '
+    length($1) >= 40 {
+      if (first == "") first = $1
+      if (found) { print $1; printed = 1; exit }
+      if ($1 == current) found = 1
+    }
+    END { if (!printed && first != "") print first }
+  '
+}
+
+sqlite_is_healthy() {
+  db=$1
+  [ -f "$db" ] || return 0
+  result=$(sqlite3 -init /dev/null -batch -noheader -list "$db" 'PRAGMA integrity_check;' 2>/dev/null || true)
+  [ "$result" = ok ]
+}
+
+quarantine_corrupted_dbs() {
+  dir=${1:-$state_dir}
+  [ -d "$dir" ] || return 0
+  quarantine_dir=
+  for name in credentials_database.db pending_credential_requests.db wireguard_keys.db stats.db; do
+    db="$dir/$name"
+    [ -f "$db" ] || continue
+    if ! sqlite_is_healthy "$db"; then
+      if [ -z "$quarantine_dir" ]; then
+        quarantine_dir="$dir/quarantine-$(date -u +%Y%m%dT%H%M%SZ)"
+        mkdir -p "$quarantine_dir"
+      fi
+      printf '%s\n' "quarantining malformed NymVPN database: $name -> $quarantine_dir" >&2
+      mv -f "$db" "$quarantine_dir/"
+      [ ! -e "${db}-wal" ] || mv -f "${db}-wal" "$quarantine_dir/"
+      [ ! -e "${db}-shm" ] || mv -f "${db}-shm" "$quarantine_dir/"
+    fi
+  done
+  old_dirs=$(ls -1dt "$dir"/quarantine-* 2>/dev/null | awk 'NR > 3' || true)
+  if [ -n "$old_dirs" ]; then
+    printf '%s\n' "$old_dirs" | while IFS= read -r old_dir; do
+      [ -n "$old_dir" ] && rm -rf "$old_dir"
+    done
+  fi
+}
+
+daemon_has_db_corruption() {
+  [ -f "$daemon_log" ] && grep -Fq 'database disk image is malformed' "$daemon_log"
+}
+
 if [ "${1:-}" = self-test ]; then
   is_connected 'State: Connected'
   ! is_connected 'State: Disconnected'
@@ -27,6 +78,28 @@ if [ "${1:-}" = self-test ]; then
   ! should_reconnect 'State: Connecting wg, awaiting account readiness, try #0'
   rotation_due 60
   ! rotation_due 59
+
+  gw1='1111111111111111111111111111111111111111111'
+  gw2='2222222222222222222222222222222222222222222'
+  gw3='3333333333333333333333333333333333333333333'
+  gw_list=$(printf '%s\n%s\n%s\n' "$gw1" "$gw2" "$gw3")
+  [ "$(next_gateway_from_list '' "$gw_list")" = "$gw1" ]
+  [ "$(next_gateway_from_list "$gw1" "$gw_list")" = "$gw2" ]
+  [ "$(next_gateway_from_list "$gw2" "$gw_list")" = "$gw3" ]
+  [ "$(next_gateway_from_list "$gw3" "$gw_list")" = "$gw1" ]
+
+  test_dir=$(mktemp -d)
+  trap 'rm -rf "$test_dir"' EXIT
+  printf 'identity\n' > "$test_dir/mnemonic.json"
+  sqlite3 -init /dev/null "$test_dir/wireguard_keys.db" 'CREATE TABLE t(id INTEGER);'
+  printf 'corrupt-sqlite-bytes' > "$test_dir/credentials_database.db"
+  printf 'stale-wal' > "$test_dir/credentials_database.db-wal"
+  quarantine_corrupted_dbs "$test_dir"
+  test -f "$test_dir/mnemonic.json"
+  test -f "$test_dir/wireguard_keys.db"
+  test ! -e "$test_dir/credentials_database.db"
+  test ! -e "$test_dir/credentials_database.db-wal"
+  ls -d "$test_dir"/quarantine-*/credentials_database.db >/dev/null
   exit
 fi
 
@@ -54,11 +127,17 @@ if [ "${1:-}" = check ]; then
 fi
 
 mkdir -p /run/nymvpn
-rm -f "$initialized_file" "$ready_file"
+rm -f "$initialized_file" "$ready_file" "$daemon_log"
+
+quarantine_corrupted_dbs "$state_dir"
 
 # The RPC socket is private to this container; Kubernetes shares the network
 # namespace with the application, not this filesystem.
-nym-vpnd -v run-as-service --disable-client-verification &
+if [ "${NYMVPN_DAEMON_VERBOSE:-0}" = 1 ]; then
+  nym-vpnd -v run-as-service --disable-client-verification &
+else
+  nym-vpnd run-as-service --disable-client-verification &
+fi
 daemon_pid=$!
 connect_pid=
 
@@ -88,8 +167,8 @@ until nym-vpnc info >/dev/null 2>&1; do
   sleep 1
 done
 
-if [ ! -s /var/lib/nym-vpnd/mainnet/access_code.json ] \
-  && [ ! -s /var/lib/nym-vpnd/mainnet/mnemonic.json ]; then
+if [ ! -s "$state_dir/access_code.json" ] \
+  && [ ! -s "$state_dir/mnemonic.json" ]; then
   test -s "$access_code_file"
   nym-vpnc account set "$(cat "$access_code_file")"
 fi
@@ -106,8 +185,7 @@ select_exit_gateway() {
   gateway_ids=$(nym-vpnc gateway list-filtered wg \
     --country "$exit_country" --min-score medium --table-style blank 2>/dev/null \
     | awk 'length($1) >= 40 { print $1 }' || true)
-  next_gateway_id=$(printf '%s\n' "$gateway_ids" \
-    | awk -v current="$exit_gateway_id" 'length($1) >= 40 && $1 != current { print $1; exit }')
+  next_gateway_id=$(next_gateway_from_list "$exit_gateway_id" "$gateway_ids")
   if [ -n "$next_gateway_id" ]; then
     nym-vpnc gateway set --exit-id "$next_gateway_id"
     exit_gateway_id=$next_gateway_id
@@ -144,7 +222,10 @@ while kill -0 "$daemon_pid" 2>/dev/null; do
   else
     rm -f "$ready_file"
     ensure_pod_route
-    if should_reconnect "$status"; then
+    if daemon_has_db_corruption; then
+      printf '%s\n' "detected malformed NymVPN database in daemon log; restarting to recover" >&2
+      exit 1
+    elif should_reconnect "$status"; then
       rotate_gateway "state"
     elif rotation_due "$((now - attempt_started))"; then
       rotate_gateway "timeout"
