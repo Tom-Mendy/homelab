@@ -1,0 +1,34 @@
+name: infisical-image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - kubernetes/infisical/Dockerfile
+      - .forgejo/workflows/infisical-image.yml
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: forgejo.tom-mendy.com/tom-mendy/infisical:v0.167.23-npm1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to Forgejo registry
+        run: echo "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+        env:
+          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push image
+        run: |
+          docker build --pull --no-cache --provenance=false --tag "$IMAGE" kubernetes/infisical
+          for attempt in 1 2 3; do
+            docker push "$IMAGE" && exit 0
+            sleep 15
+          done
+          exit 1
