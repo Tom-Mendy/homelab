@@ -25,15 +25,21 @@ external PostgreSQL container on an internal network.
 On December 10, both official 1.3.1 images scanned with zero critical
 findings. API 1.3.1 migrated a fresh restored copy from `e5b1c7d3a902` to
 `d4f8b2e6a1c9`. All 1,276 memory units remained and both health endpoints
-returned HTTP 200 on the isolated network.
+returned HTTP 200 on the isolated network. Recall returned four results
+from the restored bank. A separate logical restore into a fresh embedded
+pg0 instance also migrated to `d4f8b2e6a1c9` and served HTTP 200 with all
+1,276 units. An in-place start against a copy of the original pg0
+volume, LLM-backed retain and reflect, and recovery escrow still need
+verification.
 
 Complete these gates before production cutover.
 
 1. Rehearse the target API's pg0/Alembic startup against a second restored copy,
    isolated from production integrations. Check schema revision, bank/memory
    counts and representative recall; test retain/reflect only on scratch data.
-   The external PostgreSQL rehearsal verified Alembic and recall. Embedded
-   pg0 startup and LLM-backed retain and reflect still need verification.
+   Both logical restore rehearsals used isolated PostgreSQL instances. A copy
+   of the original pg0 directory must still prove that its existing
+   installation and bootstrap state work with the target image.
 2. Preserve configuration, database ownership/roles and pg0 bootstrap credential
    recovery in an approved encrypted escrow. Logical scratch restore alone does
    not prove the original pg0 identity/configuration can be reconstructed.
