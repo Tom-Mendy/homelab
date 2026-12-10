@@ -91,7 +91,8 @@ The local scan still reports CVE-2026-78661 in the Go binary. After the
 `gonic-image` workflow publishes the rebuild, scan the registry digest and
 pin it in the [Gonic Deployment](../kubernetes/gitops/apps/navidrome/gonic-deployment.json).
 
-Portfolio, Navidrome, Gonic, and Vaultwarden use read-only container roots.
-Their persistent mounts retain their existing NFS claims. Vaultwarden listens
+Portfolio, Gonic, and Vaultwarden use read-only container roots.
+Gonic uses the shared music claim in the `navidrome` namespace. The retired
+Navidrome database claim is retained for recovery. Vaultwarden listens
 on container port 8080 and the Service routes port 80 to the named HTTP port.
 Verify the next scheduled Vaultwarden backup after the rollout.

@@ -18,7 +18,6 @@ customDNS:
     ollama.home.tom-mendy.com: 10.0.0.60
     openwebui.home.tom-mendy.com: 10.0.0.60
     searxng.home.tom-mendy.com: 10.0.0.60
-    navidrome.home.tom-mendy.com: 10.0.0.60
     vaultwarden.home.tom-mendy.com: 10.0.0.60
     homepage.home.tom-mendy.com: 10.0.0.60
     prometheus.home.tom-mendy.com: 10.0.0.60

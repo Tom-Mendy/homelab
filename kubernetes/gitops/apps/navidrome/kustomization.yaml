@@ -1,11 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - deployment.json
-  - service.json
-  - ingress.json
-  - ingress-secure.json
-  - route-proof.json
   - gonic-pvc.json
   - gonic-certificate.json
   - gonic-deployment.json

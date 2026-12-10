@@ -56,9 +56,9 @@
         description: Usenet downloader (VPN)
 
 - Entertainment:
-    - Navidrome:
-        icon: navidrome.svg
-        href: https://navidrome.home.tom-mendy.com/
+    - Gonic:
+        icon: mdi-music
+        href: https://music.home.tom-mendy.com/
         description: Music player
 
 - Developer:

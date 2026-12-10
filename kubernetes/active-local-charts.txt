@@ -12,7 +12,6 @@ homepage
 infisical-postgres
 media
 matrix
-navidrome
 newt
 ollama
 portfolio

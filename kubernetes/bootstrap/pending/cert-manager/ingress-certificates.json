@@ -312,24 +312,6 @@
       "apiVersion": "cert-manager.io/v1",
       "kind": "Certificate",
       "metadata": {
-        "name": "navidrome-tls",
-        "namespace": "navidrome"
-      },
-      "spec": {
-        "secretName": "navidrome-tls",
-        "dnsNames": [
-          "navidrome.home.tom-mendy.com"
-        ],
-        "issuerRef": {
-          "name": "letsencrypt-cloudflare",
-          "kind": "ClusterIssuer"
-        }
-      }
-    },
-    {
-      "apiVersion": "cert-manager.io/v1",
-      "kind": "Certificate",
-      "metadata": {
         "name": "nzbget-tls",
         "namespace": "nzbget"
       },
