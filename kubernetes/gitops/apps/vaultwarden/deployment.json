@@ -14,6 +14,7 @@
       "metadata": { "labels": { "app": "vaultwarden" } },
       "spec": {
         "automountServiceAccountToken": false,
+        "securityContext": { "seccompProfile": { "type": "RuntimeDefault" } },
         "containers": [{
           "name": "vaultwarden",
           "resources": {
@@ -26,8 +27,14 @@
           },
           "image": "vaultwarden/server:1.37.5-alpine@sha256:bbe684a02d6b0db54256ff88eac9754f4519284a7b26314afc241fd7d0918191",
           "imagePullPolicy": "IfNotPresent",
-          "ports": [{ "containerPort": 80, "name": "http", "protocol": "TCP" }],
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "readOnlyRootFilesystem": true,
+            "capabilities": { "drop": ["ALL"] }
+          },
+          "ports": [{ "containerPort": 8080, "name": "http", "protocol": "TCP" }],
           "env": [
+            { "name": "ROCKET_PORT", "value": "8080" },
             { "name": "DOMAIN", "value": "https://vaultwarden.home.tom-mendy.com" },
             { "name": "DATABASE_URL", "valueFrom": { "secretKeyRef": { "name": "vaultwarden-postgres19-app", "key": "uri" } } }
           ],

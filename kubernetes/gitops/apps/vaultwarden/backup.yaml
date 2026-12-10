@@ -61,11 +61,14 @@ spec:
                   chmod 0555 /tools/age
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
               volumeMounts:
                 - name: tools
                   mountPath: /tools
+                - name: tmp
+                  mountPath: /tmp
           containers:
             - name: backup
               image: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:1af62b4632729943943c9cbb1735ad9616b590c34e31c7cbf40a93078f2c2abd
@@ -122,6 +125,7 @@ spec:
                   memory: 512Mi
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
                 capabilities:
                   drop: ["ALL"]
               volumeMounts:
@@ -134,6 +138,8 @@ spec:
                   mountPath: /tools
                   readOnly: true
           volumes:
+            - name: tmp
+              emptyDir: {}
             - name: data
               persistentVolumeClaim:
                 claimName: vaultwarden-data-pvc

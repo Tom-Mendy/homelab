@@ -26,7 +26,7 @@ jobs:
 
       - name: Build and push image
         run: |
-          docker build --pull --provenance=false --tag "$IMAGE" kubernetes/gonic
+          docker build --pull --no-cache --provenance=false --tag "$IMAGE" kubernetes/gonic
           for attempt in 1 2 3; do
             docker push "$IMAGE" && exit 0
             sleep 15

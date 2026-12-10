@@ -85,3 +85,13 @@ On December 5 CloudNativePG rebuilt the Authentik and Forgejo standby
 instances after their primary servers had removed required WAL segments.
 Fresh backups completed first. Both clusters returned to two ready instances
 and streaming replication on their existing database images.
+
+The Gonic rebuild upgrades FFmpeg on Alpine and clears CVE-2026-135736.
+The local scan still reports CVE-2026-78661 in the Go binary. After the
+`gonic-image` workflow publishes the rebuild, scan the registry digest and
+pin it in the [Gonic Deployment](../kubernetes/gitops/apps/navidrome/gonic-deployment.json).
+
+Portfolio, Navidrome, Gonic, and Vaultwarden use read-only container roots.
+Their persistent mounts retain their existing NFS claims. Vaultwarden listens
+on container port 8080 and the Service routes port 80 to the named HTTP port.
+Verify the next scheduled Vaultwarden backup after the rollout.

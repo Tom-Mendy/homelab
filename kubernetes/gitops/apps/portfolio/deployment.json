@@ -83,10 +83,21 @@
                 "drop": [
                   "ALL"
                 ]
-              }
+              },
+              "readOnlyRootFilesystem": true
             },
             "terminationMessagePath": "/dev/termination-log",
-            "terminationMessagePolicy": "File"
+            "terminationMessagePolicy": "File",
+            "volumeMounts": [
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
+              },
+              {
+                "name": "cache",
+                "mountPath": "/var/cache/nginx"
+              }
+            ]
           }
         ],
         "dnsPolicy": "ClusterFirst",
@@ -117,6 +128,16 @@
             "maxSkew": 1,
             "topologyKey": "kubernetes.io/hostname",
             "whenUnsatisfiable": "ScheduleAnyway"
+          }
+        ],
+        "volumes": [
+          {
+            "name": "tmp",
+            "emptyDir": {}
+          },
+          {
+            "name": "cache",
+            "emptyDir": {}
           }
         ]
       }

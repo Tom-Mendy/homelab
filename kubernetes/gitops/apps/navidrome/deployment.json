@@ -70,14 +70,31 @@
               {
                 "mountPath": "/data",
                 "name": "data"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
               }
-            ]
+            ],
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
           }
         ],
         "dnsPolicy": "ClusterFirst",
         "restartPolicy": "Always",
         "schedulerName": "default-scheduler",
-        "securityContext": {},
+        "securityContext": {
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
         "terminationGracePeriodSeconds": 30,
         "volumes": [
           {
@@ -91,8 +108,13 @@
             "persistentVolumeClaim": {
               "claimName": "navidrome-data-pvc"
             }
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {}
           }
-        ]
+        ],
+        "automountServiceAccountToken": false
       }
     }
   }

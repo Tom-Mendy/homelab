@@ -94,7 +94,8 @@
                 "add": [
                   "DAC_OVERRIDE"
                 ]
-              }
+              },
+              "readOnlyRootFilesystem": true
             },
             "resources": {
               "requests": {
@@ -115,6 +116,10 @@
               {
                 "name": "data",
                 "mountPath": "/data"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
               }
             ],
             "readinessProbe": {
@@ -139,6 +144,10 @@
             "persistentVolumeClaim": {
               "claimName": "gonic-data"
             }
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {}
           }
         ]
       }
