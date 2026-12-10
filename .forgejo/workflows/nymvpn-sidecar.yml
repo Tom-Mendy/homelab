@@ -35,12 +35,12 @@ jobs:
           HARBOR_TOKEN: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
 
       - name: Build, test, and publish image
+        env:
+          DOCKER_BUILDKIT: "0"
         run: |
           set -euo pipefail
           docker build \
             --pull \
-            --provenance=false \
-            --platform linux/amd64 \
             --tag "$IMAGE:$FORGEJO_SHA" \
             --tag "$IMAGE:$IMAGE_TAG" \
             --tag "$IMAGE:latest" \
