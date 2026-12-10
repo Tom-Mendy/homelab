@@ -87,12 +87,17 @@ Fresh backups completed first. Both clusters returned to two ready instances
 and streaming replication on their existing database images.
 
 The Gonic rebuild upgrades FFmpeg on Alpine and clears CVE-2026-135736.
-The local scan still reports CVE-2026-78661 in the Go binary. After the
-`gonic-image` workflow publishes the rebuild, scan the registry digest and
-pin it in the [Gonic Deployment](../kubernetes/gitops/apps/navidrome/gonic-deployment.json).
+The [Gonic Deployment](../kubernetes/gitops/apps/navidrome/gonic-deployment.json)
+pins the published Forgejo digest. Its scan still reports CVE-2026-78661
+in the Go binary.
 
 Portfolio, Gonic, and Vaultwarden use read-only container roots.
 Gonic uses the shared music claim in the `navidrome` namespace. The retired
 Navidrome database claim is retained for recovery. Vaultwarden listens
 on container port 8080 and the Service routes port 80 to the named HTTP port.
 Verify the next scheduled Vaultwarden backup after the rollout.
+
+The Talos Cilium Helm release uses chart 1.20.5. The agent scan clears
+CVE-2026-109518 and still reports CVE-2026-136270. Preserve the live Helm
+values during patch upgrades and verify the agent and Envoy DaemonSets
+are ready on every node.
