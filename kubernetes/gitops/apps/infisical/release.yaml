@@ -28,8 +28,8 @@ spec:
       replicaCount: 1
       kubeSecretRef: infisical-secrets
       image:
-        repository: infisical/infisical
-        tag: v0.167.23@sha256:5d6342838a2ffecc433d6c78c86ea7ca62ff0dab8d2fa26333bceee7ddaa5ad6
+        repository: forgejo.tom-mendy.com/tom-mendy/infisical
+        tag: v0.167.23-npm1@sha256:1bb0d6b94f5bc1e99e6190da2bba2e0276952526ded09cb252cd68dc51af4823
         pullPolicy: IfNotPresent
       service:
         type: ClusterIP
