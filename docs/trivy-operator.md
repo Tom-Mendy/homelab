@@ -95,7 +95,9 @@ Portfolio, Gonic, and Vaultwarden use read-only container roots.
 Gonic uses the shared music claim in the `navidrome` namespace. The retired
 Navidrome database claim is retained for recovery. Vaultwarden listens
 on container port 8080 and the Service routes port 80 to the named HTTP port.
-Verify the next scheduled Vaultwarden backup after the rollout.
+The backup container uses the Vaultwarden UID to read the existing Synology
+export. It keeps the data mount read-only and drops all capabilities. The
+installer runs as UID 999.
 
 The Talos Cilium Helm release uses chart 1.20.5. The agent scan clears
 CVE-2026-109518 and still reports CVE-2026-136270. Preserve the live Helm
