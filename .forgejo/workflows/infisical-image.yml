@@ -24,11 +24,18 @@ jobs:
           REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
           REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
 
-      - name: Build and push image
+      - name: Build image
+        run: docker build --pull --no-cache --provenance=false --tag "$IMAGE" kubernetes/infisical
+
+      - name: Publish through the internal registry route
         run: |
-          docker build --pull --no-cache --provenance=false --tag "$IMAGE" kubernetes/infisical
-          for attempt in 1 2 3; do
-            docker push "$IMAGE" && exit 0
-            sleep 15
-          done
-          exit 1
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends skopeo
+          # Large layer uploads through the public proxy return HTTP 502.
+          printf '%s\n' '10.0.0.70 forgejo.tom-mendy.com' | sudo tee -a /etc/hosts >/dev/null
+          archive=$(mktemp)
+          trap 'unlink "$archive"' EXIT
+          docker save --output "$archive" "$IMAGE"
+          skopeo copy --retry-times 3 \
+            --dest-authfile "${DOCKER_CONFIG:-$HOME/.docker}/config.json" \
+            "docker-archive:$archive:$IMAGE" "docker://$IMAGE"
