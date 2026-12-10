@@ -1,10 +1,4 @@
 name: nymvpn-sidecar
-# Build and publish through the rootless BuildKit runner.
-
-env:
-  BUILDKITD_FLAGS: >-
-    --oci-worker-snapshotter=fuse-overlayfs
-    --oci-worker-no-process-sandbox
 
 on:
   workflow_dispatch:
@@ -18,12 +12,7 @@ on:
 
 jobs:
   publish:
-    runs-on: buildkit
-    container:
-      image: harbor.home.tom-mendy.com/homelab/ci/buildkit-forgejo@sha256:573c108b9221ef005ba2d62885f64b0028147ce5dbfc0b267843530ab286b26f
-      credentials:
-        username: ${{ secrets.HARBOR_REGISTRY_USER }}
-        password: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
+    runs-on: ubuntu-latest
     env:
       REGISTRY: harbor.home.tom-mendy.com
       IMAGE: harbor.home.tom-mendy.com/homelab/nymvpn-sidecar
@@ -34,24 +23,29 @@ jobs:
         with:
           clean: true
 
-      - name: Configure Harbor authentication
+      - name: Log in to Harbor
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.docker"
-          auth="$(printf '%s:%s' "$HARBOR_USER" "$HARBOR_TOKEN" | base64 | tr -d '\\n')"
-          printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$REGISTRY" "$auth" > "$HOME/.docker/config.json"
+          test -n "$HARBOR_USER"
+          test -n "$HARBOR_TOKEN"
+          printf '%s' "$HARBOR_TOKEN" | docker login "$REGISTRY" \
+            --username "$HARBOR_USER" --password-stdin
         env:
           HARBOR_USER: ${{ secrets.HARBOR_REGISTRY_USER }}
           HARBOR_TOKEN: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
 
-      - name: Build and publish image
+      - name: Build, test, and publish image
         run: |
           set -euo pipefail
-          buildctl-daemonless.sh build \
-            --frontend dockerfile.v0 \
-            --local context=kubernetes/media/nymvpn \
-            --local dockerfile=kubernetes/media/nymvpn \
-            --opt platform=linux/amd64 \
-            --output "type=image,\"name=$IMAGE:$FORGEJO_SHA,$IMAGE:$IMAGE_TAG,$IMAGE:latest\",push=true" \
-            --import-cache type=registry,ref="$IMAGE:buildcache" \
-            --export-cache type=registry,ref="$IMAGE:buildcache",mode=max
+          docker build \
+            --pull \
+            --provenance=false \
+            --platform linux/amd64 \
+            --tag "$IMAGE:$FORGEJO_SHA" \
+            --tag "$IMAGE:$IMAGE_TAG" \
+            --tag "$IMAGE:latest" \
+            kubernetes/media/nymvpn
+          docker run --rm "$IMAGE:$IMAGE_TAG" self-test
+          for tag in "$FORGEJO_SHA" "$IMAGE_TAG" latest; do
+            docker push "$IMAGE:$tag"
+          done
