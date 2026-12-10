@@ -97,7 +97,7 @@
               "-c",
               "mkdir -p /nym/config /nym/state"
             ],
-            "image": "harbor.home.tom-mendy.com/homelab/nymvpn-sidecar:2026.12.4-2@sha256:e150c901b5750e9dadfaacd5808a2ae6bdcbb0012e0a5a2685c32f7bb85e9c0e",
+            "image": "harbor.home.tom-mendy.com/homelab/nymvpn-sidecar:2026.17.0-1@sha256:303b2840d65a61ca7a0ed015791e8f04872ce8010b69f624e591a8061704c307",
             "imagePullPolicy": "IfNotPresent",
             "name": "nymvpn-state-init",
             "resources": {
@@ -132,7 +132,7 @@
                 "value": "10.244.0.0/16"
               }
             ],
-            "image": "harbor.home.tom-mendy.com/homelab/nymvpn-sidecar:2026.12.4-2@sha256:e150c901b5750e9dadfaacd5808a2ae6bdcbb0012e0a5a2685c32f7bb85e9c0e",
+            "image": "harbor.home.tom-mendy.com/homelab/nymvpn-sidecar:2026.17.0-1@sha256:303b2840d65a61ca7a0ed015791e8f04872ce8010b69f624e591a8061704c307",
             "imagePullPolicy": "IfNotPresent",
             "livenessProbe": {
               "exec": {

@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - t3/fix-qbittorrent-nymvpn
     paths:
       - kubernetes/media/nymvpn/**
       - .forgejo/workflows/nymvpn-sidecar.yml
