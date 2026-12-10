@@ -24,7 +24,7 @@ flowchart TB
     subgraph Applications
         SelfHosted[Forgejo, Matrix, Vaultwarden, Navidrome]
         Media[Media workloads]
-        AI[Ollama, Open WebUI, Coder, Hindsight]
+        AI[Ollama, LibreChat, Coder, Hindsight]
         Automation[Forgejo and GitHub Actions runners]
     end
 

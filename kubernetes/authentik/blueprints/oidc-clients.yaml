@@ -270,6 +270,9 @@ entries:
         - matching_mode: strict
           url: https://openwebui.home.tom-mendy.com/oauth/oidc/callback
           redirect_uri_type: authorization
+        - matching_mode: strict
+          url: https://librechat.home.tom-mendy.com/oauth/openid/callback
+          redirect_uri_type: authorization
       property_mappings:
         - !Find
           - authentik_providers_oauth2.scopemapping

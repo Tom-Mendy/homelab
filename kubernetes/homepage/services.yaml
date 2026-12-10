@@ -34,9 +34,9 @@
         description: NAS
 
 - Professional Tools:
-    - OpenWebUI:
-        icon: ollama.svg
-        href: https://openwebui.home.tom-mendy.com/
+    - LibreChat:
+        icon: librechat.svg
+        href: https://librechat.home.tom-mendy.com/
         description: Chat UI for local LLMs
     - SearXNG:
         icon: searxng.svg
