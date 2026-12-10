@@ -1,8 +1,8 @@
-# Hindsight 1.1.0 preparation — NOT deployment approval
+# Hindsight 1.3.1 upgrade preparation
 
-The files in `maintenance/` are **inactive values overlays**. Flux reads only
-`values.yaml`. Active images remain API 0.10.2 and control plane 0.10.3.
-The default maintenance flag is false; rendering remains unchanged.
+The overlays in `maintenance/` are inactive. The live HelmRelease sets
+`maintenance.enabled: false`. Production runs API 0.10.2 and control plane
+0.10.3.
 
 ## Evidence and remaining gates
 
@@ -22,7 +22,12 @@ check, and recall against the restored bank succeeded. A synthetic memory
 also passed retain and recall with the LLM disabled. The rehearsal used an
 external PostgreSQL container on an internal network.
 
-**Do not activate the upgrade until all gates pass:**
+On December 10, both official 1.3.1 images scanned with zero critical
+findings. API 1.3.1 migrated a fresh restored copy from `e5b1c7d3a902` to
+`d4f8b2e6a1c9`. All 1,276 memory units remained and both health endpoints
+returned HTTP 200 on the isolated network.
+
+Complete these gates before production cutover.
 
 1. Rehearse the target API's pg0/Alembic startup against a second restored copy,
    isolated from production integrations. Check schema revision, bank/memory
@@ -53,6 +58,7 @@ external PostgreSQL container on an internal network.
 - <https://github.com/vectorize-io/hindsight/releases/tag/v0.10.3>
 - <https://github.com/vectorize-io/hindsight/releases/tag/v1.0.0>
 - <https://github.com/vectorize-io/hindsight/releases/tag/v1.1.0>
+- <https://github.com/hindsightai/hindsight/releases/tag/v1.3.1>
 - <https://github.com/vectorize-io/hindsight/blob/v1.1.0/hindsight-api-slim/hindsight_api/migrations.py>
 
 The API and control plane must be upgraded together. The 1.0 tag-scoped caller

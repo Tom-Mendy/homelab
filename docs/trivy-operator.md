@@ -70,10 +70,11 @@ The registry consumes the rebuilt images by digest from Forgejo, which it can
 reach independently of Harbor. Re-scan the next upstream release before
 switching back to upstream images.
 
-Job Search Manager uses PostgreSQL 18.6 on Trixie for both the database and
-its backup client. The upgrade keeps PostgreSQL on the same major version.
-The Trixie scan still reports CVE-2026-6653 in `libxml2` without a fixed
-version. The database roll uses a CloudNativePG switchover.
+Job Search Manager pins PostgreSQL 18.7 on Trixie for the database and
+backup client. CloudNativePG uses a switchover for the minor upgrade.
+Trivy still reports CVE-2026-6653 in `libxml2` on PostgreSQL 18.7 and 19.0.
+[Debian tracks the issue](https://security-tracker.debian.org/tracker/CVE-2026-6653)
+without a fixed Trixie package.
 
 Hindsight needs a paired API and control-plane upgrade. Follow the
 [migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
