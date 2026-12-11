@@ -5,7 +5,23 @@ forward-auth applications, eight active internal users, and one active
 internal service account. The target is Kanidm for identities and OIDC,
 with OAuth2 Proxy replacing the Authentik outposts.
 
-## Storage prerequisite
+## Staging status
+
+Kanidm is running at [idm.tom-mendy.com](https://idm.tom-mendy.com/ui)
+on the LAN. On 2026-12-11, the StatefulSet reopened the same database after
+rescheduling from node2 to node3 and back. The domain UUID was unchanged
+and HTTPS health checks passed after each move. A reschedule briefly
+interrupts service because Kanidm has one database writer.
+
+The `pre-migration-storage-check.json.gz` backup on the NFS claim was
+restored and verified against a scratch database. For manual backups,
+keep the `.gz` suffix because the restore tool uses it to detect
+compression. After cert-manager renews the certificate, reload Kanidm
+using `kanidmd scripting reload` and check HTTPS health.
+
+Authentik is still the provider for the applications below.
+
+## Storage
 
 Kanidm 1.12.3 enables SQLite WAL when it opens the database. SQLite does
 not support WAL on a network filesystem. Talos currently offers only

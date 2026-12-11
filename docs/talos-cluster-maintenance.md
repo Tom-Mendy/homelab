@@ -15,6 +15,8 @@ a shared lock in Kubernetes and check etcd, the control plane, and PostgreSQL
 replicas before and after applying updates. Before draining a node for a Talos
 patch, the job switches any PostgreSQL primaries on that node to Ready replicas
 on other nodes and waits for each former primary to rejoin as a replica.
+Talos patch jobs preserve each node's approved Image Factory schematic,
+including the iSCSI extension on node2 and node3.
 Kubernetes waits for all three nodes to run the latest stable Talos patch.
 The jobs track stable patch
 releases within the installed minor branches. Advance minor releases through
