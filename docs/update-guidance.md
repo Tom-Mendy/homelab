@@ -132,7 +132,7 @@ the [Flux image update guide](https://fluxcd.io/flux/guides/image-update/) and
 | Workload class | Examples in this cluster | Update rule |
 | --- | --- | --- |
 | Recovery and platform services | Flux, Forgejo, Traefik, Blocky, NFS provisioner, Infisical, Authentik, CloudNativePG, monitoring | Reviewed pull request. Read release notes and verify recovery access before merging. |
-| Stateful applications | Vaultwarden, Atuin, Matrix, media applications, Navidrome, Trilium, Coder | Reviewed pull request. Confirm a current backup, read migration notes, and check the rollout and data after deployment. |
+| Stateful applications | Vaultwarden, Atuin, Matrix, media applications, Gonic, Trilium, Coder | Reviewed pull request. Confirm a current backup, read migration notes, and check the rollout and data after deployment. |
 | Lower-risk stateless applications | Homepage, Stirling PDF, similar replaceable services | Pull request first. Consider patch-only auto-merge later, after adding useful smoke tests. |
 | Images built by this repository | NymVPN sidecars or workspace images | Renovate or optional Flux image automation. Publish immutable CI tags and commit every selected version to Git. |
 

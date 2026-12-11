@@ -53,7 +53,7 @@ mkdir -p backups/k8s-$(date +%F)
 kubectl get ns -o yaml > backups/k8s-$(date +%F)/namespaces.yaml
 
 for ns in flux-system traefik blocky homepage prometheus grafana \
-  navidrome vaultwarden forgejo matrix default; do
+  music vaultwarden forgejo matrix default; do
  kubectl get all,cm,secret,ing,pvc -n "$ns" -o yaml \
   > backups/k8s-$(date +%F)/${ns}.yaml || true
 done
@@ -72,7 +72,7 @@ Stateful services in this repo include at least:
 - `forgejo`
 - `grafana`
 - `prometheus`
-- `navidrome` data PVC
+- `music` (`gonic-data` PVC)
 - `matrix` (`tuwunel-data` and `tuwunel-backups`)
 - Harbor registry data, job logs, and Trivy cache
 

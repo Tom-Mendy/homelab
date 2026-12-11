@@ -3,7 +3,7 @@
   "kind": "Certificate",
   "metadata": {
     "name": "gonic-tls",
-    "namespace": "navidrome"
+    "namespace": "music"
   },
   "spec": {
     "secretName": "gonic-tls",

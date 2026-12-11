@@ -90,13 +90,13 @@ Fresh backups completed first. Both clusters returned to two ready instances
 and streaming replication on their existing database images.
 
 The Gonic rebuild upgrades FFmpeg on Alpine and clears CVE-2026-135736.
-The [Gonic Deployment](../kubernetes/gitops/apps/navidrome/gonic-deployment.json)
+The [Gonic Deployment](../kubernetes/gitops/apps/music/gonic-deployment.json)
 pins the published Forgejo digest. Its scan still reports CVE-2026-78661
 in the Go binary.
 
 Portfolio, Gonic, and Vaultwarden use read-only container roots.
-Gonic uses the shared music claim in the `navidrome` namespace. The retired
-Navidrome database claim is retained for recovery. Vaultwarden listens
+Gonic runs in the `music` namespace with the shared music library claim and
+dedicated `gonic-data` claim. Vaultwarden listens
 on container port 8080 and the Service routes port 80 to the named HTTP port.
 The backup container uses the Vaultwarden UID to read the existing Synology
 export. It keeps the data mount read-only and drops all capabilities. The

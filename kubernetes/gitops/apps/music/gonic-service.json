@@ -3,7 +3,7 @@
   "kind": "Service",
   "metadata": {
     "name": "gonic",
-    "namespace": "navidrome",
+    "namespace": "music",
     "annotations": {}
   },
   "spec": {

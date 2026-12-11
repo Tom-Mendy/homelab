@@ -22,7 +22,7 @@ flowchart TB
     end
 
     subgraph Applications
-        SelfHosted[Forgejo, Matrix, Vaultwarden, Navidrome]
+        SelfHosted[Forgejo, Matrix, Vaultwarden, Gonic]
         Media[Media workloads]
         AI[Ollama, LibreChat, Coder, Hindsight]
         Automation[Forgejo and GitHub Actions runners]

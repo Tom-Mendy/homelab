@@ -3,7 +3,7 @@
   "kind": "Ingress",
   "metadata": {
     "name": "gonic",
-    "namespace": "navidrome",
+    "namespace": "music",
     "annotations": {
       "traefik.ingress.kubernetes.io/router.entrypoints": "websecure",
       "traefik.ingress.kubernetes.io/router.tls": "true"

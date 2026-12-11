@@ -3,7 +3,7 @@
   "kind": "Deployment",
   "metadata": {
     "name": "gonic",
-    "namespace": "navidrome"
+    "namespace": "music"
   },
   "spec": {
     "replicas": 1,
@@ -135,7 +135,7 @@
           {
             "name": "music",
             "persistentVolumeClaim": {
-              "claimName": "navidrome-music-pvc",
+              "claimName": "music-library-pvc",
               "readOnly": true
             }
           },
