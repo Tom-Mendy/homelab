@@ -41,7 +41,6 @@ spec:
     controller:
       enabled: false
     node:
-      hostPID: true
       nodeSelector:
         homelab.tom-mendy.com/iscsi: "true"
       driver:
@@ -50,6 +49,6 @@ spec:
         iscsiDirHostPath: /etc/iscsi
         extraEnv:
           - name: ISCSIADM_HOST_STRATEGY
-            value: nsenter
+            value: chroot
           - name: ISCSIADM_HOST_PATH
             value: /usr/local/sbin/iscsiadm

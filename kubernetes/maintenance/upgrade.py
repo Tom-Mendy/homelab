@@ -20,7 +20,10 @@ STATE = "cluster-maintenance-state"
 DATABASE = "clusters.postgresql.cnpg.io"
 INSTANCE_ROLE = "cnpg.io/instanceRole"
 HEALTHY_DATABASE = "Cluster in healthy state"
-SCHEMATIC = "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba"
+APPROVED_SCHEMATICS = {
+    "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba",
+    "c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac",
+}
 VERSION = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 
 
@@ -241,15 +244,15 @@ def check_health():
             raise RuntimeError(f"{name} is not Ready or has resource pressure")
 
 
-def check_schematic(address):
+def installed_schematic(address):
     extensions = run([*TALOS, "-n", address, "get", "extensions", "-o", "json"], capture=True)
     decoder = json.JSONDecoder()
     while extensions.strip():
         extension, end = decoder.raw_decode(extensions.lstrip())
         metadata = extension["spec"]["metadata"]
         if metadata["name"] == "schematic":
-            if metadata["version"] == SCHEMATIC:
-                return
+            if metadata["version"] in APPROVED_SCHEMATICS:
+                return metadata["version"]
             break
         extensions = extensions.lstrip()[end:]
     raise RuntimeError(f"Unexpected Image Factory schematic on {address}")
@@ -288,7 +291,7 @@ def maintenance_lock():
 
 def node_upgrade(target, current, desired, apply):
     address = NODES[target]
-    check_schematic(address)
+    schematic = installed_schematic(address)
     print(f"{target} running {tag(current)}, latest patch {tag(desired)}")
     if current == desired:
         return
@@ -297,7 +300,7 @@ def node_upgrade(target, current, desired, apply):
     move_database_primaries(target, apply)
     if not apply:
         return
-    image = f"factory.talos.dev/metal-installer/{SCHEMATIC}:{tag(desired)}"
+    image = f"factory.talos.dev/metal-installer/{schematic}:{tag(desired)}"
     run([
         *TALOS, "upgrade", "-n", address, "--image", image, "--wait",
         "--drain-timeout", "15m", "--timeout", "35m",
