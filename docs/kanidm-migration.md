@@ -8,7 +8,9 @@ with OAuth2 Proxy replacing the Authentik outposts.
 ## Staging status
 
 Kanidm is running at [idm.tom-mendy.com](https://idm.tom-mendy.com/ui)
-on the LAN. On 2026-12-11, the StatefulSet reopened the same database after
+on the LAN. Blocky and the unproxied Cloudflare A record both resolve
+`idm.tom-mendy.com` to the private Traefik address `10.0.0.70`.
+On 2026-12-11, the StatefulSet reopened the same database after
 rescheduling from node2 to node3 and back. The domain UUID was unchanged
 and HTTPS health checks passed after each move. A reschedule briefly
 interrupts service because Kanidm has one database writer.
