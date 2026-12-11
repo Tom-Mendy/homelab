@@ -7,6 +7,25 @@ OpenBao policies. The service is internal and uses a dedicated TLS CA.
 [OpenBao PostgreSQL storage](https://openbao.org/docs/configuration/storage/postgresql/)
 [ESO OpenBao provider](https://external-secrets.io/latest/provider/openbao/)
 
+## Talos cutover status
+
+On 2026-12-11, Flux switched all 15 Talos workload Secrets to OpenBao.
+The production definitions are in
+`kubernetes/gitops/platform/openbao-workloads`. Their names, types, and
+data matched the parallel copies after cutover. The PostgreSQL backup job
+completed after the import.
+
+The encrypted recovery bundle is at
+`~/.local/share/homelab/openbao/recovery.json.gpg` on the operator workstation.
+The initial root token in that bundle has been revoked. Use the unseal
+shares to recover the service or authorize generation of a new root token.
+The rollback definitions for the seven manually removed syncs are in
+`infisical-rollback-syncs.json` in the same directory. Git history retains
+the definitions pruned by Flux.
+
+Infisical remains available for rollback and any direct clients outside the
+Talos sync inventory. Run the isolated restore test before decommissioning it.
+
 ## Bring up OpenBao
 
 1. Publish the platform manifests to the branch watched by `talos-bootstrap`,
