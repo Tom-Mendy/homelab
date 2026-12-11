@@ -124,16 +124,22 @@ def verify_daily_snapshot(
         f"{len(ns_doc['items'])} namespaces, {len(pv_inv)} PVs"
     )
 
-    # 2. Restore and verify PostgreSQL logical dumps (pick latest dump from up to 3 backup dirs)
-    dump_files = sorted(p for p in paths if p.endswith(".dump"))
+    # 2. Restore and verify PostgreSQL logical dumps from CNPG backup PVCs
+    dump_files = sorted(
+        p
+        for p in paths
+        if p.startswith("/sources/k8s/talos/")
+        and "backups-pvc-" in p
+        and p.endswith(".dump")
+    )
     if not dump_files:
-        raise RuntimeError("No PostgreSQL .dump files found in homelab-daily snapshot")
-    # Pick the newest dump per parent backup directory (up to 4 distinct databases)
+        raise RuntimeError("No PostgreSQL .dump files found in homelab-daily backup PVCs")
+    # Pick the newest dump per backup PVC directory
     by_dir: dict[str, str] = {}
     for p in dump_files:
         parent = str(Path(p).parent)
         by_dir[parent] = p
-    sample_dumps = list(by_dir.values())[:4]
+    sample_dumps = list(by_dir.values())
     pg_restore_dir = work_dir / "pg-dumps"
     include_args: list[str] = []
     for p in sample_dumps:
