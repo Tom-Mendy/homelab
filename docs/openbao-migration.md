@@ -3,7 +3,10 @@
 OpenBao runs on Talos with External Secrets Operator (ESO). Three OpenBao
 replicas share a CloudNativePG database with three replicas on `nfs-k8s`.
 ESO uses short-lived Kubernetes service account tokens and namespace-scoped
-OpenBao policies. The service is internal and uses a dedicated TLS CA.
+OpenBao policies. Traefik serves the LAN UI at
+[secret.home.tom-mendy.com](https://secret.home.tom-mendy.com/ui/) using a
+Let's Encrypt certificate. Traefik and in-cluster clients validate the
+OpenBao backend with its dedicated TLS CA.
 [OpenBao PostgreSQL storage](https://openbao.org/docs/configuration/storage/postgresql/)
 [ESO OpenBao provider](https://external-secrets.io/latest/provider/openbao/)
 

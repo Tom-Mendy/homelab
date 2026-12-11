@@ -1,0 +1,43 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: openbao-ingress-tls
+  namespace: openbao
+spec:
+  dnsNames:
+    - secret.home.tom-mendy.com
+  secretName: openbao-ingress-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt-cloudflare
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  serverName: openbao-active.openbao.svc.cluster.local
+  rootCAs:
+    - secret: openbao-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: openbao
+  namespace: openbao
+  annotations:
+    kubernetes.io/ingress.class: talos-traefik
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`secret.home.tom-mendy.com`)
+      services:
+        - name: openbao-active
+          port: 8200
+          scheme: https
+          serversTransport: openbao
+  tls:
+    secretName: openbao-ingress-tls

@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - storage.yaml
   - tls.yaml
+  - ingress.yaml
   - releases.yaml
   - ../../apps/postgres-backups/openbao
