@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - postgres-cluster.yaml
   - postgres.json
-  - infisical-secret.json
   - persistentvolumeclaim.json
   - deployment.json
   - service.json

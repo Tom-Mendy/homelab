@@ -4,7 +4,6 @@
   "resources": [
     "serviceaccount.json",
     "identity-secret.json",
-    "infisical.json",
     "storage.json",
     "repository.json",
     "release.json",

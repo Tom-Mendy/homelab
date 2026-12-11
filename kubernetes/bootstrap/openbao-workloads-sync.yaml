@@ -1,0 +1,15 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: openbao-workloads
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  path: ./kubernetes/gitops/platform/openbao-workloads
+  prune: true
+  dependsOn:
+    - name: openbao
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap

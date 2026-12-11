@@ -5,7 +5,6 @@ resources:
   - persistentvolumeclaims.json
   - deployments.json
   - services.json
-  - infisical-secret.json
   - ingress.json
   - ingress-secure.json
   - route-proof.json

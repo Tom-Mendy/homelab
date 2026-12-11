@@ -7,4 +7,3 @@ resources:
   - ingress.json
   - ingress-secure.json
   - route-proof.json
-  - media-nymvpn-secret.json
