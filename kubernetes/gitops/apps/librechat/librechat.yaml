@@ -6,9 +6,9 @@ endpoints:
       baseURL: http://ollama.ollama.svc.cluster.local:11434/v1
       models:
         default:
-          - gemma4:e4b
+          - gemma4:e2b
           - deepseek-r1:8b
-          - SparkLLM/Spark-X2.5-4B:latest
+          - SparkLLM/Spark-X2.6-4B:q8_0
         fetch: true
       modelDisplayLabel: Ollama
       titleConvo: true

@@ -49,7 +49,7 @@ authentik:
 
 ollama:
   url: http://ollama.ollama.svc.cluster.local:11434/v1
-  model: SparkLLM/Spark-X2.5-4B:latest
+  model: SparkLLM/Spark-X2.6-4B:q8_0
   timeout: 600
 
 resources:
