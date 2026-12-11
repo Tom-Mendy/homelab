@@ -1,0 +1,12 @@
+version = "2"
+bindaddress = "0.0.0.0:8443"
+db_path = "/data/kanidm.db"
+tls_chain = "/tls/tls.crt"
+tls_key = "/tls/tls.key"
+domain = "idm.tom-mendy.com"
+origin = "https://idm.tom-mendy.com"
+
+[online_backup]
+path = "/backups/"
+schedule = "15 1 * * *"
+versions = 7

@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: kanidm-synology-block
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOncePod
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: kanidm-database
+    namespace: kanidm
+  csi:
+    driver: org.democratic-csi.node-manual
+    fsType: ext4
+    volumeHandle: synology-kanidm-talos
+    nodeStageSecretRef:
+      name: kanidm-iscsi-chap
+      namespace: kanidm
+    volumeAttributes:
+      portal: 10.0.0.11:3260
+      iqn: iqn.2000-01.com.synology:homelab.kanidm
+      lun: "1"
+      node_attach_driver: iscsi
+      provisioner_driver: node-manual
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kanidm-database
+  namespace: kanidm
+spec:
+  storageClassName: ""
+  volumeName: kanidm-synology-block
+  accessModes:
+    - ReadWriteOncePod
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kanidm-backups
+  namespace: kanidm
+spec:
+  storageClassName: nfs-k8s
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

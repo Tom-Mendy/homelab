@@ -1,0 +1,55 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: synology-csi
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: democratic-csi
+  namespace: synology-csi
+spec:
+  interval: 1h
+  url: https://democratic-csi.github.io/charts/
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: synology-block
+  namespace: synology-csi
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: democratic-csi
+      version: 0.15.1
+      sourceRef:
+        kind: HelmRepository
+        name: democratic-csi
+  driftDetection:
+    mode: enabled
+  values:
+    driver:
+      config:
+        driver: node-manual
+    csiDriver:
+      name: org.democratic-csi.node-manual
+      attachRequired: false
+      fsGroupPolicy: File
+    controller:
+      enabled: false
+    node:
+      hostPID: true
+      nodeSelector:
+        homelab.tom-mendy.com/iscsi: "true"
+      driver:
+        image:
+          tag: v1.9.5
+        iscsiDirHostPath: /etc/iscsi
+        extraEnv:
+          - name: ISCSIADM_HOST_STRATEGY
+            value: nsenter
+          - name: ISCSIADM_HOST_PATH
+            value: /usr/local/sbin/iscsiadm

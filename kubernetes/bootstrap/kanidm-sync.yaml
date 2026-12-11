@@ -1,0 +1,16 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kanidm
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: ./kubernetes/gitops/platform/kanidm
+  prune: false
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: synology-block
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap

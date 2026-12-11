@@ -52,6 +52,8 @@ J'ai retenu Kanidm pour plusieurs raisons :
 
 OAuth2 Proxy viendra compléter Kanidm afin de protéger les applications qui ne disposent pas nativement d'une intégration OIDC.
 
+[Kanidm migration inventory and runbook](../docs/kanidm-migration.md)
+
 ### Identités des agents IA → SPIFFE/SPIRE
 
 Je souhaite également mettre en place une véritable gestion des identités des workloads et des agents IA.
