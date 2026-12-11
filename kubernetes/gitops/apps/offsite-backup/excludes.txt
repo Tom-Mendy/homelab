@@ -3,29 +3,10 @@
 @eaDir
 .DS_Store
 
-# Live PostgreSQL PGDATA directories (all databases have consistent daily
-# logical pg_dump backups in *-postgres-backups-pvc-* and vaultwarden-backups)
-/sources/k8s/talos/*-postgres-[0-9]-pvc-*
-/sources/k8s/talos/*-postgres19-[0-9]-pvc-*
-/sources/k8s/talos/*-postgres-data*-pvc-*
-/sources/k8s/*-postgres-[0-9]-pvc-*
-/sources/k8s/*-postgres-data*-pvc-*
-
-# Archived / retired PVC directories from the NFS subdir provisioner
-/sources/k8s/archived-*
-/sources/k8s/talos/archived-*
-
-# Large regenerable caches, model weights, and scratch volumes
-/sources/k8s/ollama-ollama-data-pvc-*
-/sources/k8s/harbor-harbor-registry-pvc-*
-/sources/k8s/harbor-data-harbor-trivy-0-pvc-*
-/sources/k8s/harbor-harbor-jobservice-pvc-*
-/sources/k8s/harbor-data-harbor-redis-0-pvc-*
-/sources/k8s/talos/verdaccio-verdaccio-storage-pvc-*
-/sources/k8s/talos/prometheus-nfs-probe-scratch-pvc-*
-/sources/k8s/talos/talos-validation*
-/sources/k8s/talos/offsite-backup-offsite-backup-cache-pvc-*
-/sources/k8s/offsite-backup-offsite-backup-cache-pvc-*
+# Forgejo temporary uploads and regenerable search indexes
+/sources/forgejo/tmp
+/sources/forgejo/gitea/tmp
+/sources/forgejo/gitea/indexers
 
 # Ephemeral build/dependency caches inside Coder workspaces
 /sources/k8s/coder-workspaces-*/**/.cache
@@ -38,4 +19,3 @@
 .partial.*
 *.partial.*
 *.sock
-/sources/forgejo/tmp

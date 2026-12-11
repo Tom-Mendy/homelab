@@ -35,11 +35,20 @@ def sha256_file(path: Path) -> str:
 def restic_prefix(rclone_conf: Path) -> list[str]:
     rclone_args = (
         f"serve restic --stdio --config {rclone_conf} "
-        "--drive-chunk-size 64M --tpslimit 5 --tpslimit-burst 5 "
-        "--low-level-retries 10 --retries 5"
+        "--drive-chunk-size 64M --tpslimit 2 --tpslimit-burst 2 "
+        "--drive-pacer-min-sleep 200ms --drive-pacer-burst 20 "
+        "--low-level-retries 30 --retries 10 --retries-sleep 10s"
     )
     if shutil.which("restic") and shutil.which("rclone"):
-        return ["restic", "-o", f"rclone.args={rclone_args}", "--retry-lock", "30m"]
+        return [
+            "restic",
+            "-o",
+            f"rclone.args={rclone_args}",
+            "-o",
+            "rclone.connections=2",
+            "--retry-lock",
+            "30m",
+        ]
     return [
         "nix",
         "shell",
@@ -49,6 +58,8 @@ def restic_prefix(rclone_conf: Path) -> list[str]:
         "restic",
         "-o",
         f"rclone.args={rclone_args}",
+        "-o",
+        "rclone.connections=2",
         "--retry-lock",
         "30m",
     ]

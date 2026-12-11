@@ -78,7 +78,9 @@ spec:
                 - name: RESTIC_CACHE_DIR
                   value: "/cache"
                 - name: RESTIC_PACK_SIZE
-                  value: "32"
+                  value: "64"
+                - name: RESTIC_RCLONE_CONNECTIONS
+                  value: "2"
                 - name: PUSHGATEWAY_URL
                   value: "http://pushgateway.pushgateway.svc.cluster.local:9091"
               resources:

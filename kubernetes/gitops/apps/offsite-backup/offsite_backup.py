@@ -30,18 +30,51 @@ PUSHGATEWAY_URL = os.environ.get(
     "http://pushgateway.pushgateway.svc.cluster.local:9091",
 )
 BACKUP_HOST = os.environ.get("RESTIC_HOST", "talos-homelab")
-PACK_SIZE_MIB = os.environ.get("RESTIC_PACK_SIZE", "32")
+PACK_SIZE_MIB = os.environ.get("RESTIC_PACK_SIZE", "64")
+RCLONE_CONNECTIONS = os.environ.get("RESTIC_RCLONE_CONNECTIONS", "2")
 READ_DATA_SUBSET = os.environ.get("RESTIC_READ_DATA_SUBSET", "5%")
 
 RCLONE_SERVE_ARGS = (
     "serve restic --stdio "
     "--config /tmp/rclone.conf "
     "--drive-chunk-size 64M "
-    "--tpslimit 5 "
-    "--tpslimit-burst 5 "
-    "--low-level-retries 10 "
-    "--retries 5"
+    "--tpslimit 2 "
+    "--tpslimit-burst 2 "
+    "--drive-pacer-min-sleep 200ms "
+    "--drive-pacer-burst 20 "
+    "--low-level-retries 30 "
+    "--retries 10 "
+    "--retries-sleep 10s"
 )
+
+SKIP_NAMESPACES = {"talos-validation", "offsite-backup"}
+
+SKIP_PVC_NAMES = {
+    "ollama-data",
+    "talos-harbor-registry",
+    "talos-harbor-trivy",
+    "talos-harbor-jobservice",
+    "talos-harbor-redis",
+    "verdaccio-storage",
+    "nfs-probe-scratch",
+    "forgejo-maintenance-backups",
+}
+
+
+def should_skip_pvc(namespace: str, pvc_name: str) -> str | None:
+    if namespace in SKIP_NAMESPACES:
+        return f"excluded namespace {namespace}"
+    if pvc_name in SKIP_PVC_NAMES:
+        return "regenerable cache or staging volume"
+    # Live PostgreSQL PGDATA volumes are backed up cleanly via daily logical pg_dump PVCs.
+    if (
+        pvc_name.endswith(("-postgres-1", "-postgres-2", "-postgres-3"))
+        or pvc_name.endswith(("-postgres19-1", "-postgres19-2", "-postgres19-3"))
+        or pvc_name.endswith(("-postgres-data", "-postgres-data-v2"))
+        or pvc_name == "postgres-data-v2"
+    ):
+        return "live PGDATA (covered by logical pg_dump backup PVC)"
+    return None
 
 K8S_API_RESOURCES: list[tuple[str, str]] = [
     ("namespaces", "/api/v1/namespaces"),
@@ -109,6 +142,8 @@ def restic_base_cmd() -> list[str]:
         "restic",
         "-o",
         f"rclone.args={RCLONE_SERVE_ARGS}",
+        "-o",
+        f"rclone.connections={RCLONE_CONNECTIONS}",
         "--retry-lock",
         "30m",
     ]
@@ -137,8 +172,8 @@ def run_cmd(
     return result
 
 
-def export_kubernetes_state(export_dir: Path) -> int:
-    """Export non-secret Kubernetes cluster resources and PV/NFS inventory."""
+def export_kubernetes_state(export_dir: Path) -> tuple[int, list[str]]:
+    """Export non-secret Kubernetes cluster resources and resolve active Bound PV paths."""
     sa_dir = Path("/var/run/secrets/kubernetes.io/serviceaccount")
     token_path = sa_dir / "token"
     ca_path = sa_dir / "ca.crt"
@@ -157,6 +192,8 @@ def export_kubernetes_state(export_dir: Path) -> int:
 
     total_objects = 0
     pv_inventory: list[dict[str, object]] = []
+    selected_k8s_paths: list[str] = []
+    skipped_pvs: list[dict[str, str]] = []
 
     for name, api_path in K8S_API_RESOURCES:
         req = urllib.request.Request(
@@ -203,23 +240,43 @@ def export_kubernetes_state(export_dir: Path) -> int:
                 spec = pv.get("spec") or {}
                 claim = spec.get("claimRef") or {}
                 nfs = spec.get("nfs") or {}
+                phase = (pv.get("status") or {}).get("phase")
+                ns = str(claim.get("namespace") or "")
+                pvc = str(claim.get("name") or "")
+                nfs_path = str(nfs.get("path") or "")
                 pv_inventory.append(
                     {
                         "pv": pv.get("metadata", {}).get("name"),
-                        "namespace": claim.get("namespace"),
-                        "pvc": claim.get("name"),
+                        "phase": phase,
+                        "namespace": ns or None,
+                        "pvc": pvc or None,
                         "storageClass": spec.get("storageClassName"),
                         "capacity": (spec.get("capacity") or {}).get("storage"),
                         "reclaimPolicy": spec.get("persistentVolumeReclaimPolicy"),
                         "nfsServer": nfs.get("server"),
-                        "nfsPath": nfs.get("path"),
+                        "nfsPath": nfs_path or None,
                     }
                 )
+                if phase != "Bound" or not nfs_path.startswith("/volume1/k8s/"):
+                    continue
+                reason = should_skip_pvc(ns, pvc)
+                if reason:
+                    skipped_pvs.append({"namespace": ns, "pvc": pvc, "reason": reason})
+                    continue
+                local_path = "/sources/k8s/" + nfs_path[len("/volume1/k8s/") :]
+                if Path(local_path).exists():
+                    selected_k8s_paths.append(local_path)
+                else:
+                    skipped_pvs.append({"namespace": ns, "pvc": pvc, "reason": f"path missing: {local_path}"})
+
+    selected_k8s_paths = sorted(set(selected_k8s_paths))
 
     metadata = {
         "exportedAtUtc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "host": BACKUP_HOST,
         "totalObjects": total_objects,
+        "selectedK8sPvPaths": selected_k8s_paths,
+        "skippedPvs": skipped_pvs,
     }
     (export_dir / "metadata.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True),
@@ -229,8 +286,11 @@ def export_kubernetes_state(export_dir: Path) -> int:
         json.dumps(pv_inventory, indent=2, sort_keys=True),
         encoding="utf-8",
     )
-    log(f"Exported {total_objects} non-secret Kubernetes objects to {export_dir}")
-    return total_objects
+    log(
+        f"Exported {total_objects} non-secret Kubernetes objects to {export_dir}; "
+        f"selected {len(selected_k8s_paths)} active Bound PVC directories (skipped {len(skipped_pvs)})"
+    )
+    return total_objects, selected_k8s_paths
 
 
 def push_metrics(instance: str, metrics: list[str]) -> None:
@@ -261,18 +321,23 @@ def do_backup() -> int:
     try:
         env = prepare_runtime_env()
         export_dir = TMP_DIR / "k8s-export"
-        k8s_objects = export_kubernetes_state(export_dir)
+        k8s_objects, active_k8s_paths = export_kubernetes_state(export_dir)
 
-        sources = [
+        base_sources = [
             str(export_dir),
             "/sources/forgejo",
             "/sources/vaultwarden",
-            "/sources/k8s",
         ]
-        existing_sources = [src for src in sources if Path(src).exists()]
-        if len(existing_sources) < 4:
-            missing = sorted(set(sources) - set(existing_sources))
-            raise RuntimeError(f"Required backup source paths missing: {missing}")
+        missing_base = [src for src in base_sources if not Path(src).exists()]
+        if missing_base:
+            raise RuntimeError(f"Required backup source paths missing: {missing_base}")
+        if not active_k8s_paths:
+            raise RuntimeError("No active Bound PVC paths resolved under /sources/k8s")
+
+        sources = [*base_sources, *active_k8s_paths]
+        log(f"Backing up {len(sources)} source paths:")
+        for src in sources:
+            log(f"  + {src}")
 
         run_cmd(restic_base_cmd() + ["unlock"], env=env, allowed_rcs=(0,))
 
@@ -291,7 +356,7 @@ def do_backup() -> int:
             "--exclude-file",
             str(excludes_file),
             "--json",
-            *existing_sources,
+            *sources,
         ]
         result = run_cmd(backup_cmd, env=env, allowed_rcs=(0, 3), capture=True)
 

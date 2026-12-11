@@ -116,11 +116,17 @@ pushes into the same encrypted repository under tag `control-plane`:
    ```
 
    > [!IMPORTANT]
-   > If you supply a personal Google Cloud OAuth Client ID (`--client-id` /
-   > `--client-secret`), publish the OAuth consent screen to **Production** in
-   > Google Cloud Console; otherwise Google revokes refresh tokens after 7 days.
-   > Using rclone's built-in OAuth client (the default) does not expire after 7
-   > days.
+   > Using rclone's shared default Google Drive `client_id` works for initial
+   > setup, but its shared project quota can trigger `rateLimitExceeded` bursts
+   > and rclone plans to retire/heavily rate-limit it. For long-term
+   > reliability, create a personal Desktop OAuth client in Google Cloud
+   > Console (with Drive API enabled and OAuth consent screen published to
+   > **Production**) and re-run with `--client-id` and `--client-secret`:
+   >
+   > ```bash
+   > python3 scripts/setup-gdrive-offsite-backup.py \
+   >   --client-id <ID> --client-secret <SECRET>
+   > ```
 
 3. **Offline key escrow**: Copy
    `~/.config/homelab-recovery/offsite-backup/restic-password` into an offline
