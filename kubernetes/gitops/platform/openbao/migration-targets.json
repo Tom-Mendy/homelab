@@ -1,0 +1,77 @@
+[
+  {
+    "name": "arc-github-auth-sumfeet",
+    "namespace": "arc-runners",
+    "type": "Opaque"
+  },
+  {
+    "name": "sumfeet-harbor-pull",
+    "namespace": "arc-runners",
+    "type": "kubernetes.io/dockerconfigjson"
+  },
+  {
+    "name": "atuin-secrets",
+    "namespace": "atuin",
+    "type": "Opaque"
+  },
+  {
+    "name": "hermes-matrix",
+    "namespace": "coder-workspaces",
+    "type": "Opaque"
+  },
+  {
+    "name": "portfolio-registry-auth",
+    "namespace": "coder-workspaces",
+    "type": "kubernetes.io/dockerconfigjson"
+  },
+  {
+    "name": "harbor-proxy-credentials",
+    "namespace": "harbor",
+    "type": "Opaque"
+  },
+  {
+    "name": "harbor-secrets",
+    "namespace": "harbor",
+    "type": "Opaque"
+  },
+  {
+    "name": "job-search-manager-runtime",
+    "namespace": "job-search-manager",
+    "type": "Opaque"
+  },
+  {
+    "name": "matrix-oidc",
+    "namespace": "matrix",
+    "type": "Opaque"
+  },
+  {
+    "name": "matrix-runtime",
+    "namespace": "matrix",
+    "type": "Opaque"
+  },
+  {
+    "name": "nymvpn-credentials",
+    "namespace": "nzbget",
+    "type": "Opaque"
+  },
+  {
+    "name": "nymvpn-credentials",
+    "namespace": "qbittorrent",
+    "type": "Opaque"
+  },
+  {
+    "name": "searxng-nymvpn-credentials",
+    "namespace": "searxng",
+    "type": "Opaque"
+  },
+  {
+    "name": "searxng-secret",
+    "namespace": "searxng",
+    "type": "Opaque"
+  },
+  {
+    "name": "vaultwarden-postgres",
+    "namespace": "vaultwarden",
+    "type": "Opaque"
+  }
+]

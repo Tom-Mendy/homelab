@@ -35,6 +35,8 @@ OpenBao constitue une alternative entièrement open source sous licence MPL-2.0,
 
 Ce choix me permet de conserver la maîtrise de mon infrastructure de gestion des secrets sans dépendre d'une licence Enterprise.
 
+[OpenBao migration runbook](../docs/openbao-migration.md)
+
 ### Authentik → Kanidm + OAuth2 Proxy
 
 Je souhaite remplacer Authentik pour les mêmes raisons. En voulant intégrer un agent IA à mon infrastructure, je me suis retrouvé confronté à des fonctionnalités nécessitant une licence Enterprise.

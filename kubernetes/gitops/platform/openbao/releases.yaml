@@ -1,0 +1,130 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 1h
+  url: https://openbao.github.io/openbao-helm
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openbao
+  namespace: openbao
+spec:
+  interval: 30m
+  releaseName: openbao
+  chart:
+    spec:
+      chart: openbao
+      version: 0.30.8
+      sourceRef:
+        kind: HelmRepository
+        name: openbao
+  install:
+    # The server stays sealed until the operator initializes and unseals it.
+    disableWait: true
+  driftDetection:
+    mode: enabled
+  values:
+    global:
+      tlsDisable: false
+    injector:
+      enabled: false
+    server:
+      authDelegator:
+        enabled: true
+      dataStorage:
+        enabled: false
+      service:
+        publishNotReadyAddresses: false
+      extraEnvironmentVars:
+        BAO_CACERT: /openbao/tls/ca.crt
+        PGHOST: openbao-postgres-rw.openbao.svc
+        PGSSLMODE: verify-full
+        PGSSLROOTCERT: /openbao/postgres-ca/ca.crt
+      extraSecretEnvironmentVars:
+        - envName: PGUSER
+          secretName: openbao-postgres-app
+          secretKey: username
+        - envName: PGPASSWORD
+          secretName: openbao-postgres-app
+          secretKey: password
+        - envName: PGDATABASE
+          secretName: openbao-postgres-app
+          secretKey: dbname
+      volumes:
+        - name: tls
+          secret:
+            secretName: openbao-tls
+        - name: postgres-ca
+          secret:
+            secretName: openbao-postgres-ca
+            items:
+              - key: ca.crt
+                path: ca.crt
+      volumeMounts:
+        - name: tls
+          mountPath: /openbao/tls
+          readOnly: true
+        - name: postgres-ca
+          mountPath: /openbao/postgres-ca
+          readOnly: true
+      ha:
+        enabled: true
+        replicas: 3
+        apiAddr: https://openbao-active.openbao.svc.cluster.local:8200
+        config: |
+          ui = true
+
+          listener "tcp" {
+            address = "[::]:8200"
+            cluster_address = "[::]:8201"
+            tls_cert_file = "/openbao/tls/tls.crt"
+            tls_key_file = "/openbao/tls/tls.key"
+          }
+
+          storage "postgresql" {
+            ha_enabled = "true"
+            max_connect_retries = 0
+          }
+
+          service_registration "kubernetes" {}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-secrets
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: external-secrets
+  namespace: external-secrets
+spec:
+  interval: 1h
+  url: https://charts.external-secrets.io
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: external-secrets
+  namespace: external-secrets
+spec:
+  interval: 30m
+  releaseName: external-secrets
+  chart:
+    spec:
+      chart: external-secrets
+      version: 2.15.0
+      sourceRef:
+        kind: HelmRepository
+        name: external-secrets
+  driftDetection:
+    mode: enabled
+  values:
+    installCRDs: true
+    processClusterExternalSecret: false
+    processClusterPushSecret: false
+    processPushSecret: false
