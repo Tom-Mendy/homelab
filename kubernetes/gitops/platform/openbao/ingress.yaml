@@ -26,9 +26,8 @@ kind: IngressRoute
 metadata:
   name: openbao
   namespace: openbao
-  annotations:
-    kubernetes.io/ingress.class: talos-traefik
 spec:
+  ingressClassName: talos-traefik
   entryPoints:
     - websecure
   routes:
