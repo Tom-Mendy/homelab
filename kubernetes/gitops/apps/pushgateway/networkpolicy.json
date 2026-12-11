@@ -32,6 +32,13 @@
             }
           },
           {
+            "namespaceSelector": {
+              "matchLabels": {
+                "kubernetes.io/metadata.name": "offsite-backup"
+              }
+            }
+          },
+          {
             "ipBlock": {
               "cidr": "10.0.0.23/32"
             }

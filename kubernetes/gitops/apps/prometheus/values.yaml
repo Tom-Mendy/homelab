@@ -198,3 +198,57 @@ serverFiles:
               severity: warning
             annotations:
               summary: NFS scratch probe DaemonSet does not cover all eligible workers
+      - name: backups
+        rules:
+          - alert: OffsiteBackupFailed
+            expr: offsite_backup_last_status{job="offsite-backup",instance="daily"} == 0
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: Daily off-site encrypted backup to Google Drive failed
+              description: Inspect the latest job logs in namespace offsite-backup (`kubectl -n offsite-backup logs -l job-name`).
+          - alert: OffsiteBackupStale
+            expr: |
+              (time() - offsite_backup_last_success_timestamp_seconds{job="offsite-backup",instance="daily"}) > 129600
+              or absent(offsite_backup_last_success_timestamp_seconds{job="offsite-backup",instance="daily"})
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Off-site encrypted backup has not succeeded in over 36 hours
+              description: Check CronJob offsite-backup/offsite-backup-daily and Google Drive OAuth credentials.
+          - alert: OffsiteBackupPartialWarning
+            expr: offsite_backup_partial_warning{job="offsite-backup",instance="daily"} == 1
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: Off-site backup completed with unreadable files (restic exit 3)
+              description: Check offsite-backup-daily logs to see which source paths could not be read.
+          - alert: OffsiteBackupVerifyFailed
+            expr: offsite_backup_verify_last_status{job="offsite-backup",instance="verify"} == 0
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: Weekly off-site backup integrity check or prune failed
+              description: Inspect the latest offsite-backup-verify Job logs in namespace offsite-backup.
+          - alert: OffsiteBackupVerifyStale
+            expr: |
+              (time() - offsite_backup_verify_last_success_timestamp_seconds{job="offsite-backup",instance="verify"}) > 777600
+              or absent(offsite_backup_verify_last_success_timestamp_seconds{job="offsite-backup",instance="verify"})
+            for: 1h
+            labels:
+              severity: warning
+            annotations:
+              summary: Weekly off-site backup verification has not succeeded in over 9 days
+              description: Check CronJob offsite-backup/offsite-backup-verify.
+          - alert: LocalBackupCronJobFailed
+            expr: max by (namespace, job_name) (kube_job_status_failed{job_name=~".*backup.*"}) > 0
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: Local backup job {{ $labels.namespace }}/{{ $labels.job_name }} failed
+              description: Inspect pod logs for {{ $labels.namespace }}/{{ $labels.job_name }} before the next off-site backup cycle.

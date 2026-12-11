@@ -12,8 +12,16 @@ and cluster workloads.
 ## Backup policy
 
 - **Config backups**: before every infrastructure change and at least weekly
-- **Data backups**: application-dependent (daily for credentials and critical data)
-- **Validation**: monthly restore test of at least one backup set
+- **Data backups**: daily logical PostgreSQL dumps (all 12 CloudNativePG
+  clusters), daily Vaultwarden encrypted backups, and daily client-side
+  encrypted off-site `restic` snapshots to Google Drive (5 TB Google One)
+- **Control-plane backups**: Talos `etcd` snapshot, machine configurations, and
+  Git bundle pushed off-site via `scripts/offsite-backup-control-plane.py`
+- **Validation**: weekly automated `restic check --read-data-subset=5%` and
+  quarterly end-to-end restore drills via `scripts/verify-offsite-restore.py`
+
+See [`docs/offsite-backup-gdrive.md`](offsite-backup-gdrive.md) for the full
+off-site encrypted backup architecture, bootstrap, and restore runbooks.
 
 ## Important storage rule
 

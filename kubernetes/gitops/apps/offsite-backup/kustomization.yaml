@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: offsite-backup
+resources:
+  - serviceaccount.yaml
+  - cache-pvc.yaml
+  - cronjob-daily.yaml
+  - cronjob-verify.yaml
+configMapGenerator:
+  - name: offsite-backup-scripts
+    files:
+      - offsite_backup.py
+      - excludes.txt
+generatorOptions:
+  disableNameSuffixHash: true

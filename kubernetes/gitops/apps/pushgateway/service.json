@@ -6,6 +6,7 @@
     "namespace": "pushgateway",
     "annotations": {
       "metallb.io/loadBalancerIPs": "10.0.0.73",
+      "prometheus.io/probe": "pushgateway",
       "homelab.tom-mendy.com/temporary": "Inter-cluster Pushgateway endpoint; remove after the Ubuntu scrape source is retired"
     }
   },

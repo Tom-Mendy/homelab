@@ -72,6 +72,34 @@ roleRef:
   kind: ClusterRole
   name: talos-postgres-backups-reconciler
 ---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: talos-postgres-backups-reconciler
+  namespace: atuin
+subjects:
+  - kind: ServiceAccount
+    name: talos-postgres-backups-reconciler
+    namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: talos-postgres-backups-reconciler
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: talos-postgres-backups-reconciler
+  namespace: wakapi
+subjects:
+  - kind: ServiceAccount
+    name: talos-postgres-backups-reconciler
+    namespace: flux-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: talos-postgres-backups-reconciler
+---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:

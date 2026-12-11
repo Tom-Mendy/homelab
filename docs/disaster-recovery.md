@@ -39,17 +39,25 @@ kubectl -n flux-system get helmreleases
 ## Full cluster rebuild
 
 The Git source is the in-cluster Forgejo service. Flux cannot bootstrap from it
-until Forgejo is restored, so keep an external repository backup.
+until Forgejo is restored, so keep an external repository backup. Encrypted
+off-site copies of `homelab.bundle`, Talos `etcd` snapshots, machine
+configurations, PostgreSQL logical dumps, Forgejo repositories, and persistent
+volumes are maintained in Google Drive via `restic` + `rclone`; see
+[`docs/offsite-backup-gdrive.md`](offsite-backup-gdrive.md) for decryption and
+extraction commands.
 
-1. Rebuild Kubernetes and restore network access.
+1. Rebuild Kubernetes and restore network access (recovering Talos machine
+   configurations and `etcd.snapshot` from the off-site `control-plane`
+   snapshot if needed).
 2. Install the NFS provisioner and restore required static PV/PVC bindings from
-   the storage recovery inventory.
-3. Restore Forgejo and its data from Synology NFS, then confirm SSH access to the
-   `homelab` repository.
+   the exported `pv-inventory.json` and storage recovery inventory.
+3. Restore Forgejo and its data from Synology NFS (or the off-site
+   `homelab-daily` snapshot), then confirm SSH access to the `homelab`
+   repository.
 4. Follow `docs/flux-gitops.md` to install Flux Operator, create the SSH pull
    Secret, and apply the `FluxInstance`.
-5. Restore application data backups and wait for all HelmReleases to become
-   ready.
+5. Restore application data backups and PostgreSQL dumps, then wait for all
+   HelmReleases and Kustomizations to become ready.
 
 ## Post-recovery validation
 

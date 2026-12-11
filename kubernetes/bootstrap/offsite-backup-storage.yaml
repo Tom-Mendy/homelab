@@ -1,0 +1,189 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: offsite-backup-k8s-pv
+spec:
+  accessModes:
+    - ReadOnlyMany
+  capacity:
+    storage: 2Ti
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: offsite-backup-k8s-ro
+    namespace: offsite-backup
+  nfs:
+    path: /volume1/k8s
+    server: 10.0.0.11
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: offsite-backup-k8s-ro
+  namespace: offsite-backup
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 2Ti
+  storageClassName: ""
+  volumeName: offsite-backup-k8s-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: offsite-backup-forgejo-pv
+spec:
+  accessModes:
+    - ReadOnlyMany
+  capacity:
+    storage: 50Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: offsite-backup-forgejo-ro
+    namespace: offsite-backup
+  nfs:
+    path: /volume1/forgejo
+    server: 10.0.0.11
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: offsite-backup-forgejo-ro
+  namespace: offsite-backup
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: ""
+  volumeName: offsite-backup-forgejo-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: offsite-backup-vaultwarden-pv
+spec:
+  accessModes:
+    - ReadOnlyMany
+  capacity:
+    storage: 20Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: offsite-backup-vaultwarden-ro
+    namespace: offsite-backup
+  nfs:
+    path: /volume1/vaultwarden
+    server: 10.0.0.11
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: offsite-backup-vaultwarden-ro
+  namespace: offsite-backup
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ""
+  volumeName: offsite-backup-vaultwarden-pv
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: offsite-backup-exporter
+rules:
+  # Explicitly excludes secrets: runtime secrets are backed up via Infisical DB
+  # dumps and the offline workstation Talos etcd snapshot.
+  - apiGroups: [""]
+    resources:
+      - namespaces
+      - nodes
+      - persistentvolumes
+      - persistentvolumeclaims
+      - services
+      - configmaps
+      - serviceaccounts
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources:
+      - deployments
+      - statefulsets
+      - daemonsets
+    verbs: ["get", "list"]
+  - apiGroups: ["batch"]
+    resources:
+      - cronjobs
+    verbs: ["get", "list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources:
+      - ingresses
+      - networkpolicies
+    verbs: ["get", "list"]
+  - apiGroups: ["storage.k8s.io"]
+    resources:
+      - storageclasses
+    verbs: ["get", "list"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources:
+      - roles
+      - rolebindings
+      - clusterroles
+      - clusterrolebindings
+    verbs: ["get", "list"]
+  - apiGroups: ["cert-manager.io"]
+    resources:
+      - certificates
+      - clusterissuers
+    verbs: ["get", "list"]
+  - apiGroups: ["postgresql.cnpg.io"]
+    resources:
+      - clusters
+    verbs: ["get", "list"]
+  - apiGroups: ["source.toolkit.fluxcd.io"]
+    resources:
+      - gitrepositories
+      - helmrepositories
+    verbs: ["get", "list"]
+  - apiGroups: ["kustomize.toolkit.fluxcd.io"]
+    resources:
+      - kustomizations
+    verbs: ["get", "list"]
+  - apiGroups: ["helm.toolkit.fluxcd.io"]
+    resources:
+      - helmreleases
+    verbs: ["get", "list"]
+  - apiGroups: ["secrets.infisical.com"]
+    resources:
+      - infisicalconnections
+      - infisicalauths
+      - infisicalstaticsecrets
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: offsite-backup-exporter
+subjects:
+  - kind: ServiceAccount
+    name: offsite-backup
+    namespace: offsite-backup
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: offsite-backup-exporter

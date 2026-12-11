@@ -41,19 +41,20 @@
 - [ ] Prove backup restore for Vaultwarden.
 - [ ] Prove backup restore for Forgejo.
 - [ ] Prove backup restore for Grafana/Prometheus.
-- [ ] Add restore automation or repeatable restore proof reports for critical
-      services.
-  - [ ] Choose a hot immutable backup target, such as Backblaze B2 or Wasabi.
-  - [ ] Choose an independent cold archive target, such as AWS Glacier Deep
-        Archive or OVHcloud Cold Archive.
-  - [ ] Back up NAS photos and other irreplaceable data with encrypted,
-        versioned restic or Kopia repositories.
-  - [ ] Back up Kubernetes resources with Velero, including application data
-        exports and database dumps where required.
-  - [ ] Define a quarterly restore test with checksum verification and an
-        application recovery check.
-- [ ] Add minimum alerts for backup freshness, certificate expiry, PVC usage,
-      NFS availability, and pod restarts/crash loops.
+- [x] Add restore automation or repeatable restore proof reports for critical
+      services (`scripts/verify-offsite-restore.py`, `docs/offsite-backup-gdrive.md`).
+  - [x] Choose an off-site encrypted backup target (Google One 5 TB on
+        `mendytom64@gmail.com` via `restic` + `rclone` `drive.file` scope).
+  - [ ] Optional: add an independent S3/WORM cold archive target (AWS Glacier
+        Deep Archive or OVHcloud Cold Archive) for secondary immutability.
+  - [ ] Back up NAS photos and other irreplaceable personal shares with
+        encrypted, versioned restic repositories (once exported/configured).
+  - [x] Back up Kubernetes cluster resources, persistent application state,
+        Talos `etcd` snapshots, and all 12 CloudNativePG database dumps off-site.
+  - [x] Define a quarterly restore test with checksum verification and an
+        application recovery check (`scripts/verify-offsite-restore.py`).
+- [ ] Add minimum alerts for backup freshness (done in Prometheus), certificate
+      expiry, PVC usage, NFS availability (done), and pod restarts/crash loops.
 - [ ] Add minimum probes/resources for exposed or persistent workloads.
 - [ ] Add admin ingress boundaries for exposed admin apps using native OIDC,
       Authentik proxy, IP allowlist, or an explicit accepted-risk note.
