@@ -20,12 +20,12 @@ Mes principaux critères de sélection sont donc :
 
 ## Choix technologiques
 
-| Besoin | Solution actuelle | Solution retenue |
-|---|---|---|
-| Gestion des secrets | Infisical | OpenBao |
-| Gestion des identités et SSO | Authentik | Kanidm |
-| Proxy d'authentification | Authentik | OAuth2 Proxy |
-| Identités des workloads et agents IA | — | SPIFFE/SPIRE |
+| Besoin                               | Solution actuelle | Solution retenue |
+| ------------------------------------ | ----------------- | ---------------- |
+| Gestion des secrets                  | Infisical         | OpenBao          |
+| Gestion des identités et SSO         | Authentik         | Kanidm           |
+| Proxy d'authentification             | Authentik         | OAuth2 Proxy     |
+| Identités des workloads et agents IA | —                 | SPIFFE/SPIRE     |
 
 ### Infisical → OpenBao
 
@@ -62,12 +62,12 @@ La délégation des droits d'un utilisateur humain à un agent IA nécessitera n
 
 ## Architecture cible
 
-| Technologie | Responsabilité | Licence |
-|---|---|---|
-| OpenBao | Gestion centralisée des secrets | MPL-2.0 |
-| Kanidm | Gestion des identités et SSO | MPL-2.0 |
-| OAuth2 Proxy | Protection des applications | MIT |
-| SPIFFE/SPIRE | Identités des workloads et agents IA | Apache-2.0 |
+| Technologie               | Responsabilité                         | Licence    |
+| ------------------------- | -------------------------------------- | ---------- |
+| OpenBao                   | Gestion centralisée des secrets        | MPL-2.0    |
+| Kanidm                    | Gestion des identités et SSO           | MPL-2.0    |
+| OAuth2 Proxy              | Protection des applications            | MIT        |
+| SPIFFE/SPIRE              | Identités des workloads et agents IA   | Apache-2.0 |
 | External Secrets Operator | Synchronisation des secrets Kubernetes | Apache-2.0 |
 
 ## Vision à long terme
