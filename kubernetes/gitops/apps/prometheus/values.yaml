@@ -245,10 +245,21 @@ serverFiles:
               summary: Weekly off-site backup verification has not succeeded in over 9 days
               description: Check CronJob offsite-backup/offsite-backup-verify.
           - alert: LocalBackupCronJobFailed
-            expr: max by (namespace, job_name) (kube_job_status_failed{job_name=~".*backup.*"}) > 0
-            for: 10m
+            expr: |
+              (
+                max by (namespace, cronjob) (kube_cronjob_status_last_schedule_time{cronjob=~".*backup.*", namespace!="offsite-backup"})
+                -
+                max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{cronjob=~".*backup.*", namespace!="offsite-backup"})
+              ) > 0
+              or
+              (
+                max by (namespace, cronjob) (kube_cronjob_status_last_schedule_time{cronjob=~".*backup.*", namespace!="offsite-backup"})
+                unless
+                max by (namespace, cronjob) (kube_cronjob_status_last_successful_time{cronjob=~".*backup.*", namespace!="offsite-backup"})
+              )
+            for: 30m
             labels:
               severity: warning
             annotations:
-              summary: Local backup job {{ $labels.namespace }}/{{ $labels.job_name }} failed
-              description: Inspect pod logs for {{ $labels.namespace }}/{{ $labels.job_name }} before the next off-site backup cycle.
+              summary: Local backup CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} failed
+              description: The latest scheduled run of {{ $labels.namespace }}/{{ $labels.cronjob }} has not succeeded; inspect its Job logs before the next off-site backup cycle.
