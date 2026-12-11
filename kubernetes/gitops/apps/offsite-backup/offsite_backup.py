@@ -31,17 +31,17 @@ PUSHGATEWAY_URL = os.environ.get(
 )
 BACKUP_HOST = os.environ.get("RESTIC_HOST", "talos-homelab")
 PACK_SIZE_MIB = os.environ.get("RESTIC_PACK_SIZE", "64")
-RCLONE_CONNECTIONS = os.environ.get("RESTIC_RCLONE_CONNECTIONS", "2")
+RCLONE_CONNECTIONS = os.environ.get("RESTIC_RCLONE_CONNECTIONS", "4")
 READ_DATA_SUBSET = os.environ.get("RESTIC_READ_DATA_SUBSET", "5%")
 
 RCLONE_SERVE_ARGS = (
     "serve restic --stdio "
     "--config /tmp/rclone.conf "
     "--drive-chunk-size 64M "
-    "--tpslimit 2 "
-    "--tpslimit-burst 2 "
-    "--drive-pacer-min-sleep 200ms "
-    "--drive-pacer-burst 20 "
+    "--tpslimit 6 "
+    "--tpslimit-burst 6 "
+    "--drive-pacer-min-sleep 100ms "
+    "--drive-pacer-burst 40 "
     "--low-level-retries 30 "
     "--retries 10 "
     "--retries-sleep 10s"
