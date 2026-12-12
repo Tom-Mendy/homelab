@@ -1,0 +1,33 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hermes
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  path: ./kubernetes/gitops/apps/hermes
+  prune: true
+  dependsOn:
+    - name: spire-identities
+    - name: openbao-workloads
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: t3code
+  namespace: flux-system
+spec:
+  interval: 10m
+  timeout: 5m
+  path: ./kubernetes/gitops/apps/t3code
+  prune: true
+  dependsOn:
+    - name: spire-identities
+    - name: openbao-workloads
+  sourceRef:
+    kind: GitRepository
+    name: talos-bootstrap

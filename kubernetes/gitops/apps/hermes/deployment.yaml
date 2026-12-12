@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes
+  namespace: agent
+  labels:
+    app.kubernetes.io/name: hermes
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hermes
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hermes
+    spec:
+      automountServiceAccountToken: false
+      serviceAccountName: hermes
+      imagePullSecrets:
+        - name: portfolio-registry-auth
+      securityContext:
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hermes
+          image: harbor.home.tom-mendy.com/homelab/hermes-workspace@sha256:801269c0c15ae3cf71c112d005f7ff451bcf1fb0df98fc2e86ba28cf722c06dd
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/bin/bash
+            - /opt/hermes-runtime/entrypoint.sh
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: HOME
+              value: /opt/data
+            - name: HERMES_HOME
+              value: /opt/data
+            - name: KUBECONFIG
+              value: /opt/data/.kube/hermes.config
+            - name: TERMINAL_ENV
+              value: local
+            - name: SHELL
+              value: /usr/bin/bash
+            - name: UV_CONSTRAINT
+              value: /opt/data/.uv-constraints-v1.0.0.txt
+            - name: HINDSIGHT_API_URL
+              value: http://hindsight.agent.svc.cluster.local:8888
+            - name: MATRIX_HOMESERVER
+              value: https://matrix.tom-mendy.com
+            - name: MATRIX_USER_ID
+              value: "@hermes-bot:matrix.tom-mendy.com"
+            - name: MATRIX_E2EE_MODE
+              value: required
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: unix:///run/spire/sockets/spire-agent.sock
+            - name: MATRIX_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-matrix
+                  key: MATRIX_ACCESS_TOKEN
+            - name: MATRIX_ALLOWED_USERS
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-matrix
+                  key: MATRIX_ALLOWED_USERS
+            - name: MATRIX_RECOVERY_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-matrix
+                  key: MATRIX_RECOVERY_KEY
+          resources:
+            requests:
+              cpu: 750m
+              memory: 4Gi
+            limits:
+              cpu: "2"
+              memory: 8Gi
+          volumeMounts:
+            - name: kubernetes-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+            - name: home
+              mountPath: /opt/data
+            - name: runtime-scripts
+              mountPath: /opt/hermes-runtime
+              readOnly: true
+            - name: spiffe-workload-api
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: kubernetes-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+        - name: home
+          persistentVolumeClaim:
+            claimName: hermes-data
+        - name: runtime-scripts
+          configMap:
+            name: hermes-runtime-scripts
+            defaultMode: 0555
+        - name: spiffe-workload-api
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true

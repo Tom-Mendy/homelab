@@ -1,5 +1,15 @@
 [
   {
+    "name": "hermes-matrix",
+    "namespace": "agent",
+    "type": "Opaque"
+  },
+  {
+    "name": "portfolio-registry-auth",
+    "namespace": "agent",
+    "type": "kubernetes.io/dockerconfigjson"
+  },
+  {
     "name": "arc-github-auth-sumfeet",
     "namespace": "arc-runners",
     "type": "Opaque"

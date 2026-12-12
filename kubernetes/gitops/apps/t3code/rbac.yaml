@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: t3code
+  namespace: agent
+  labels:
+    app.kubernetes.io/name: t3code

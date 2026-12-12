@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: hermes-data-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: agent
+    name: hermes-data
+  nfs:
+    server: 10.0.0.11
+    path: /volume1/k8s/coder-workspaces-coder-9a2cfda8-92a2-4f7e-ac1b-6fa54ee48ccc-hermes-pvc-221aadc3-1334-428a-b72d-9f79bd0f8d8f
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hermes-data
+  namespace: agent
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: hermes-data-pv
+  resources:
+    requests:
+      storage: 20Gi

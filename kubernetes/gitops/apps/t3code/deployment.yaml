@@ -1,0 +1,129 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: t3code
+  namespace: agent
+  labels:
+    app.kubernetes.io/name: t3code
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: t3code
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: t3code
+    spec:
+      # Preserve the exact machine hostname across Pod recreations for t3connect pairing.
+      hostname: t3-1e5fc791-f90e-478f-8075-48e0dbb10fa1
+      automountServiceAccountToken: false
+      serviceAccountName: t3code
+      terminationGracePeriodSeconds: 60
+      imagePullSecrets:
+        - name: portfolio-registry-auth
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Native sidecar restores settings before startup and flushes after T3 exits.
+        - name: settings-sync
+          image: docker.io/library/python@sha256:8acac70227ce3b34da9453120c375cc5b66cd0b062d4dc6bc74286f81a3819e1
+          restartPolicy: Always
+          command:
+            - python3
+            - -u
+            - /opt/t3code-runtime/settings-sync.py
+            - watch
+          startupProbe:
+            exec:
+              command:
+                - /usr/bin/test
+                - -f
+                - /home/coder/.config-sync-ready
+            periodSeconds: 3
+            timeoutSeconds: 5
+            failureThreshold: 40
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: home
+              mountPath: /home/coder
+            - name: settings
+              mountPath: /settings
+            - name: runtime-scripts
+              mountPath: /opt/t3code-runtime
+              readOnly: true
+      containers:
+        - name: t3code
+          image: harbor.home.tom-mendy.com/homelab/t3code-workspace@sha256:46858b365f399685d74c49cb0d191fcb68f82ecccf7203f6fc0c16d511b140e0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/bin/bash
+            - /opt/t3code-runtime/entrypoint.sh
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: HOME
+              value: /home/coder
+            - name: T3CODE_SERVER_BROWSER_SANDBOX
+              value: "0"
+            - name: BUILDAH_ISOLATION
+              value: chroot
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: unix:///run/spire/sockets/spire-agent.sock
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "2"
+              memory: 6Gi
+              ephemeral-storage: 20Gi
+          volumeMounts:
+            - name: home
+              mountPath: /home/coder
+            - name: runtime-scripts
+              mountPath: /opt/t3code-runtime
+              readOnly: true
+            - name: spiffe-workload-api
+              mountPath: /run/spire/sockets
+              readOnly: true
+      volumes:
+        - name: home
+          emptyDir:
+            sizeLimit: 16Gi
+        - name: settings
+          persistentVolumeClaim:
+            claimName: t3code-settings
+        - name: runtime-scripts
+          configMap:
+            name: t3code-runtime-scripts
+            defaultMode: 0555
+        - name: spiffe-workload-api
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true

@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: t3code-settings-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: agent
+    name: t3code-settings
+  nfs:
+    server: 10.0.0.11
+    path: /volume1/k8s/coder-workspaces-coder-1e5fc791-f90e-478f-8075-48e0dbb10fa1-t3-pvc-47bdaf5a-545e-4d9e-90fc-0f4810523cb3
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: t3code-settings
+  namespace: agent
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: t3code-settings-pv
+  resources:
+    requests:
+      storage: 1Gi
