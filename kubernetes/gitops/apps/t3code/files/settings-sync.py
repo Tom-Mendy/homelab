@@ -15,20 +15,28 @@ import tempfile
 import threading
 
 FILES = (
-    ".gitconfig", ".ssh/known_hosts",
+    ".gitconfig", ".ssh/known_hosts", ".ssh/config", ".ssh/id_ed25519", ".ssh/id_ed25519.pub",
     ".t3/service.env", ".t3/usage-host-id",
     ".t3/userdata/settings.json", ".t3/userdata/keybindings.json",
     ".t3/userdata/environment-id", ".t3/userdata/anonymous-id",
     ".t3/userdata/keybindings-migrations",
     ".codex/auth.json", ".codex/config.toml", ".codex/AGENTS.md", ".codex/instructions.md",
     ".local/share/opencode/auth.json", ".local/share/opencode/mcp-auth.json",
+    ".local/share/forgejo-cli/keys.json",
+    ".config/antigravity/credential-user-scope",
+    ".gemini/config/config.json", ".gemini/config/mcp_config.json",
+    ".gemini/antigravity-cli/settings.json", ".gemini/antigravity-cli/mcp_oauth_tokens.json",
+    ".gemini/antigravity-cli/installation_id",
 )
 DIRECTORIES = (
     ".config/gh",
     ".t3/userdata/secrets", ".t3/userdata/themes",
+    ".t3/userdata/providers/antigravity",
+    ".agents/skills", ".gemini/config/skills",
     ".codex/skills", ".codex/rules", ".config/opencode",
 )
 EXCLUDED = {"node_modules", ".git", "__pycache__", "logs", "log", "cache", "caches", "bin",
+            "brain", "conversations", "presence", "annotations", "implicit",
             "package-lock.json", "package.json", "bun.lock", "bun.lockb"}
 
 
