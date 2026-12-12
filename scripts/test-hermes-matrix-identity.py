@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 
 LAUNCHER = Path(__file__).resolve().parents[1] / (
-    "kubernetes/coder/workspace-templates/hermes-personal/launch-gateway.py"
+    "kubernetes/gitops/apps/hermes/files/launch-gateway.py"
 )
 spec = importlib.util.spec_from_file_location("launch_gateway", LAUNCHER)
 launcher = importlib.util.module_from_spec(spec)

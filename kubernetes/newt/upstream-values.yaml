@@ -90,19 +90,6 @@ newtInstances:
             - hostname: 10.0.0.70
               method: https
               port: 443
-        stupid-european-hamster:
-          name: Coder
-          mode: http
-          full-domain: coder.tom-mendy.com
-          ssl: true
-          host-header: coder.tom-mendy.com
-          tls-server-name: coder.tom-mendy.com
-          auth:
-            sso-enabled: false
-          targets:
-            - hostname: 10.0.0.70
-              method: https
-              port: 443
         kanidm:
           name: Kanidm
           mode: http

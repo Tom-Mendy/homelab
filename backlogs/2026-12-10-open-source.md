@@ -64,6 +64,8 @@ En complément d'OpenBao, cette solution pourra permettre aux agents d'obtenir d
 
 La délégation des droits d'un utilisateur humain à un agent IA nécessitera néanmoins des mécanismes d'autorisation complémentaires.
 
+[SPIFFE/SPIRE identities and native agent workloads](../docs/spire-identities.md)
+
 ## Architecture cible
 
 | Technologie               | Responsabilité                         | Licence    |

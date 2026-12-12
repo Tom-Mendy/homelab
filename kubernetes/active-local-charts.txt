@@ -1,6 +1,5 @@
 atuin
 blocky
-coder
 forgejo
 forgejo-runner
 github-runners-auth

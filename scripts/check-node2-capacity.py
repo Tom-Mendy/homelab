@@ -68,7 +68,7 @@ def workload(pod):
 def paused(pod):
     ns = pod["metadata"]["namespace"]
     name = workload(pod)
-    return (ns in {"forgejo-runner", "arc-runners", "coder-workspaces"}
+    return (ns in {"forgejo-runner", "arc-runners", "agent"}
             or ns == "ollama" and name == "ollama"
             or ns == "media" and name in {"qbittorrent", "nzbget"})
 

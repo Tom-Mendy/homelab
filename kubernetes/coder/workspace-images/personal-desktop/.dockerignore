@@ -1,9 +1,0 @@
-.git
-.gitignore
-.github
-.forgejo
-*.tfstate
-*.tfstate.*
-*.key
-*.pem
-.env

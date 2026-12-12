@@ -12,6 +12,14 @@
         icon: grafana.svg
         href: https://grafana.home.tom-mendy.com
         description: Dashboards
+    - OpenBao:
+        icon: openbao.svg
+        href: https://secret.home.tom-mendy.com
+        description: Open-source secrets management
+    - Kanidm:
+        icon: kanidm.svg
+        href: https://idm.tom-mendy.com
+        description: Open-source identity provider
     - Infisical:
         icon: infisical.svg
         href: https://infisical.home.tom-mendy.com
@@ -66,10 +74,6 @@
         icon: matrix-light.svg
         href: https://chat.tom-mendy.com/
         description: Federated chat and calls
-    - Coder:
-        icon: coder.svg
-        href: https://coder.tom-mendy.com/
-        description: Isolated agent workspaces
     - Forgejo:
         icon: forgejo.svg
         href: https://forgejo.tom-mendy.com/

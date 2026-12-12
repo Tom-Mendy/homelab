@@ -4,7 +4,7 @@ import pathlib
 import tempfile
 import unittest
 
-HELPER = pathlib.Path(__file__).resolve().parents[2] / "kubernetes/coder/workspace-templates/t3code/settings-sync.py"
+HELPER = pathlib.Path(__file__).resolve().parents[2] / "kubernetes/gitops/apps/t3code/files/settings-sync.py"
 
 
 class SettingsTests(unittest.TestCase):

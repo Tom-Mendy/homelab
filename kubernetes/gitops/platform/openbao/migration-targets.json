@@ -25,21 +25,6 @@
     "type": "Opaque"
   },
   {
-    "name": "coder-oidc",
-    "namespace": "coder",
-    "type": "Opaque"
-  },
-  {
-    "name": "hermes-matrix",
-    "namespace": "coder-workspaces",
-    "type": "Opaque"
-  },
-  {
-    "name": "portfolio-registry-auth",
-    "namespace": "coder-workspaces",
-    "type": "kubernetes.io/dockerconfigjson"
-  },
-  {
     "name": "flux-operator-web-config",
     "namespace": "flux-system",
     "type": "Opaque"

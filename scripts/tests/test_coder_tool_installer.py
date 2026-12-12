@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-INSTALLER = pathlib.Path(__file__).resolve().parents[2] / "kubernetes/coder/workspace-templates/t3code/install-tools.sh"
+INSTALLER = pathlib.Path(__file__).resolve().parents[2] / "kubernetes/gitops/apps/t3code/files/install-tools.sh"
 
 
 class InstallerTests(unittest.TestCase):
