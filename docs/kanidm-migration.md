@@ -97,7 +97,7 @@ stored in OpenBao (`workloads/*`) and synced to Kubernetes by ESO.
 | OpenBao (`openbao`) | `https://secret.home.tom-mendy.com/ui/vault/auth/oidc/oidc/callback` (+ `http://localhost:8250/oidc/callback`) | Admins only | Configured (`auth/oidc`, role `admin`, policy `homelab-admin`, PKCE `S256`) |
 | Wakapi (`wakapi`) | `https://webapi.tom-mendy.com/oidc/kanidm/callback` | Admins only | Migrated + DB `users` (`auth_type`/`sub`) re-linked |
 | Infisical (`infisical`) | `https://infisical.home.tom-mendy.com/api/v1/sso/oidc/callback` | `infisical-users` | Kanidm client + OpenBao `workloads/kanidm/infisical-oidc` ready (UI handoff) |
-| Synology DSM (`synology`) | `https://nas.tom-mendy.com` | `synology-users` | Kanidm client (legacy RS256 + PKCE disabled) + OpenBao `workloads/kanidm/synology-oidc` ready (UI handoff) |
+| Synology DSM (`synology`) | `https://nas.tom-mendy.com` | `synology-users` | Migrated (legacy RS256 + PKCE disabled + COOP popup header) |
 
 ## Forward-auth applications (5)
 
