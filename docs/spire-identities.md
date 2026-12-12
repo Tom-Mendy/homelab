@@ -56,6 +56,6 @@ the `agent` namespace (`kubernetes/bootstrap/agents-sync.yaml`):
   static NFS PV `hermes-data-pv` preserving Matrix E2EE state and workspace data,
   OpenBao ESO secret `agent/hermes-matrix`, SPIFFE CSI socket mounted.
 - **T3Code** (`kubernetes/gitops/apps/t3code/`): ServiceAccount `agent/t3code`,
-  fixed pod hostname `t3-1e5fc791-f90e-478f-8075-48e0dbb10fa1` preserved across
+  fixed pod hostname `t3code-pod` preserved across
   restarts for `t3connect` pairing, native `settings-sync` sidecar backed by
   static NFS PV `t3code-settings-pv`, SPIFFE CSI socket mounted.

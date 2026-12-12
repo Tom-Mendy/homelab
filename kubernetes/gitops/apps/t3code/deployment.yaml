@@ -18,7 +18,7 @@ spec:
         app.kubernetes.io/name: t3code
     spec:
       # Preserve the exact machine hostname across Pod recreations for t3connect pairing.
-      hostname: t3-1e5fc791-f90e-478f-8075-48e0dbb10fa1
+      hostname: t3code-pod
       automountServiceAccountToken: false
       serviceAccountName: t3code
       terminationGracePeriodSeconds: 60
