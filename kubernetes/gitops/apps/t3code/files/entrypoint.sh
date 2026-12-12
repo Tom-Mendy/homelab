@@ -47,4 +47,10 @@ sort -u "$HOME/.ssh/known_hosts" -o "$HOME/.ssh/known_hosts"
 chmod 600 "$HOME/.ssh/known_hosts"
 
 mkdir -p "$HOME/.local/share/t3"
+if [ -f "$HOME/.t3/service.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$HOME/.t3/service.env"
+  set +a
+fi
 exec t3 serve

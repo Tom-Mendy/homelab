@@ -16,6 +16,7 @@ import threading
 
 FILES = (
     ".gitconfig", ".ssh/known_hosts",
+    ".t3/service.env", ".t3/usage-host-id",
     ".t3/userdata/settings.json", ".t3/userdata/keybindings.json",
     ".t3/userdata/environment-id", ".t3/userdata/anonymous-id",
     ".t3/userdata/keybindings-migrations",
