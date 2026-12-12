@@ -24,6 +24,16 @@ spec:
               value: {{ .Values.harbor.url | quote }}
             - name: HARBOR_OIDC_ENDPOINT
               value: {{ .Values.harbor.oidcEndpoint | quote }}
+            - name: HARBOR_OIDC_NAME
+              value: {{ .Values.harbor.oidcName | quote }}
+            - name: HARBOR_OIDC_SCOPE
+              value: {{ .Values.harbor.oidcScope | quote }}
+            - name: HARBOR_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.harbor.oidcSecretName }}
+                  key: {{ .Values.harbor.oidcSecretKey }}
+                  optional: true
             - name: HARBOR_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:

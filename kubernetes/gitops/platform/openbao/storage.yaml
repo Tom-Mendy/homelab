@@ -3,6 +3,12 @@ kind: Namespace
 metadata:
   name: openbao
 ---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openbao-rescue
+  namespace: openbao
+---
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:

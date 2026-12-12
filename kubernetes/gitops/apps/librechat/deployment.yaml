@@ -94,11 +94,11 @@ spec:
                   name: openwebui-oidc
                   key: OPENWEBUI_OIDC_CLIENT_SECRET
             - name: OPENID_ISSUER
-              value: https://authentik.tom-mendy.com/application/o/openwebui/
+              value: https://idm.tom-mendy.com/oauth2/openid/openwebui
             - name: OPENID_SCOPE
-              value: openid profile email roles
+              value: openid profile email
             - name: OPENID_BUTTON_LABEL
-              value: Continue with Authentik
+              value: Continue with Kanidm
             - name: OPENID_CALLBACK_URL
               value: /oauth/openid/callback
             - name: OPENID_REQUIRED_ROLE

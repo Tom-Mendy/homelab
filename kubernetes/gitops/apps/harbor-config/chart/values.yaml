@@ -2,7 +2,11 @@ namespace: harbor
 
 harbor:
   url: http://harbor-core.harbor.svc.cluster.local
-  oidcEndpoint: https://authentik.tom-mendy.com/application/o/harbor/
+  oidcEndpoint: https://idm.tom-mendy.com/oauth2/openid/harbor
+  oidcName: Kanidm
+  oidcScope: openid,profile,email,groups
+  oidcSecretName: harbor-oidc
+  oidcSecretKey: HARBOR_OIDC_CLIENT_SECRET
   adminSecretName: harbor-secrets
   adminSecretKey: HARBOR_ADMIN_PASSWORD
   proxySecretName: harbor-proxy-credentials

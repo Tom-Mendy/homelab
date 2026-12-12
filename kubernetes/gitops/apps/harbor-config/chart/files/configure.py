@@ -153,10 +153,17 @@ def configure_proxy_retention(name):
 
 
 wait_for_harbor()
+oidc_config = {
+    "oidc_endpoint": os.environ["HARBOR_OIDC_ENDPOINT"],
+    "oidc_name": os.environ.get("HARBOR_OIDC_NAME", "Kanidm"),
+    "oidc_scope": os.environ.get("HARBOR_OIDC_SCOPE", "openid,profile,email,groups"),
+}
+if os.environ.get("HARBOR_OIDC_CLIENT_SECRET"):
+    oidc_config["oidc_client_secret"] = os.environ["HARBOR_OIDC_CLIENT_SECRET"]
 request(
     "PUT",
     "/api/v2.0/configurations",
-    {"oidc_endpoint": os.environ["HARBOR_OIDC_ENDPOINT"]},
+    oidc_config,
     expected=(200,),
 )
 projects = json.loads(os.environ["HARBOR_PROXY_PROJECTS"])

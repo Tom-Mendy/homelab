@@ -2,7 +2,7 @@
 set -eu
 
 find_auth_id() {
-  awk -F '\t' '$2 == "authentik" { print $1; exit }'
+  awk -F '\t' '$2 == "kanidm" || $2 == "authentik" { print $1; exit }'
 }
 
 forgejo_admin() {
@@ -11,7 +11,7 @@ forgejo_admin() {
 
 if [ "${1:-}" = "--self-test" ]; then
   fixture='ID	Name	Type	Enabled
-10	authentik	OAuth2	true'
+10	kanidm	OAuth2	true'
   test "$(printf '%b\n' "$fixture" | find_auth_id)" = "10"
   test -z "$(printf 'ID\tName\tType\tEnabled\n' | find_auth_id)"
   exit 0
@@ -34,7 +34,7 @@ fi
 
 auth_id="$(printf '%s\n' "$auth_list" | find_auth_id)"
 set -- \
-  --name authentik \
+  --name kanidm \
   --provider openidConnect \
   --key forgejo \
   --secret "$FORGEJO_OIDC_CLIENT_SECRET" \
@@ -43,7 +43,7 @@ set -- \
   --scopes openid \
   --scopes profile \
   --scopes email \
-  --scopes offline_access \
+  --scopes groups \
   --required-claim-name "" \
   --required-claim-value "" \
   --group-claim-name groups \

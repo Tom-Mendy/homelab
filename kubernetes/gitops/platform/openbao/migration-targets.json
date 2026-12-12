@@ -15,6 +15,11 @@
     "type": "Opaque"
   },
   {
+    "name": "coder-oidc",
+    "namespace": "coder",
+    "type": "Opaque"
+  },
+  {
     "name": "hermes-matrix",
     "namespace": "coder-workspaces",
     "type": "Opaque"
@@ -23,6 +28,26 @@
     "name": "portfolio-registry-auth",
     "namespace": "coder-workspaces",
     "type": "kubernetes.io/dockerconfigjson"
+  },
+  {
+    "name": "flux-operator-web-config",
+    "namespace": "flux-system",
+    "type": "Opaque"
+  },
+  {
+    "name": "forgejo-oidc",
+    "namespace": "forgejo",
+    "type": "Opaque"
+  },
+  {
+    "name": "grafana-oidc",
+    "namespace": "grafana",
+    "type": "Opaque"
+  },
+  {
+    "name": "harbor-oidc",
+    "namespace": "harbor",
+    "type": "Opaque"
   },
   {
     "name": "harbor-proxy-credentials",
@@ -55,6 +80,36 @@
     "type": "Opaque"
   },
   {
+    "name": "oauth2-proxy-hindsight",
+    "namespace": "oauth2-proxy",
+    "type": "Opaque"
+  },
+  {
+    "name": "oauth2-proxy-job-search-manager",
+    "namespace": "oauth2-proxy",
+    "type": "Opaque"
+  },
+  {
+    "name": "oauth2-proxy-qbittorrent",
+    "namespace": "oauth2-proxy",
+    "type": "Opaque"
+  },
+  {
+    "name": "oauth2-proxy-radarr",
+    "namespace": "oauth2-proxy",
+    "type": "Opaque"
+  },
+  {
+    "name": "oauth2-proxy-sonarr",
+    "namespace": "oauth2-proxy",
+    "type": "Opaque"
+  },
+  {
+    "name": "openwebui-oidc",
+    "namespace": "ollama",
+    "type": "Opaque"
+  },
+  {
     "name": "nymvpn-credentials",
     "namespace": "qbittorrent",
     "type": "Opaque"
@@ -72,6 +127,11 @@
   {
     "name": "vaultwarden-postgres",
     "namespace": "vaultwarden",
+    "type": "Opaque"
+  },
+  {
+    "name": "wakapi-oidc",
+    "namespace": "wakapi",
     "type": "Opaque"
   }
 ]

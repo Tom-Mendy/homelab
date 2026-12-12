@@ -103,6 +103,19 @@ newtInstances:
             - hostname: 10.0.0.70
               method: https
               port: 443
+        kanidm:
+          name: Kanidm
+          mode: http
+          full-domain: idm.tom-mendy.com
+          ssl: true
+          host-header: idm.tom-mendy.com
+          tls-server-name: idm.tom-mendy.com
+          auth:
+            sso-enabled: false
+          targets:
+            - hostname: 10.0.0.70
+              method: https
+              port: 443
     # Health probes need a writable file while the image filesystem stays read-only.
     extraVolumes:
       - name: temporary-files

@@ -41,13 +41,13 @@ spec:
             - name: WAKAPI_OIDC_ALLOW_SIGNUP
               value: "false"
             - name: WAKAPI_OIDC_PROVIDERS_0_NAME
-              value: authentik
+              value: kanidm
             - name: WAKAPI_OIDC_PROVIDERS_0_DISPLAY_NAME
-              value: Authentik
+              value: Kanidm
             - name: WAKAPI_OIDC_PROVIDERS_0_CLIENT_ID
               value: wakapi
             - name: WAKAPI_OIDC_PROVIDERS_0_ENDPOINT
-              value: https://authentik.tom-mendy.com/application/o/wakapi/
+              value: https://idm.tom-mendy.com/oauth2/openid/wakapi
             - name: WAKAPI_OIDC_PROVIDERS_0_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:

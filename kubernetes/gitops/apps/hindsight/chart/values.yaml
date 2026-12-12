@@ -45,7 +45,7 @@ persistence:
   existingClaim: hindsight-data
 
 authentik:
-  forwardAuthAddress: https://hindsight.home.tom-mendy.com/outpost.goauthentik.io/auth/traefik
+  forwardAuthAddress: http://oauth2-proxy-hindsight.oauth2-proxy.svc.cluster.local:4180/
 
 ollama:
   url: http://ollama.ollama.svc.cluster.local:11434/v1
