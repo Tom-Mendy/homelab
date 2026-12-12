@@ -78,7 +78,7 @@ opens after a reschedule between node2 and node3 before moving users.
 [Kanidm SQLite backend source](https://github.com/kanidm/kanidm/blob/v1.12.3/server/lib/src/be/idl_sqlite.rs)
 [SQLite write-ahead logging](https://www.sqlite.org/wal.html)
 
-## OIDC clients (10)
+## OIDC clients (11)
 
 Every client is configured in Kanidm with `prefer-short-username`,
 strict redirect URIs, group scope maps (`groups`, `groups_name`), and
@@ -94,6 +94,7 @@ stored in OpenBao (`workloads/*`) and synced to Kubernetes by ESO.
 | Harbor (`harbor`) | `https://harbor.home.tom-mendy.com/c/oidc/callback` | `harbor-users` | Migrated + DB `oidc_user` re-linked |
 | Matrix (`matrix`) | `https://matrix.tom-mendy.com/_matrix/client/unstable/login/sso/callback/matrix` | `matrix-users` | Migrated (`userid_claims = ["preferred_username"]`) |
 | LibreChat (`openwebui`) | `https://librechat.home.tom-mendy.com/oauth/openid/callback` | `openwebui-users` | Migrated + MongoDB `openidId` re-linked + `roles` claim map |
+| OpenBao (`openbao`) | `https://secret.home.tom-mendy.com/ui/vault/auth/oidc/oidc/callback` (+ `http://localhost:8250/oidc/callback`) | Admins only | Configured (`auth/oidc`, role `admin`, policy `homelab-admin`, PKCE `S256`) |
 | Wakapi (`wakapi`) | `https://webapi.tom-mendy.com/oidc/kanidm/callback` | Admins only | Migrated + DB `users` (`auth_type`/`sub`) re-linked |
 | Infisical (`infisical`) | `https://infisical.home.tom-mendy.com/api/v1/sso/oidc/callback` | `infisical-users` | Kanidm client + OpenBao `workloads/kanidm/infisical-oidc` ready (UI handoff) |
 | Synology DSM (`synology`) | `https://nas.tom-mendy.com` | `synology-users` | Kanidm client (legacy RS256 + PKCE disabled) + OpenBao `workloads/kanidm/synology-oidc` ready (UI handoff) |
