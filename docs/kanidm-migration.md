@@ -1,15 +1,25 @@
 # Authentik to Kanidm migration
 
-The live Authentik inventory contains 10 OIDC applications, five
-forward-auth applications, eight active internal users, and one active
-internal service account. The target is Kanidm for identities and OIDC,
-with OAuth2 Proxy replacing the Authentik outposts.
+The live Authentik inventory contained 10 OIDC applications, five
+forward-auth applications, six non-built-in accounts, and 14 application
+groups. As of 2026-12-12, Kubernetes identities, OIDC workloads, and
+forward-auth routes have been migrated to Kanidm + OAuth2 Proxy, with
+client and cookie secrets stored in OpenBao and delivered via External
+Secrets Operator (ESO). Authentik remains running untouched for rollback
+until interactive logins are verified.
 
-## Staging status
+## Exposure & Staging status
 
-Kanidm is running at [idm.tom-mendy.com](https://idm.tom-mendy.com/ui)
-on the LAN. Blocky and the unproxied Cloudflare A record both resolve
-`idm.tom-mendy.com` to the private Traefik address `10.0.0.70`.
+Kanidm is running at [idm.tom-mendy.com](https://idm.tom-mendy.com/ui):
+
+- **LAN:** Blocky split-DNS resolves `idm.tom-mendy.com` to `10.0.0.70`
+  (local Traefik).
+- **Public:** Cloudflare resolves `idm.tom-mendy.com` via an unproxied
+  `CNAME` to `pangolin.tom-mendy.com`, routed through the `kanidm`
+  Newt/Pangolin resource (`kubernetes/newt/upstream-values.yaml`) with
+  valid Let's Encrypt TLS so public OIDC and forward-auth apps work
+  outside the LAN.
+
 On 2026-12-11, the StatefulSet reopened the same database after
 rescheduling from node2 to node3 and back. The domain UUID was unchanged
 and HTTPS health checks passed after each move. A reschedule briefly
@@ -21,7 +31,27 @@ keep the `.gz` suffix because the restore tool uses it to detect
 compression. After cert-manager renews the certificate, reload Kanidm
 using `kanidmd scripting reload` and check HTTPS health.
 
-Authentik is still the provider for the applications below.
+## Accounts & groups migrated
+
+Authentik built-in accounts (`AnonymousUser`, `akadmin`, and
+`ak-outpost-*`) were excluded. The six active accounts were created in
+Kanidm with lowercase usernames (`Iname` syntax) and synced across all
+14 application groups (`coder-users`, `flux-viewers`, `forgejo-users`,
+`grafana-users`, `harbor-users`, `homelab-admins`, `homelab-guests`,
+`infisical-users`, `matrix-users`, `openwebui-users`,
+`qbittorrent-users`, `radarr-users`, `sonarr-users`, `synology-users`):
+
+| Authentik username | Kanidm username | Kanidm UUID | Notes |
+| --- | --- | --- | --- |
+| `Tom` | `tom` | `1e1ee034-d2bf-466f-b16a-02f3eae70690` | Primary admin; existing app OIDC links updated |
+| `Hermes` | `hermes` | `77e2be9a-5a95-494c-ab50-a4d3fb53052f` | No `mail` attribute |
+| `enzo` | `enzo` | `7b571a87-8a29-42ad-95db-41ef925524d2` | No `mail` attribute |
+| `matthieu` | `matthieu` | `9d03edc2-0206-4637-9806-22f9afc78c09` | — |
+| `test-guest` | `test-guest` | `6a08b292-e1ba-4b27-87c5-bffa7c1eca7e` | — |
+| `valerie` | `valerie` | `7bc762c1-6c44-4d9b-a9f6-2111bd45428f` | No `mail` attribute (may need `mail` set in Kanidm for LibreChat) |
+
+Kanidm accounts do not inherit Authentik passwords or passkeys; each
+user must enroll new credentials via a Kanidm reset token.
 
 ## Storage
 
@@ -48,63 +78,57 @@ opens after a reschedule between node2 and node3 before moving users.
 [Kanidm SQLite backend source](https://github.com/kanidm/kanidm/blob/v1.12.3/server/lib/src/be/idl_sqlite.rs)
 [SQLite write-ahead logging](https://www.sqlite.org/wal.html)
 
-## Live OIDC clients
+## OIDC clients (10)
 
-Each row has a separate confidential client. `homelab-admins` is allowed
-for every client. The last column lists the additional Authentik bindings
-to preserve. The redirect paths are the ones currently registered in
-Authentik. Recheck them against the application before creating the new
-client, especially when the callback embeds an auth provider name.
+Every client is configured in Kanidm with `prefer-short-username`,
+strict redirect URIs, group scope maps (`groups`, `groups_name`), and
+`homelab-admins` plus the additional group bindings below. Secrets are
+stored in OpenBao (`workloads/*`) and synced to Kubernetes by ESO.
 
-| Client | Current Authentik-registered callback | Additional groups |
-| --- | --- | --- |
-| Coder | `https://coder.tom-mendy.com/api/v2/users/oidc/callback` | `coder-users` |
-| Flux Web | `https://flux.home.tom-mendy.com/oauth2/callback` | `flux-viewers` |
-| Forgejo | `https://forgejo.tom-mendy.com/user/oauth2/authentik/callback` | `homelab-guests`, `forgejo-users` |
-| Grafana | `https://grafana.home.tom-mendy.com/login/generic_oauth` | `grafana-users` |
-| Harbor | `https://harbor.home.tom-mendy.com/c/oidc/callback` | `harbor-users` |
-| Infisical | `https://infisical.home.tom-mendy.com/api/v1/sso/oidc/callback` | `infisical-users` |
-| Matrix | `https://matrix.tom-mendy.com/_matrix/client/unstable/login/sso/callback/matrix` | `matrix-users` |
-| LibreChat (`openwebui` client) | `https://librechat.home.tom-mendy.com/oauth/openid/callback` | `openwebui-users` |
-| Synology DSM | `https://nas.tom-mendy.com` | `synology-users` |
-| Wakapi | `https://webapi.tom-mendy.com/oidc/authentik/callback` | Admins only |
+| Client | Kanidm callback | Additional groups | Status |
+| --- | --- | --- | --- |
+| Coder (`coder`) | `https://coder.tom-mendy.com/api/v2/users/oidc/callback` | `coder-users` | Migrated + DB `user_links` re-linked |
+| Flux Web (`flux-web`) | `https://flux.home.tom-mendy.com/oauth2/callback` | `flux-viewers` | Migrated |
+| Forgejo (`forgejo`) | `https://forgejo.tom-mendy.com/user/oauth2/kanidm/callback` | `homelab-guests`, `forgejo-users` | Migrated + DB `external_login_user` re-linked |
+| Grafana (`grafana`) | `https://grafana.home.tom-mendy.com/login/generic_oauth` | `grafana-users` | Migrated + DB `user_auth` re-linked |
+| Harbor (`harbor`) | `https://harbor.home.tom-mendy.com/c/oidc/callback` | `harbor-users` | Migrated + DB `oidc_user` re-linked |
+| Matrix (`matrix`) | `https://matrix.tom-mendy.com/_matrix/client/unstable/login/sso/callback/matrix` | `matrix-users` | Migrated (`userid_claims = ["preferred_username"]`) |
+| LibreChat (`openwebui`) | `https://librechat.home.tom-mendy.com/oauth/openid/callback` | `openwebui-users` | Migrated + MongoDB `openidId` re-linked + `roles` claim map |
+| Wakapi (`wakapi`) | `https://webapi.tom-mendy.com/oidc/kanidm/callback` | Admins only | Migrated + DB `users` (`auth_type`/`sub`) re-linked |
+| Infisical (`infisical`) | `https://infisical.home.tom-mendy.com/api/v1/sso/oidc/callback` | `infisical-users` | Kanidm client + OpenBao `workloads/kanidm/infisical-oidc` ready (UI handoff) |
+| Synology DSM (`synology`) | `https://nas.tom-mendy.com` | `synology-users` | Kanidm client (legacy RS256 + PKCE disabled) + OpenBao `workloads/kanidm/synology-oidc` ready (UI handoff) |
 
-Forgejo and Wakapi currently have `authentik` in their callback paths.
-Test account linking before replacing existing providers. A new issuer
-can produce a different OIDC subject for the same person. Verify each
-migration with an existing account and an account that should be denied,
-and check that the existing account retains its data and roles.
+## Forward-auth applications (5)
 
-## Live forward-auth applications
+Each route is protected by a dedicated `oauth2-proxy` deployment in the
+`oauth2-proxy` namespace (`kubernetes/gitops/platform/oauth2-proxy`),
+configured with PKCE (`S256`), `--oidc-email-claim=preferred_username`,
+`--email-domain=*`, and priority-150 `/oauth2` Ingresses. Traefik
+`Middleware` resources for all five apps point to their respective
+`oauth2-proxy-<app>` Service.
 
-Each route needs its own OAuth2 Proxy client and callback. Keep
-`homelab-admins` access and preserve the additional bindings below.
+| Application | Host | Additional groups | Status |
+| --- | --- | --- | --- |
+| Hindsight | `hindsight.home.tom-mendy.com` | Admins only | Migrated |
+| Job Search Manager | `suivi-stage.home.tom-mendy.com` | Admins only | Migrated |
+| qBittorrent | `torrent.tom-mendy.com` | `qbittorrent-users` | Migrated (LAN + public Pangolin verified) |
+| Radarr | `radarr.tom-mendy.com` | `radarr-users` | Migrated (LAN + public Pangolin verified) |
+| Sonarr | `sonarr.tom-mendy.com` | `sonarr-users` | Migrated (LAN + public Pangolin verified) |
 
-| Application | Host | Additional groups |
-| --- | --- | --- |
-| Hindsight | `hindsight.home.tom-mendy.com` | Admins only |
-| Job Search Manager | `suivi-stage.home.tom-mendy.com` | Admins only |
-| qBittorrent | `torrent.tom-mendy.com` | `qbittorrent-users` |
-| Radarr | `radarr.tom-mendy.com` | `radarr-users` |
-| Sonarr | `sonarr.tom-mendy.com` | `sonarr-users` |
+## Remaining manual steps & rollback
 
-Verify the sign-in redirect, OAuth2 callback, denied access, and
-application logout before removing each corresponding outpost route.
+1. **Enroll Kanidm credentials:** Generate credential reset links for
+   `tom` and the other accounts (`kanidm person credential create-reset-token <user>`).
+2. **Synology DSM & Infisical UI cutover:** Update OIDC discovery URL,
+   client ID, and client secret in the Synology DSM and Infisical web UIs
+   using the values stored in OpenBao (`workloads/kanidm/synology-oidc`
+   and `workloads/kanidm/infisical-oidc`).
+3. **Interactive verification:** Test sign-in (allowed and denied users)
+   and verify existing data/roles are preserved across apps (including
+   Matrix SSO on a fresh session and `valerie` on LibreChat).
+4. **Rollback:** Previous Authentik Kubernetes OIDC secrets were backed
+   up locally to `~/.local/share/homelab/openbao/authentik-oidc-rollback-secrets.json`
+   and Authentik remains running untouched.
+5. **Decommission Authentik:** Only after interactive verification
+   passes, remove Authentik and its outpost Ingresses.
 
-## Cutover
-
-1. Deploy Kanidm under its own hostname. Verify certificate renewal,
-   backup restore, and access when either Talos worker is offline.
-2. Recreate the user and group assignments. Have users enroll new
-   credentials and passkeys. Identify the owner and purpose of the
-   Authentik service account before moving its integrations.
-3. Create each OIDC client with the exact callback, scopes, and group
-   mappings. Store application client secrets and proxy cookie secrets
-   in OpenBao and deliver Kubernetes copies through External Secrets
-   Operator. Use each client's Kanidm discovery endpoint.
-   [Kanidm OAuth2 configuration](https://kanidm.github.io/kanidm/stable/integrations/oauth2.html)
-4. Migrate one application at a time and verify positive and negative
-   sign-in cases. Keep its previous provider values available for
-   rollback. Verify OpenBao and Kubernetes administrative recovery
-   before changing administrative authentication.
-5. Check for clients outside the inventory before retiring Authentik.
