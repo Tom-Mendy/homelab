@@ -48,7 +48,7 @@ spec:
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-name=_oauth2_proxy_hindsight
-            - --cookie-domains=hindsight.home.tom-mendy.com
+            - --cookie-domain=hindsight.home.tom-mendy.com
             - --whitelist-domain=hindsight.home.tom-mendy.com
             - --http-address=0.0.0.0:4180
           envFrom:
@@ -197,7 +197,7 @@ spec:
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-name=_oauth2_proxy_job_search_manager
-            - --cookie-domains=suivi-stage.home.tom-mendy.com
+            - --cookie-domain=suivi-stage.home.tom-mendy.com
             - --whitelist-domain=suivi-stage.home.tom-mendy.com
             - --http-address=0.0.0.0:4180
           envFrom:
@@ -347,7 +347,7 @@ spec:
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-name=_oauth2_proxy_qbittorrent
-            - --cookie-domains=torrent.tom-mendy.com
+            - --cookie-domain=torrent.tom-mendy.com
             - --whitelist-domain=torrent.tom-mendy.com
             - --http-address=0.0.0.0:4180
           envFrom:
@@ -497,7 +497,7 @@ spec:
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-name=_oauth2_proxy_radarr
-            - --cookie-domains=radarr.tom-mendy.com
+            - --cookie-domain=radarr.tom-mendy.com
             - --whitelist-domain=radarr.tom-mendy.com
             - --http-address=0.0.0.0:4180
           envFrom:
@@ -647,7 +647,7 @@ spec:
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --cookie-name=_oauth2_proxy_sonarr
-            - --cookie-domains=sonarr.tom-mendy.com
+            - --cookie-domain=sonarr.tom-mendy.com
             - --whitelist-domain=sonarr.tom-mendy.com
             - --http-address=0.0.0.0:4180
           envFrom:
