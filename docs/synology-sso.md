@@ -1,55 +1,32 @@
-# Synology DSM login through Authentik
+# Synology DSM login through Kanidm
 
-DSM uses native OIDC at `https://nas.tom-mendy.com/`. Flux loads
-`kubernetes/authentik/blueprints/95-synology.yaml`. Authentik permits
-`homelab-admins` and `synology-users`; DSM keeps its own account permissions.
-SSO does not create DSM accounts or grant DSM administrator rights.
+DSM uses native OIDC at `https://nas.tom-mendy.com/`. Kanidm client
+`synology` permits `homelab-admins` and `synology-users`; DSM keeps its
+own account permissions. SSO does not create DSM accounts or grant DSM
+administrator rights.
 
-Local DSM accounts require DSM 7.2 or later. DSM 7.1 requires a shared LDAP
-directory for OIDC login; creating a local account does not enable SSO on that
-version. After upgrading, select `Domain/LDAP/local` under **Account type**.
+Local DSM accounts require DSM 7.2 or later. Select `Domain/LDAP/local`
+under **Account type**.
 
-Before deploying the change:
+Kanidm client requirements (`synology`):
 
-1. In Infisical, open the `homelab` project, `prod` environment, `/oidc` path.
-   Add `SYNOLOGY_OIDC_CLIENT_SECRET` with an independent random secret from a
-   password manager. Keep it out of Git and shell history.
-2. In Authentik, confirm `Synology DSM RSA` exists and uses RSA. If absent,
-   open **System > Certificates > Generate** and create a
-   certificate-key pair named `Synology DSM RSA`, with private key algorithm
-   `RSA`. The self-signed certificate is for token signing, not DSM HTTPS.
-3. Confirm the intended users already have enabled DSM accounts. In Authentik,
-   each user's username must match their DSM account name. If it differs, set
-   the user's attribute `synology_username` to the existing DSM account name.
-   Grant access through `synology-users` or `homelab-admins` and ensure each
-   user has an email address for the provider's subject claim.
+- Confidential OAuth2 client with `RS256` legacy crypto enabled
+  (`kanidm system oauth2 warning-enable-legacy-crypto synology`) and
+  PKCE disabled (`kanidm system oauth2 warning-insecure-client-disable-pkce synology`).
+- `prefer-short-username` enabled so `preferred_username` matches the
+  local DSM account name.
+- `Cross-Origin-Opener-Policy: unsafe-none` on the Kanidm Traefik
+  `IngressRoute` so DSM's popup OIDC callback retains `window.opener`.
+- Client secret archived in OpenBao at `workloads/kanidm/synology-oidc`
+  (`SYNOLOGY_OIDC_CLIENT_SECRET`, base64-encoded).
 
-After the change reaches the Flux source, reconcile and wait for secret sync:
+Check the Kanidm discovery URL before saving DSM SSO settings
+(`id_token_signing_alg_values_supported` must contain `RS256`):
 
 ```bash
-flux reconcile kustomization flux-system -n flux-system --with-source
-kubectl -n authentik wait infisicalstaticsecret/authentik-oidc \
-  --for=condition=secrets.infisical.com/LastReconcileStatus --timeout=5m
+curl --fail --show-error --max-time 15 \
+  https://idm.tom-mendy.com/oauth2/openid/synology/.well-known/openid-configuration
 ```
-
-Confirm `authentik-oidc` contains a non-empty `SYNOLOGY_OIDC_CLIENT_SECRET`
-without printing it. Restart the Authentik server and worker if the secret
-reload controller has not already done so. Environment variables update only
-when the containers restart.
-
-```bash
-kubectl -n authentik rollout restart deployment/authentik-server \
-  deployment/authentik-worker
-kubectl -n authentik rollout status deployment/authentik-server
-kubectl -n authentik rollout status deployment/authentik-worker
-kubectl -n authentik exec deployment/authentik-worker -- \
-  ak apply_blueprint /blueprints/mounted/cm-authentik-oidc-blueprint/95-synology.yaml
-```
-
-The Synology blueprint requires both the secret and RSA key before it can
-apply. Other applications have separate blueprint files. Check the Synology
-provider in Authentik and its discovery URL before enabling DSM SSO.
-`id_token_signing_alg_values_supported` must contain `RS256`.
 
 In DSM, open **Control Panel > Domain/LDAP > SSO Client**. Enable the OpenID
 Connect SSO service, open its settings, and enter these values:
@@ -58,23 +35,23 @@ Connect SSO service, open its settings, and enter these values:
 | --- | --- |
 | Profile | `OIDC` |
 | Account type | `Domain/LDAP/local` |
-| Name | `Authentik` |
-| Well Known URL | `https://authentik.tom-mendy.com/application/o/synology/.well-known/openid-configuration` |
+| Name | `Kanidm` |
+| Well Known URL | `https://idm.tom-mendy.com/oauth2/openid/synology/.well-known/openid-configuration` |
 | Application ID | `synology` |
-| Application Key | Value of `SYNOLOGY_OIDC_CLIENT_SECRET` from Infisical |
+| Application Key | Value of `SYNOLOGY_OIDC_CLIENT_SECRET` (from Kanidm `show-basic-secret synology` or OpenBao `workloads/kanidm/synology-oidc`) |
 | Redirect URI | `https://nas.tom-mendy.com` |
 | Authorization Scope | `openid profile email` |
 | Username Claim | `preferred_username` |
 
 Save the settings. Keep password login available and leave **Select SSO by
 default on the login page** disabled until verification passes. DSM and the
-browser must both reach and trust the Authentik HTTPS endpoint.
+browser must both reach and trust the Kanidm HTTPS endpoint (`idm.tom-mendy.com`).
 
 Use a private browser window, allow pop-ups for DSM, and sign in through
-Authentik. Verify the expected DSM username and permissions. Test an allowed
-non-admin account and an account outside both Authentik access groups. Confirm
+Kanidm. Verify the expected DSM username and permissions. Test an allowed
+non-admin account and an account outside both Kanidm access groups. Confirm
 the latter cannot authenticate to this application. Finally, test direct local
-administrator login while Authentik is unavailable.
+administrator login while Kanidm is unavailable.
 
 If DSM reports an invalid account, check the `preferred_username` claim against
 the existing DSM account. For `not privilege`, check pop-up blocking and the
