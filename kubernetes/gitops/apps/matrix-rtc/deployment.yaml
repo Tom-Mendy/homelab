@@ -45,11 +45,19 @@ spec:
                   key: LIVEKIT_SECRET
           securityContext:
             allowPrivilegeEscalation: false
-            runAsUser: 10000
-            runAsGroup: 10000
+            readOnlyRootFilesystem: true
+            runAsUser: 10001
+            runAsGroup: 10001
             runAsNonRoot: true
             capabilities:
               drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
           volumeMounts:
             - name: config
               mountPath: /config
@@ -77,6 +85,10 @@ spec:
             - {name: udp-50110, containerPort: 50110, protocol: UDP}
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             capabilities:
               drop: ["ALL"]
           readinessProbe:
@@ -95,6 +107,8 @@ spec:
             - name: rendered
               mountPath: /etc/livekit
               readOnly: true
+            - name: tmp
+              mountPath: /tmp
         - name: jwt
           image: ghcr.io/element-hq/lk-jwt-service:0.9.0@sha256:d210fd778ba38b7e42e6fc64e8a24a7d66ccc3b938fb20d73bd713224af2dfea
           imagePullPolicy: IfNotPresent
@@ -116,6 +130,10 @@ spec:
             - {name: jwt, containerPort: 8081}
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             capabilities:
               drop: ["ALL"]
           readinessProbe:
@@ -131,9 +149,14 @@ spec:
             limits:
               cpu: 100m
               memory: 128Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
             name: livekit-config
         - name: rendered
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}

@@ -34,7 +34,7 @@ spec:
       initContainers:
         # Native sidecar restores settings and thread state before startup and flushes after T3 exits.
         - name: settings-sync
-          image: docker.io/library/python@sha256:8acac70227ce3b34da9453120c375cc5b66cd0b062d4dc6bc74286f81a3819e1
+          image: docker.io/library/python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
           restartPolicy: Always
           command:
             - python3

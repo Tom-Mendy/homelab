@@ -23,12 +23,20 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: prepare-data
-          image: docker.io/library/mongo:8.0@sha256:c64925bc6136f6046740ea268a9d0e6a989121bbc4bb788c944520005c368fb6
+          image: docker.io/library/busybox:1.38.0@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
           command: [mkdir, -p, /persistent/mongo, /persistent/uploads, /persistent/images, /persistent/skill, /persistent/data]
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
           volumeMounts:
             - name: persistent
               mountPath: /persistent
@@ -38,6 +46,7 @@ spec:
           args: [mongod, --bind_ip, "127.0.0.1"]
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           resources:
@@ -45,6 +54,7 @@ spec:
               cpu: 100m
               memory: 512Mi
             limits:
+              cpu: "1"
               memory: 1Gi
           startupProbe:
             exec:
@@ -55,11 +65,14 @@ spec:
             - name: persistent
               mountPath: /data/db
               subPath: mongo
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: librechat
           image: ghcr.io/librechat-ai/librechat:v0.8.9@sha256:4a3967a47031c1fdba8302a6a341be7671101e40b617f7934ba25aac69fcea2b
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           envFrom:
@@ -135,6 +148,7 @@ spec:
               cpu: 100m
               memory: 1Gi
             limits:
+              cpu: "2"
               memory: 3Gi
           volumeMounts:
             - name: config
@@ -153,6 +167,10 @@ spec:
             - name: persistent
               mountPath: /app/data
               subPath: data
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /app/logs
       volumes:
         - name: config
           configMap:
@@ -160,6 +178,10 @@ spec:
         - name: persistent
           persistentVolumeClaim:
             claimName: librechat-data
+        - name: tmp
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

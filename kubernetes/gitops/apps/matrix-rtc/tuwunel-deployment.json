@@ -86,6 +86,7 @@
             },
             "securityContext": {
               "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
               "capabilities": {
                 "drop": [
                   "ALL"
@@ -120,6 +121,10 @@
               {
                 "mountPath": "/var/lib/tuwunel-backups",
                 "name": "backups"
+              },
+              {
+                "mountPath": "/tmp",
+                "name": "tmp"
               }
             ]
           },
@@ -136,6 +141,7 @@
             ],
             "securityContext": {
               "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
               "runAsNonRoot": true,
               "runAsUser": 10000,
               "runAsGroup": 10000,
@@ -164,6 +170,10 @@
               {
                 "name": "backups",
                 "mountPath": "/backup-root"
+              },
+              {
+                "name": "tmp",
+                "mountPath": "/tmp"
               }
             ]
           }
@@ -215,6 +225,10 @@
             "persistentVolumeClaim": {
               "claimName": "tuwunel-backups"
             }
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {}
           }
         ],
         "shareProcessNamespace": true

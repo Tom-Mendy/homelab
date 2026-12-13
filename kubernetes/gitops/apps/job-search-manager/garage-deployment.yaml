@@ -14,6 +14,9 @@ spec:
         app: job-search-manager-garage
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: render-config
           image: busybox:1.38.0@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
@@ -26,6 +29,17 @@ spec:
                 secretKeyRef:
                   name: job-search-manager-garage-runtime
                   key: GARAGE_RPC_SECRET
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
           volumeMounts:
             - {name: config, mountPath: /config, readOnly: true}
             - {name: rendered-config, mountPath: /runtime}
@@ -38,19 +52,27 @@ spec:
           ports:
             - {name: s3, containerPort: 3900}
             - {name: rpc, containerPort: 3901}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           volumeMounts:
             - {name: rendered-config, mountPath: /runtime, readOnly: true}
             - {name: data, mountPath: /var/lib/garage}
+            - {name: tmp, mountPath: /tmp}
           readinessProbe:
             tcpSocket: {port: 3900}
             initialDelaySeconds: 10
           resources:
             requests: {cpu: 50m, memory: 128Mi}
-            limits: {memory: 512Mi}
+            limits: {cpu: "1", memory: 512Mi}
       volumes:
         - name: config
           configMap: {name: job-search-manager-garage-config}
         - name: rendered-config
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
         - name: data
           persistentVolumeClaim: {claimName: job-search-manager-garage-data}

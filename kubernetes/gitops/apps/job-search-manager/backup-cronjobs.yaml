@@ -43,6 +43,9 @@ spec:
                       key: uri
               volumeMounts:
                 - {name: backups, mountPath: /backups}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "1", memory: 256Mi}
           volumes:
             - name: backups
               persistentVolumeClaim: {claimName: job-search-manager-backups}
@@ -68,17 +71,24 @@ spec:
           automountServiceAccountToken: false
           restartPolicy: OnFailure
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             seccompProfile:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: public.ecr.aws/aws-cli/aws-cli:2.39.7@sha256:73f81e380c7974c9f03ac7ccd520ef080f17f443e10582f024c828b970ac8b73
+              image: public.ecr.aws/aws-cli/aws-cli:2.43.7@sha256:7c55c4b0a46756763006bc78766dcbcbb30f1642f26a5ec73b31af255bff12bd
               securityContext:
                 allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
               command: ["aws"]
               args: ["s3", "sync", "s3://job-search-documents", "/backups/objects", "--endpoint-url", "http://job-search-manager-garage:3900"]
               env:
                 - {name: AWS_DEFAULT_REGION, value: garage}
+                - {name: HOME, value: /tmp}
                 - name: AWS_ACCESS_KEY_ID
                   valueFrom:
                     secretKeyRef:
@@ -89,8 +99,14 @@ spec:
                     secretKeyRef:
                       name: job-search-manager-garage-runtime
                       key: S3_SECRET_ACCESS_KEY
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: "1", memory: 256Mi}
               volumeMounts:
                 - {name: backups, mountPath: /backups}
+                - {name: tmp, mountPath: /tmp}
           volumes:
             - name: backups
               persistentVolumeClaim: {claimName: job-search-manager-backups}
+            - name: tmp
+              emptyDir: {}

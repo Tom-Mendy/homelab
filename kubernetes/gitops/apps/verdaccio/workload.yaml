@@ -66,9 +66,11 @@ spec:
               cpu: 50m
               memory: 512Mi
             limits:
+              cpu: "2"
               memory: 4Gi
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           volumeMounts:
@@ -77,6 +79,8 @@ spec:
               readOnly: true
             - name: storage
               mountPath: /verdaccio/storage
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
           configMap:
@@ -89,6 +93,8 @@ spec:
         - name: storage
           persistentVolumeClaim:
             claimName: verdaccio-storage
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

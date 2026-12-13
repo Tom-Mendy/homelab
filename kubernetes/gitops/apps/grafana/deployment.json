@@ -139,7 +139,7 @@
                 }
               }
             ],
-            "image": "docker.io/grafana/grafana@sha256:540b8afb775bf34aefce417e4329039daa5d44b6f2fbda6881397b1b247ca7df",
+            "image": "docker.io/grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
             "imagePullPolicy": "IfNotPresent",
             "livenessProbe": {
               "failureThreshold": 10,
@@ -189,9 +189,11 @@
             },
             "resources": {
               "requests": {
+                "cpu": "50m",
                 "memory": "384Mi"
               },
               "limits": {
+                "cpu": "1",
                 "memory": "1Gi"
               }
             },
