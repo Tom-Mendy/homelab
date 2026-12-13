@@ -38,7 +38,7 @@ jobs:
           set -euo pipefail
           test -n "$REGISTRY_USERNAME"
           test -n "$REGISTRY_TOKEN"
-          printf '%s' "$REGISTRY_PASSWORD" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
+          printf '%s' "$REGISTRY_TOKEN" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
 
       - name: Build and publish image
         id: publish
