@@ -35,6 +35,9 @@ spec:
               - op: test
                 path: /spec/template/spec/initContainers/1/name
                 value: dind
+              - op: replace
+                path: /spec/template/spec/initContainers/1/image
+                value: docker.io/library/docker@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
               - op: add
                 path: /spec/template/spec/initContainers/1/args/-
                 value: --registry-mirror=https://docker-cache.home.tom-mendy.com
