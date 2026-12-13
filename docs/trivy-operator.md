@@ -111,9 +111,9 @@ images:
 | Image | Previous findings | Updated findings |
 | --- | ---: | ---: |
 | SumFeet Actions runner with Git LFS | 1,262 | 275 |
-| democratic-csi v1.9.5 with Debian package updates | 1,915 | 1,387 |
+| democratic-csi v1.9.5 with Debian package updates | 1,931 | 1,403 |
 | CSI node-driver-registrar v2.18.1 | 135 | 8 |
-| CloudNativePG PostgreSQL 19.0 Trixie rebuild | 551 | 512 |
+| CloudNativePG PostgreSQL 19.0 Trixie rebuild | 564 | 525 |
 
 The SumFeet scan applies to the runner image and the init container that copies
 its GitHub Actions runtime. The Docker-in-Docker image is pinned to the
