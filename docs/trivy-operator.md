@@ -114,6 +114,9 @@ images:
 | democratic-csi v1.9.5 with Debian package updates | 1,931 | 1,403 |
 | CSI node-driver-registrar v2.18.1 | 135 | 8 |
 | CloudNativePG PostgreSQL 19.0 Trixie rebuild | 564 | 525 |
+| Grafana 13.4.0 | 356 | 175 |
+| AWS CLI 2.43.7 (`job-search-manager-objects-backup`) | 103 | 14 |
+| Python 3.14 Alpine (`t3code` `settings-sync`) | 10 | 3 |
 
 The SumFeet scan applies to the runner image and the init container that copies
 its GitHub Actions runtime. The Docker-in-Docker image is pinned to the
@@ -126,6 +129,11 @@ existing driver name and host socket. After a CSI rollout, check that the
 DaemonSet and driver registrations are ready on both iSCSI workers and that
 Kanidm can read its mounted volume.
 
-Grafana is the canary for the PostgreSQL 19.0 refresh. Verify both instances
-run the new digest and complete a fresh backup before extending the refresh to
-other healthy clusters. Keep the existing PostgreSQL major version.
+Grafana was the canary for the PostgreSQL 19.0 refresh, which was then extended
+across all healthy PostgreSQL 19.0 clusters (`atuin`, `wakapi`, `prowlarr`,
+`radarr`, `sonarr`, `vaultwarden`, `spire`, `authentik`, and `forgejo`) and
+shared backup CronJobs. Simple shell init containers in `librechat`, `searxng`,
+and `qbittorrent` were switched from large application images to pinned
+`busybox:1.38.0` (0 findings), and shared backup CronJobs plus core app
+Deployments were hardened with `readOnlyRootFilesystem: true`, `seccompProfile:
+RuntimeDefault`, dropped capabilities, and non-root execution where supported.
