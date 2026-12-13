@@ -8,7 +8,6 @@ harbor
 harbor-config
 hindsight
 homepage
-infisical-postgres
 media
 matrix
 newt

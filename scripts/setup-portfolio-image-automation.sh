@@ -205,17 +205,15 @@ docker_config=$(jq -cn \
   --arg registry "harbor.home.tom-mendy.com" \
   --arg auth "$registry_auth" \
   '{auths:{($registry):{auth:$auth}}}')
-printf '%s' "$docker_config" | wl-copy
 unset registry_auth
 
-stage "Infisical: registry credential"
-say "The Docker config is in your clipboard. It contains the robot token."
-open_url "https://infisical.home.tom-mendy.com/"
-step "Open the homelab project and the prod environment."
-step "Open or create /harbor/portfolio."
-step "Create HARBOR_PORTFOLIO_DOCKER_CONFIG and paste the clipboard value."
-step "Save the secret."
-pause "Press Enter after Infisical has saved the secret."
+stage "OpenBao registry credential"
+say "The Docker config contains the robot token."
+printf '%s' "$docker_config" | base64 -w0 | wl-copy
+open_url "https://secret.home.tom-mendy.com/ui/"
+step "Open the workloads KV engine and edit agent/portfolio-registry-auth."
+step "Set .dockerconfigjson to the base64-encoded Docker config in your clipboard."
+pause "Press Enter after OpenBao has saved the secret."
 unset HARBOR_ROBOT_TOKEN docker_config
 printf '' | wl-copy
 

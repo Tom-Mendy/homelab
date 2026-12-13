@@ -52,7 +52,7 @@ flowchart LR
   `readOnly: true`.
 - **No cluster-wide Secret access**: The `offsite-backup-exporter` ClusterRole
   explicitly excludes `secrets`. Runtime secrets are recovered through the
-  Infisical PostgreSQL dump (with offline KMS root key escrow) and the
+  OpenBao PostgreSQL dump (with separately escrowed unseal shares) and the
   workstation's encrypted Talos `etcd` snapshot.
 - **Google Drive trade-off vs S3 Object Lock**: Google Drive does not offer
   native WORM Object Lock. To mitigate accidental deletion or compromise:
@@ -71,7 +71,7 @@ Runs daily at `04:15 Europe/Paris` (after the `02:15`–`03:30` local database
 and Vaultwarden backups finish):
 
 - **Logical PostgreSQL backups**: `atuin`, `authentik`, `coder`, `forgejo`,
-  `grafana`, `infisical`, `job-search-manager`, `openwebui`, `prowlarr`,
+  `grafana`, `job-search-manager`, `openbao`, `openwebui`, `prowlarr`,
   `radarr`, `sonarr`, `vaultwarden`, and `wakapi`.
 - **Application persistent state**: Forgejo Git repositories and data
   (`/volume1/forgejo`), Vaultwarden data and encrypted backup sets

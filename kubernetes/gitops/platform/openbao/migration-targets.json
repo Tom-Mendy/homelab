@@ -70,11 +70,6 @@
     "type": "Opaque"
   },
   {
-    "name": "nymvpn-credentials",
-    "namespace": "nzbget",
-    "type": "Opaque"
-  },
-  {
     "name": "oauth2-proxy-hindsight",
     "namespace": "oauth2-proxy",
     "type": "Opaque"

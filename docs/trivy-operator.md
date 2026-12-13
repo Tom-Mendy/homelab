@@ -78,11 +78,7 @@ without a fixed Trixie package.
 
 Hindsight needs a paired API and control-plane upgrade. Follow the
 [migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
-either active image. The [Infisical rebuild](../kubernetes/infisical/Dockerfile)
-updates `cross-spawn`, `mongodb`, and `websocket-driver`. Trivy still reports
-five critical findings in the Debian `liblmdb0`, `libxml2`, and
-`openssh-client` packages. The Redis network policy limits application
-access to Infisical pods in the same namespace.
+either active image.
 
 On December 5 CloudNativePG rebuilt the Authentik and Forgejo standby
 instances after their primary servers had removed required WAL segments.

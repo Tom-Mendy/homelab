@@ -17,61 +17,35 @@ The Flux source is the private Forgejo repository at
 - A new read-only Forgejo deploy key. Do not reuse the former Argo CD key.
 - A trusted `known_hosts` file collected for the Forgejo SSH service.
 - A current backup of application data and Kubernetes resources.
-- The Authentik OIDC Infisical identity and secrets described below.
+- The Authentik OIDC Secrets described below, restored from the encrypted backup.
 
 Never commit the private deploy key, kubeconfig, or credential-bearing Secret
 YAML.
 
-## Install Flux beside Argo CD
+## Install Flux
 
-Create a Kubernetes-auth Machine Identity named `authentik-oidc-sync` in
-Infisical. Allow the `authentik/authentik-infisical-sync` ServiceAccount to use
-it and grant read-only recursive access to `/oidc` in `homelab/prod`.
-
-Create independent client secrets in Infisical. Use a separate value for each
-client:
-
-| Path    | Key                                   |
-| ------- | ------------------------------------- |
-| `/oidc` | `FORGEJO_OIDC_CLIENT_SECRET`          |
-| `/oidc` | `GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET` |
-| `/oidc` | `FLUX_WEB_CLIENT_SECRET`              |
-| `/oidc` | `INFISICAL_OIDC_CLIENT_SECRET`        |
-
-Set `identityId` in `kubernetes/authentik/oidc-infisical.yaml` to the Machine
-Identity ID. The ID selects an Infisical identity but does not authenticate by
-itself. Never put an Infisical access token or client secret in Git.
+For the legacy Authentik deployment, restore `authentik/authentik-oidc` from
+backup before starting the Authentik worker. Restore the corresponding OIDC
+client Secrets in the application namespaces before starting those clients.
+For the Talos identity stack, see the [Kanidm migration runbook](kanidm-migration.md).
 
 Flux manages Authentik through three independent lifecycles:
 
 - `HelmRelease/authentik` installs the official remote chart.
 - `HelmRelease/authentik-postgres` owns the CloudNativePG Cluster.
-- The Authentik Kustomization owns the Namespace, blueprints, Infisical
-  resources, and outpost Ingresses.
+- The Authentik Kustomization owns the Namespace, blueprints, and outpost Ingresses.
 
-Reconcile the cluster and wait for Infisical to distribute the scoped Secrets:
+Reconcile the legacy deployment and verify the restored Secrets.
 
 ```bash
 flux reconcile kustomization flux-system -n flux-system --with-source
 flux reconcile helmrelease authentik-postgres -n flux-system --with-source
 flux reconcile helmrelease authentik -n flux-system --with-source
-kubectl -n authentik wait \
-  infisicalauth/authentik-oidc-infisical \
-  --for=condition=secrets.infisical.com/IsReady \
-  --timeout=5m
-kubectl -n authentik wait \
-  infisicalstaticsecret/authentik-oidc \
-  --for=condition=secrets.infisical.com/LastReconcileStatus \
-  --timeout=5m
 kubectl get secret -n authentik authentik-oidc
 kubectl get secret -n forgejo forgejo-oidc
 kubectl get secret -n grafana grafana-oidc
 kubectl get secret -n flux-system flux-web-client
 ```
-
-The Infisical OIDC client is declared in the Authentik blueprint. Its secret is
-distributed to Authentik as `INFISICAL_OIDC_CLIENT_SECRET`; Infisical itself
-stores the client configuration in its organization SSO settings.
 
 Wait for Authentik to apply the Blueprint, then add the cluster administrator to
 `homelab-admins` in Authentik:

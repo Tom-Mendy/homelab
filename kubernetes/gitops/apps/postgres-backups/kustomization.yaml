@@ -3,6 +3,5 @@ kind: Kustomization
 resources:
   - atuin
   - forgejo
-  - infisical
   - ollama
   - wakapi

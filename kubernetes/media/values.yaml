@@ -71,16 +71,6 @@ apps:
     extraEnv:
       WEBUI_PORT: "8080"
 
-  nzbget:
-    image: lscr.io/linuxserver/nzbget:26.3.20261127@sha256:c2c2d92d62e6c1c2ed054fc0bbfc9ca3629b38ba7d10714af0031a46ea92e18d
-    port: 6789
-    host: nzbget.home.tom-mendy.com
-    vpn: true
-    mounts:
-      downloads: true
-      movies: false
-      series: false
-
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.20@sha256:5c943771636f8f13b833efc0eae81b9373737435a262503a29157842c052ed0b
     port: 8989

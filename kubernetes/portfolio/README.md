@@ -24,7 +24,7 @@ Run the setup wizard once before enabling the automation:
 ```
 
 The wizard creates no credentials in this repository. It walks through a
-pull-only Harbor robot, the matching Infisical secret, a dedicated writable
+pull-only Harbor robot, the matching OpenBao secret, a dedicated writable
 Forgejo deploy key, and the two optional Flux image controllers.
 
 ## Kubernetes

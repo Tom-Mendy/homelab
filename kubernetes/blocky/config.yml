@@ -13,7 +13,6 @@ customDNS:
     sonarr.tom-mendy.com: 10.0.0.60
     radarr.tom-mendy.com: 10.0.0.60
     torrent.tom-mendy.com: 10.0.0.60
-    nzbget.home.tom-mendy.com: 10.0.0.60
     blocky.home.tom-mendy.com: 10.0.0.60
     ollama.home.tom-mendy.com: 10.0.0.60
     librechat.home.tom-mendy.com: 10.0.0.60
@@ -27,7 +26,6 @@ customDNS:
     spiffe.home.tom-mendy.com: 10.0.0.60
     grafana.home.tom-mendy.com: 10.0.0.60
     atuin.home.tom-mendy.com: 10.0.0.60
-    infisical.home.tom-mendy.com: 10.0.0.60
     flux.home.tom-mendy.com: 10.0.0.60
     harbor.home.tom-mendy.com: 10.0.0.60
     suivi-stage.home.tom-mendy.com: 10.0.0.60

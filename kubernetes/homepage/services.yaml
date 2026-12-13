@@ -20,10 +20,6 @@
         icon: kanidm.svg
         href: https://idm.tom-mendy.com
         description: Open-source identity provider
-    - Infisical:
-        icon: infisical.svg
-        href: https://infisical.home.tom-mendy.com
-        description: Secrets management
     - Authentik:
         icon: authentik.svg
         href: https://authentik.tom-mendy.com
@@ -58,10 +54,6 @@
         icon: qbittorrent.svg
         href: https://torrent.tom-mendy.com/
         description: Torrent downloader (VPN)
-    - NZBGet:
-        icon: nzbget.svg
-        href: https://nzbget.home.tom-mendy.com/
-        description: Usenet downloader (VPN)
 
 - Entertainment:
     - Gonic:

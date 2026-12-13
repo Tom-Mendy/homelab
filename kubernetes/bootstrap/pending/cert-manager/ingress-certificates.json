@@ -186,24 +186,6 @@
       "apiVersion": "cert-manager.io/v1",
       "kind": "Certificate",
       "metadata": {
-        "name": "infisical-tls",
-        "namespace": "infisical"
-      },
-      "spec": {
-        "secretName": "infisical-tls",
-        "dnsNames": [
-          "infisical.home.tom-mendy.com"
-        ],
-        "issuerRef": {
-          "name": "letsencrypt-cloudflare",
-          "kind": "ClusterIssuer"
-        }
-      }
-    },
-    {
-      "apiVersion": "cert-manager.io/v1",
-      "kind": "Certificate",
-      "metadata": {
         "name": "suivi-stage-tls",
         "namespace": "job-search-manager"
       },
@@ -301,24 +283,6 @@
         "secretName": "sonarr-tls",
         "dnsNames": [
           "sonarr.tom-mendy.com"
-        ],
-        "issuerRef": {
-          "name": "letsencrypt-cloudflare",
-          "kind": "ClusterIssuer"
-        }
-      }
-    },
-    {
-      "apiVersion": "cert-manager.io/v1",
-      "kind": "Certificate",
-      "metadata": {
-        "name": "nzbget-tls",
-        "namespace": "nzbget"
-      },
-      "spec": {
-        "secretName": "nzbget-tls",
-        "dnsNames": [
-          "nzbget.home.tom-mendy.com"
         ],
         "issuerRef": {
           "name": "letsencrypt-cloudflare",

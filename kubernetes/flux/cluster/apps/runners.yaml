@@ -46,8 +46,6 @@ spec:
       name: forgejo-buildkit-values
   dependsOn:
     - name: forgejo-runner-homelab
-    - name: infisical
-    - name: infisical-operator
   install:
     createNamespace: true
   driftDetection:
@@ -73,8 +71,6 @@ spec:
         name: flux-system
   dependsOn:
     - name: arc-controller
-    - name: infisical
-    - name: infisical-operator
   install:
     createNamespace: true
   driftDetection:

@@ -108,7 +108,7 @@ kind: ClusterRole
 metadata:
   name: offsite-backup-exporter
 rules:
-  # Explicitly excludes secrets: runtime secrets are backed up via Infisical DB
+  # Explicitly excludes secrets: runtime secrets are backed up via the OpenBao database
   # dumps and the offline workstation Talos etcd snapshot.
   - apiGroups: [""]
     resources:
@@ -167,12 +167,6 @@ rules:
   - apiGroups: ["helm.toolkit.fluxcd.io"]
     resources:
       - helmreleases
-    verbs: ["get", "list"]
-  - apiGroups: ["secrets.infisical.com"]
-    resources:
-      - infisicalconnections
-      - infisicalauths
-      - infisicalstaticsecrets
     verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1

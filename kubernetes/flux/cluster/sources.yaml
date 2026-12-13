@@ -37,15 +37,6 @@ spec:
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
-  name: infisical
-  namespace: flux-system
-spec:
-  interval: 30m
-  url: https://dl.cloudsmith.io/public/infisical/helm-charts/helm/charts/
----
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
-metadata:
   name: newt
   namespace: flux-system
 spec:

@@ -26,8 +26,19 @@ The rollback definitions for the seven manually removed syncs are in
 `infisical-rollback-syncs.json` in the same directory. Git history retains
 the definitions pruned by Flux.
 
-Infisical remains available for rollback and any direct clients outside the
-Talos sync inventory. Run the isolated restore test before decommissioning it.
+## Infisical retirement
+
+On 2026-12-13, the Talos Infisical HelmRelease and Flux Kustomization
+were suspended, the application, operator, and Redis were scaled to zero,
+and the ingress routes were removed. The PostgreSQL cluster, backup job, and
+existing PVCs were retained for rollback. Talos had no Infisical sync resources
+writing workload Secrets at shutdown.
+
+To roll back the service shutdown on Talos, resume the Infisical Kustomization
+and HelmRelease with the last revision that still contains the Infisical
+manifests. Restore the Redis replica if Helm has yet to reconcile it. Use the
+separate writer rollback procedure below only if switching workload Secret
+ownership back to Infisical.
 
 ## Bring up OpenBao
 
@@ -102,7 +113,7 @@ Kubernetes Secrets only contain keys used by these workloads.
    and restore the Infisical sync definitions. Both sync configurations use
    orphaned Secrets, so the workloads retain their existing Secret objects.
 
-Before decommissioning Infisical, run and restore-test the
+Before deleting retained Infisical data, run and restore-test the
 `openbao-postgres-backup` CronJob dump. The data uses the shared NFS backup
 PVC and must also reach offsite backup. Restore the database and OpenBao
 server configuration into an isolated environment, unseal it with the

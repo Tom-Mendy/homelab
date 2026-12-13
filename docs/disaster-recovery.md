@@ -69,7 +69,7 @@ kubectl get pvc,pv -A
 kubectl -n flux-system get fluxinstance,gitrepositories,kustomizations,helmreleases
 ```
 
-Validate at least Homepage, Grafana, Prometheus, Forgejo, Vaultwarden, Infisical,
+Validate at least Homepage, Grafana, Prometheus, Forgejo, Vaultwarden, OpenBao,
 DNS, ingress, databases, and application data.
 
 ## Caveats

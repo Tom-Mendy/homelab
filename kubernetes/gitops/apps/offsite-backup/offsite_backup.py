@@ -102,9 +102,6 @@ K8S_API_RESOURCES: list[tuple[str, str]] = [
     ("flux-helmrepositories", "/apis/source.toolkit.fluxcd.io/v1/helmrepositories"),
     ("flux-kustomizations", "/apis/kustomize.toolkit.fluxcd.io/v1/kustomizations"),
     ("flux-helmreleases", "/apis/helm.toolkit.fluxcd.io/v2/helmreleases"),
-    ("infisical-connections", "/apis/secrets.infisical.com/v1beta1/infisicalconnections"),
-    ("infisical-auths", "/apis/secrets.infisical.com/v1beta1/infisicalauths"),
-    ("infisical-staticsecrets", "/apis/secrets.infisical.com/v1beta1/infisicalstaticsecrets"),
 ]
 
 

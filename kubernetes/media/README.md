@@ -6,13 +6,11 @@ by the other charts in `kubernetes/`.
 ## Included apps
 
 - `qBittorrent` (+ `NymVPN` sidecar)
-- `NZBGet` (+ `NymVPN` sidecar)
 - `Prowlarr`
 - `Sonarr`
 - `Radarr`
 
-Only downloader apps are VPN-routed, ARR apps stay outside VPN. qBittorrent
-and NZBGet use NymVPN.
+qBittorrent uses NymVPN. The Arr apps use the regular network.
 
 ## Storage (NFS / NAS)
 
@@ -49,7 +47,7 @@ path `/media`:
 - `NYM_ACCESS_CODE`: the 24-word NymVPN access code.
 
 The access code is mounted as a read-only file. NymVPN configuration and device
-state are stored on separate PVCs for qBittorrent and NZBGet with storage class
+state are stored on PVCs for qBittorrent with storage class
 `nfs-k8s`.
 The pod uses the NymVPN DNS resolver on `127.0.0.1`. It starts the application
 after the daemon, LAN policy, kill switch and connection request are

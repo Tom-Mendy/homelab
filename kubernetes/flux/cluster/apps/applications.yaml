@@ -16,9 +16,6 @@ spec:
       sourceRef:
         kind: GitRepository
         name: flux-system
-  dependsOn:
-    - name: infisical
-    - name: infisical-operator
   install:
     createNamespace: true
   driftDetection:
@@ -223,8 +220,6 @@ spec:
         name: flux-system
   dependsOn:
     - name: authentik
-    - name: infisical
-    - name: infisical-operator
     - name: nfs-provisioner
     - name: traefik
   install:
@@ -279,8 +274,6 @@ spec:
         kind: GitRepository
         name: flux-system
   dependsOn:
-    - name: infisical
-    - name: infisical-operator
     - name: nfs-provisioner
     - name: traefik
   install:
@@ -312,7 +305,6 @@ spec:
         name: flux-system
   dependsOn:
     - name: authentik
-    - name: infisical-operator
     - name: nfs-provisioner
     - name: traefik
   driftDetection:
@@ -399,8 +391,6 @@ spec:
         kind: GitRepository
         name: flux-system
   dependsOn:
-    - name: infisical
-    - name: infisical-operator
     - name: newt
   install:
     createNamespace: true
@@ -587,8 +577,6 @@ spec:
         kind: GitRepository
         name: flux-system
   dependsOn:
-    - name: infisical
-    - name: infisical-operator
     - name: traefik
   install:
     createNamespace: true
