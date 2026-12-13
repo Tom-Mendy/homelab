@@ -41,6 +41,10 @@ spec:
             - -u
             - /opt/t3code-runtime/settings-sync.py
             - watch
+            - --interval
+            - "15"
+            - --state-interval
+            - "60"
             - --state
             - /workspace/state
             - --ensure-dir
@@ -77,6 +81,8 @@ spec:
               mountPath: /settings
             - name: workspace
               mountPath: /workspace
+            - name: sync-tmp
+              mountPath: /tmp
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
@@ -108,12 +114,14 @@ spec:
               memory: 2Gi
               ephemeral-storage: 1Gi
             limits:
-              cpu: "2"
-              memory: 6Gi
+              cpu: "4"
+              memory: 10Gi
               ephemeral-storage: 20Gi
           volumeMounts:
             - name: home
               mountPath: /home/coder
+            - name: tmp
+              mountPath: /tmp
             - name: workspace
               mountPath: /home/coder/Projects
               subPath: projects
@@ -130,6 +138,14 @@ spec:
         - name: home
           emptyDir:
             sizeLimit: 16Gi
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 6Gi
+        - name: sync-tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
         - name: settings
           persistentVolumeClaim:
             claimName: t3code-settings

@@ -42,7 +42,7 @@ DIRECTORIES = (
     ".codex/skills", ".codex/rules", ".config/opencode",
 )
 EXCLUDED = {"node_modules", ".git", "__pycache__", "logs", "log", "cache", "caches", "bin",
-            "brain", "conversations", "presence", "annotations", "implicit",
+            "brain", "conversations", "presence", "annotations", "implicit", "builtin",
             "package-lock.json", "package.json", "bun.lock", "bun.lockb"}
 
 # Thread/session state synced to the workspace PVC (/workspace/state).
@@ -76,12 +76,16 @@ STATE_DIR_PATTERNS = (
     ".local/share/opencode/storage",
 )
 STATE_EXCLUDED = {"node_modules", ".git", "__pycache__", "logs", "log", "cache", "caches", "bin",
-                  "tmp", ".tmp", "presence"}
+                  "tmp", ".tmp", "presence", "builtin"}
 COPY_CHUNK_BYTES = 1024 * 1024
 
 
 def _is_sqlite_sidecar_or_db(name: str) -> bool:
     return any(suffix in name for suffix in (".sqlite", ".db-wal", ".db-shm")) or name.endswith(".db")
+
+
+def _is_ephemeral_config(name: str) -> bool:
+    return name.startswith("cloud-health-")
 
 
 def _atomic_copy_file(source: Path, target: Path, mode: int) -> None:
@@ -115,23 +119,43 @@ def configuration_files(root):
             dirs[:] = [name for name in dirs if name not in EXCLUDED and not (parent / name).is_symlink()]
             for name in files:
                 path = parent / name
-                if name not in EXCLUDED and not path.is_symlink() and path.is_file() and not _is_sqlite_sidecar_or_db(name):
+                if (
+                    name not in EXCLUDED
+                    and not _is_ephemeral_config(name)
+                    and not path.is_symlink()
+                    and path.is_file()
+                    and not _is_sqlite_sidecar_or_db(name)
+                ):
                     selected.add(path.relative_to(root))
     return selected
 
 
-def sync_configs(source, destination):
+def sync_configs(source, destination, file_sigs=None, known_dest=None, force=False):
     source, destination = Path(source), Path(destination)
     destination.mkdir(mode=0o700, parents=True, exist_ok=True)
     paths = configuration_files(source)
     for relative in sorted(paths):
         original, target = source / relative, destination / relative
-        if not original.is_file():
+        try:
+            st = original.stat()
+        except FileNotFoundError:
             continue  # an application atomically replaced/deleted it during scan
-        payload = original.read_bytes()
-        mode = 0o700 if original.stat().st_mode & stat.S_IXUSR else 0o600
+        if not stat.S_ISREG(st.st_mode):
+            continue
+        sig = (st.st_size, st.st_mtime_ns)
+        if not force and file_sigs is not None and file_sigs.get(relative) == sig:
+            continue
+        try:
+            payload = original.read_bytes()
+        except FileNotFoundError:
+            continue
+        mode = 0o700 if st.st_mode & stat.S_IXUSR else 0o600
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if target.is_file() and not target.is_symlink() and target.read_bytes() == payload:
+            if file_sigs is not None:
+                file_sigs[relative] = sig
+            if known_dest is not None:
+                known_dest.add(relative)
             continue
         fd, temporary = tempfile.mkstemp(prefix=".settings-sync-", dir=target.parent)
         try:
@@ -141,11 +165,20 @@ def sync_configs(source, destination):
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, target)
+            if file_sigs is not None:
+                file_sigs[relative] = sig
+            if known_dest is not None:
+                known_dest.add(relative)
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)
-    for relative in configuration_files(destination) - paths:
+    existing_dest = configuration_files(destination) if (known_dest is None or force) else set(known_dest)
+    for relative in existing_dest - paths:
         (destination / relative).unlink(missing_ok=True)
+        if file_sigs is not None:
+            file_sigs.pop(relative, None)
+        if known_dest is not None:
+            known_dest.discard(relative)
     return len(paths)
 
 
@@ -196,6 +229,13 @@ def _sqlite_signature(path: Path):
         except FileNotFoundError:
             sig.append(None)
     return tuple(sig)
+
+
+def _staging_tmp_dir(home_root: Path) -> Path:
+    ram_tmp = Path("/tmp")
+    if ram_tmp.is_dir() and os.access(ram_tmp, os.W_OK):
+        return ram_tmp / "settings-sync-sqlite"
+    return home_root / ".settings-sync-tmp"
 
 
 def _backup_sqlite(source: Path, target: Path, tmp_dir: Path) -> bool:
@@ -276,7 +316,7 @@ def backup_state(home_root, state_root, db_sigs=None, file_sigs=None, force=Fals
     if file_sigs is None:
         file_sigs = {}
 
-    tmp_dir = home_root / ".settings-sync-tmp"
+    tmp_dir = _staging_tmp_dir(home_root)
     db_saved = 0
     for relative in sorted(_sqlite_files(home_root)):
         source = home_root / relative
@@ -332,8 +372,8 @@ def main():
     parser.add_argument("--persist", type=Path, default=Path("/settings"))
     parser.add_argument("--state", type=Path, default=None)
     parser.add_argument("--ensure-dir", type=Path, action="append", default=[])
-    parser.add_argument("--interval", type=float, default=5)
-    parser.add_argument("--state-interval", type=float, default=30)
+    parser.add_argument("--interval", type=float, default=15)
+    parser.add_argument("--state-interval", type=float, default=60)
     args = parser.parse_args()
     os.umask(0o077)
 
@@ -342,18 +382,28 @@ def main():
     if args.state is not None:
         args.state.mkdir(mode=0o700, parents=True, exist_ok=True)
 
+    config_sigs = {}
+    known_persist = set()
     db_sigs = {}
     file_sigs = {}
 
     if args.action == "snapshot":
-        print("Configuration files saved:", sync_configs(args.home, args.persist), flush=True)
+        print("Configuration files saved:", sync_configs(args.home, args.persist, force=True), flush=True)
         if args.state is not None:
             dbs, files = backup_state(args.home, args.state, db_sigs, file_sigs, force=True)
             print("State snapshots saved (dbs, files):", dbs, files, flush=True)
         return
 
-    count = sync_configs(args.persist, args.home)
+    count = sync_configs(args.persist, args.home, force=True)
     print("Configuration files restored:", count, flush=True)
+    # Seed config_sigs from restored home files so watch loop skips unchanged files on NFS.
+    for relative in configuration_files(args.home):
+        try:
+            st = (args.home / relative).stat()
+            config_sigs[relative] = (st.st_size, st.st_mtime_ns)
+            known_persist.add(relative)
+        except FileNotFoundError:
+            pass
     if args.state is not None:
         dbs, files = restore_state(args.state, args.home, db_sigs, file_sigs)
         print("State snapshots restored (dbs, files):", dbs, files, flush=True)
@@ -368,7 +418,7 @@ def main():
 
     while not stopped.wait(args.interval):
         try:
-            sync_configs(args.home, args.persist)
+            sync_configs(args.home, args.persist, config_sigs, known_persist)
         except OSError as error:
             print("Configuration sync failed:", type(error).__name__, flush=True)
         if args.state is not None and (time.monotonic() - last_state_sync) >= args.state_interval:
@@ -378,7 +428,7 @@ def main():
             except OSError as error:
                 print("State sync failed:", type(error).__name__, flush=True)
 
-    print("Final configuration files saved:", sync_configs(args.home, args.persist), flush=True)
+    print("Final configuration files saved:", sync_configs(args.home, args.persist, force=True), flush=True)
     if args.state is not None:
         dbs, files = backup_state(args.home, args.state, db_sigs, file_sigs, force=True)
         print("Final state snapshots saved (dbs, files):", dbs, files, flush=True)

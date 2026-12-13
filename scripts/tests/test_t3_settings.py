@@ -21,7 +21,10 @@ class SettingsTests(unittest.TestCase):
                 ".codex/config.toml": "model='test'",
                 ".codex/auth.json": '{"test_fixture":true}',
                 ".t3/userdata/settings.json": "{}",
+                ".t3/userdata/secrets/cloud-cli-oauth-token.bin": "oauth-secret",
+                ".t3/userdata/secrets/cloud-health-jti-abc.bin": "excluded-health-nonce",
                 ".t3/userdata/providers/antigravity/hash/antigravity-acp/acp_token.json": '{"token":"test"}',
+                ".t3/userdata/providers/antigravity/hash/antigravity-acp/builtin/keep.txt": "excluded-builtin",
                 ".t3/userdata/providers/antigravity/hash/antigravity-acp/brain/artifact.md": "excluded-brain",
                 ".t3/userdata/providers/antigravity/hash/antigravity-acp/conversations/chat.pb": "excluded-chat",
                 ".gemini/config/mcp_config.json": '{"mcpServers":{}}',
@@ -50,6 +53,7 @@ class SettingsTests(unittest.TestCase):
             copied = {str(p.relative_to(persist)) for p in persist.rglob("*") if p.is_file()}
             allowed = {
                 ".codex/config.toml", ".codex/auth.json", ".t3/userdata/settings.json",
+                ".t3/userdata/secrets/cloud-cli-oauth-token.bin",
                 ".t3/userdata/providers/antigravity/hash/antigravity-acp/acp_token.json",
                 ".gemini/config/mcp_config.json", ".gemini/antigravity-cli/settings.json",
                 ".agents/skills/cloudflare/SKILL.md",

@@ -7,7 +7,7 @@ scaleSetLabels:
   - self-hosted
   - dev
 
-maxRunners: 10
+maxRunners: 3
 minRunners: 1
 
 containerMode:
