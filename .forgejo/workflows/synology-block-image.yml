@@ -1,0 +1,33 @@
+name: publish-synology-block-image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/synology-block/Dockerfile
+      - .forgejo/workflows/synology-block-image.yml
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: forgejo.tom-mendy.com/tom-mendy/democratic-csi
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to Forgejo registry
+        env:
+          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+
+      - name: Build and publish image
+        run: |
+          set -eu
+          docker build --platform linux/amd64 --provenance=false --tag "$IMAGE:$FORGEJO_SHA" kubernetes/synology-block
+          docker push "$IMAGE:$FORGEJO_SHA"

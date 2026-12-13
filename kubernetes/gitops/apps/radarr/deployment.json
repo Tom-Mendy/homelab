@@ -27,6 +27,7 @@
         }
       },
       "spec": {
+        "automountServiceAccountToken": false,
         "containers": [
           {
             "env": [
@@ -124,7 +125,11 @@
         "dnsPolicy": "ClusterFirst",
         "restartPolicy": "Always",
         "schedulerName": "default-scheduler",
-        "securityContext": {},
+        "securityContext": {
+          "seccompProfile": {
+            "type": "RuntimeDefault"
+          }
+        },
         "terminationGracePeriodSeconds": 30,
         "volumes": [
           {

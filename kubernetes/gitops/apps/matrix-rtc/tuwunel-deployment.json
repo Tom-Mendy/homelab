@@ -33,6 +33,7 @@
         }
       },
       "spec": {
+        "automountServiceAccountToken": false,
         "containers": [
           {
             "args": [
