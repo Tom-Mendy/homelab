@@ -102,3 +102,30 @@ The Talos Cilium Helm release uses chart 1.20.5. The agent scan clears
 CVE-2026-109518 and still reports CVE-2026-136270. Preserve the live Helm
 values during patch upgrades and verify the agent and Envoy DaemonSets
 are ready on every node.
+
+### December 13 security refresh
+
+Same-database Trivy scans on linux/amd64 found these reductions in candidate
+images:
+
+| Image | Previous findings | Updated findings |
+| --- | ---: | ---: |
+| SumFeet Actions runner with Git LFS | 1,262 | 275 |
+| democratic-csi v1.9.5 with Debian package updates | 1,915 | 1,387 |
+| CSI node-driver-registrar v2.18.1 | 135 | 8 |
+| CloudNativePG PostgreSQL 19.0 Trixie rebuild | 551 | 512 |
+
+The SumFeet scan applies to the runner image and the init container that copies
+its GitHub Actions runtime. The Docker-in-Docker image is pinned to the
+previously running digest because the tested Docker 29.9.2 image had more
+findings, including four critical findings.
+
+The [Synology CSI rebuild](../kubernetes/synology-block/Dockerfile) keeps the
+upstream driver and updates Debian packages. The registrar upgrade keeps the
+existing driver name and host socket. After a CSI rollout, check that the
+DaemonSet and driver registrations are ready on both iSCSI workers and that
+Kanidm can read its mounted volume.
+
+Grafana is the canary for the PostgreSQL 19.0 refresh. Verify both instances
+run the new digest and complete a fresh backup before extending the refresh to
+other healthy clusters. Keep the existing PostgreSQL major version.
