@@ -33,6 +33,24 @@
         }
       },
       "spec": {
+        "affinity": {
+          "nodeAffinity": {
+            "preferredDuringSchedulingIgnoredDuringExecution": [
+              {
+                "weight": 100,
+                "preference": {
+                  "matchExpressions": [
+                    {
+                      "key": "kubernetes.io/hostname",
+                      "operator": "In",
+                      "values": ["node1"]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
         "automountServiceAccountToken": false,
         "containers": [
           {
@@ -81,7 +99,7 @@
               },
               "requests": {
                 "cpu": "250m",
-                "memory": "512Mi"
+                "memory": "448Mi"
               }
             },
             "securityContext": {
