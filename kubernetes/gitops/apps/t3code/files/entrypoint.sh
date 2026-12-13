@@ -25,15 +25,25 @@ if ! command -v fj >/dev/null 2>&1 || [ "$(fj version 2>/dev/null | head -1)" !=
   rm -rf "$fj_tmp"
 fi
 
-agy_version='1.5.21'
+agy_version='1.5.30'
 if ! command -v agy >/dev/null 2>&1 || [ "$(agy --version 2>/dev/null | head -1)" != "$agy_version" ]; then
   agy_tmp="$(mktemp -d)"
   curl -fsSL "https://storage.googleapis.com/antigravity-public/antigravity-cli/${agy_version}-5949881047711744/linux-x64/cli_linux_x64.tar.gz" -o "$agy_tmp/agy.tar.gz"
-  printf '%s  %s\n' 'fb3f4e4c55caf698fa86d57c18ecf200d0dcfe677187401e1755490ff5af522f864f281b66a7247a8851be8f0c9d7ff6a7e1942747b16df5e50856df078a7844' "$agy_tmp/agy.tar.gz" | sha512sum -c -
+  printf '%s  %s\n' 'de52a594377781005cf96e28736e15f9e198abec6c473a366ada3c96072798d37a6327c8af4e6297e9bada5f3a1419c686588d85d09ac59a38335525d99dc868' "$agy_tmp/agy.tar.gz" | sha512sum -c -
   tar -xzf "$agy_tmp/agy.tar.gz" -C "$agy_tmp" antigravity
   install -m 0755 "$agy_tmp/antigravity" "$HOME/.local/bin/agy"
   ln -sfn agy "$HOME/.local/bin/antigravity"
   rm -rf "$agy_tmp"
+fi
+
+flux_mcp_version='0.65.0'
+if ! command -v flux-operator-mcp >/dev/null 2>&1 || ! flux-operator-mcp --version 2>/dev/null | grep -Fq "$flux_mcp_version"; then
+  flux_tmp="$(mktemp -d)"
+  curl -fsSL "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v${flux_mcp_version}/flux-operator-mcp_${flux_mcp_version}_linux_amd64.tar.gz" -o "$flux_tmp/flux-operator-mcp.tar.gz"
+  printf '%s  %s\n' 'ca8162e3481f00c7245cd9b50e82c251e08bcca7af1f99de249237b126861ce0' "$flux_tmp/flux-operator-mcp.tar.gz" | sha256sum -c -
+  tar -xzf "$flux_tmp/flux-operator-mcp.tar.gz" -C "$flux_tmp" flux-operator-mcp
+  install -m 0755 "$flux_tmp/flux-operator-mcp" "$HOME/.local/bin/flux-operator-mcp"
+  rm -rf "$flux_tmp"
 fi
 
 prom_mcp_version='0.18.0'
@@ -83,6 +93,42 @@ if [ ! -f "$HOME/.gemini/antigravity-cli/settings.json" ]; then
 EOF
   chmod 600 "$HOME/.gemini/antigravity-cli/settings.json"
 fi
+
+# Register flux-operator-mcp (in-cluster ServiceAccount, read-only) for agy and Codex without overwriting user config.
+python3 - <<'PY'
+import json, os, pathlib, re, tempfile
+home = pathlib.Path.home()
+binary = str(home / ".local/bin/flux-operator-mcp")
+args = ["serve", "--read-only=true"]
+
+def atomic_write(path, text):
+    fd, tmp = tempfile.mkstemp(prefix=".mcp-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            handle.write(text)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+agy = home / ".gemini/config/mcp_config.json"
+try:
+    data = json.loads(agy.read_text())
+except (OSError, json.JSONDecodeError):
+    data = {}
+servers = data.setdefault("mcpServers", {})
+if "flux-operator-mcp" not in servers:
+    servers["flux-operator-mcp"] = {"command": binary, "args": args}
+    atomic_write(agy, json.dumps(data, indent=2) + "\n")
+
+codex = home / ".codex/config.toml"
+codex.parent.mkdir(parents=True, exist_ok=True)
+text = codex.read_text() if codex.is_file() else ""
+if not re.search(r"^\[mcp_servers\.flux-operator-mcp\]", text, re.M):
+    block = '[mcp_servers.flux-operator-mcp]\ncommand = "%s"\nargs = %s\n' % (binary, json.dumps(args))
+    atomic_write(codex, text + ("\n" if text and not text.endswith("\n\n") else "") + block)
+PY
 
 # Re-link persisted ~/.agents/skills entries into ~/.gemini/config/skills (settings-sync skips symlinks).
 find "$HOME/.gemini/config/skills" -maxdepth 1 -type l ! -exec test -e {} \; -delete
