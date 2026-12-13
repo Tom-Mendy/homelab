@@ -21,7 +21,7 @@ spec:
       hostname: t3code-pod
       automountServiceAccountToken: false
       serviceAccountName: t3code
-      terminationGracePeriodSeconds: 60
+      terminationGracePeriodSeconds: 120
       imagePullSecrets:
         - name: portfolio-registry-auth
       securityContext:
@@ -32,7 +32,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Native sidecar restores settings before startup and flushes after T3 exits.
+        # Native sidecar restores settings and thread state before startup and flushes after T3 exits.
         - name: settings-sync
           image: docker.io/library/python@sha256:8acac70227ce3b34da9453120c375cc5b66cd0b062d4dc6bc74286f81a3819e1
           restartPolicy: Always
@@ -41,6 +41,12 @@ spec:
             - -u
             - /opt/t3code-runtime/settings-sync.py
             - watch
+            - --state
+            - /workspace/state
+            - --ensure-dir
+            - /workspace/projects
+            - --ensure-dir
+            - /workspace/worktrees
           startupProbe:
             exec:
               command:
@@ -49,7 +55,7 @@ spec:
                 - /home/coder/.config-sync-ready
             periodSeconds: 3
             timeoutSeconds: 5
-            failureThreshold: 40
+            failureThreshold: 100
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -60,15 +66,17 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 64Mi
             limits:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 500m
+              memory: 512Mi
           volumeMounts:
             - name: home
               mountPath: /home/coder
             - name: settings
               mountPath: /settings
+            - name: workspace
+              mountPath: /workspace
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
@@ -106,6 +114,12 @@ spec:
           volumeMounts:
             - name: home
               mountPath: /home/coder
+            - name: workspace
+              mountPath: /home/coder/Projects
+              subPath: projects
+            - name: workspace
+              mountPath: /home/coder/.t3/worktrees
+              subPath: worktrees
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
@@ -119,6 +133,9 @@ spec:
         - name: settings
           persistentVolumeClaim:
             claimName: t3code-settings
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: t3code-workspace
         - name: runtime-scripts
           configMap:
             name: t3code-runtime-scripts

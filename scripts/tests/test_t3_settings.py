@@ -82,6 +82,70 @@ class SettingsTests(unittest.TestCase):
             module.sync_configs(home, persist)
             self.assertFalse((persist / ".config/gh/hosts.yml").exists())
 
+    def test_state_sqlite_wal_and_conversations_roundtrip(self):
+        import sqlite3
+
+        spec = importlib.util.spec_from_file_location("settings_sync", HELPER)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            home, state, restored = root / "home", root / "state", root / "fresh-home"
+
+            # Create a live WAL-mode SQLite database with active uncheckpointed writes.
+            db_path = home / ".t3/userdata/statev2.sqlite"
+            db_path.parent.mkdir(parents=True, exist_ok=True)
+            conn = sqlite3.connect(str(db_path))
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA wal_autocheckpoint=0")
+            conn.execute("CREATE TABLE threads (id TEXT PRIMARY KEY, title TEXT)")
+            conn.execute("INSERT INTO threads VALUES ('t1', 'Keep my work')")
+            conn.commit()
+            self.assertTrue(pathlib.Path(f"{db_path}-wal").exists())
+
+            # Create thread attachments, Antigravity conversations/brain, and Codex sessions.
+            state_files = {
+                ".t3/userdata/attachments/img.png": "png-bytes",
+                ".t3/userdata/providers/antigravity/abc/antigravity-acp/conversations/c1.pb": "conv-1",
+                ".t3/userdata/providers/antigravity/abc/antigravity-acp/brain/c1/plan.md": "# Plan",
+                ".codex/sessions/2026/s1.jsonl": '{"type":"session"}\n',
+                ".codex/session_index.jsonl": '{"id":"s1"}\n',
+            }
+            for rel, content in state_files.items():
+                p = home / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content)
+
+            db_sigs, file_sigs = {}, {}
+            dbs, files = module.backup_state(home, state, db_sigs, file_sigs)
+            self.assertEqual(dbs, 1)
+            self.assertEqual(files, len(state_files))
+
+            # Unchanged DB and files are skipped on subsequent ticks.
+            dbs2, files2 = module.backup_state(home, state, db_sigs, file_sigs)
+            self.assertEqual((dbs2, files2), (0, 0))
+
+            # New WAL writes are captured on the next tick.
+            conn.execute("INSERT INTO threads VALUES ('t2', 'Second thread')")
+            conn.commit()
+            dbs3, _ = module.backup_state(home, state, db_sigs, file_sigs)
+            self.assertEqual(dbs3, 1)
+            conn.close()
+
+            # Restore into a completely fresh ephemeral home.
+            r_dbs, r_files = module.restore_state(state, restored)
+            self.assertEqual(r_dbs, 1)
+            self.assertEqual(r_files, len(state_files))
+            self.assertFalse(pathlib.Path(f"{restored / '.t3/userdata/statev2.sqlite'}-wal").exists())
+
+            verify_conn = sqlite3.connect(str(restored / ".t3/userdata/statev2.sqlite"))
+            rows = verify_conn.execute("SELECT id, title FROM threads ORDER BY id").fetchall()
+            verify_conn.close()
+            self.assertEqual(rows, [("t1", "Keep my work"), ("t2", "Second thread")])
+            for rel, content in state_files.items():
+                self.assertEqual((restored / rel).read_text(), content)
+
 
 if __name__ == "__main__":
     unittest.main()
