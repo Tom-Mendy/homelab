@@ -27,13 +27,20 @@ fi
 
 agy_version='1.5.30'
 if ! command -v agy >/dev/null 2>&1 || [ "$(agy --version 2>/dev/null | head -1)" != "$agy_version" ]; then
-  agy_tmp="$(mktemp -d)"
-  curl -fsSL "https://storage.googleapis.com/antigravity-public/antigravity-cli/${agy_version}-5949881047711744/linux-x64/cli_linux_x64.tar.gz" -o "$agy_tmp/agy.tar.gz"
-  printf '%s  %s\n' 'de52a594377781005cf96e28736e15f9e198abec6c473a366ada3c96072798d37a6327c8af4e6297e9bada5f3a1419c686588d85d09ac59a38335525d99dc868' "$agy_tmp/agy.tar.gz" | sha512sum -c -
-  tar -xzf "$agy_tmp/agy.tar.gz" -C "$agy_tmp" antigravity
-  install -m 0755 "$agy_tmp/antigravity" "$HOME/.local/bin/agy"
-  ln -sfn agy "$HOME/.local/bin/antigravity"
-  rm -rf "$agy_tmp"
+  # An unavailable provider download must not prevent T3 Code from starting.
+  if ! (
+    agy_tmp="$(mktemp -d)" &&
+    trap 'rm -rf "$agy_tmp"' EXIT &&
+    curl -fsSL --connect-timeout 10 --max-time 120 \
+      "https://storage.googleapis.com/antigravity-public/antigravity-cli/${agy_version}-6546581994995712/linux-x64/cli_linux_x64.tar.gz" \
+      -o "$agy_tmp/agy.tar.gz" &&
+    printf '%s  %s\n' 'de52a594377781005cf96e28736e15f9e198abec6c473a366ada3c96072798d37a6327c8af4e6297e9bada5f3a1419c686588d85d09ac59a38335525d99dc868' "$agy_tmp/agy.tar.gz" | sha512sum -c - &&
+    tar -xzf "$agy_tmp/agy.tar.gz" -C "$agy_tmp" antigravity &&
+    install -m 0755 "$agy_tmp/antigravity" "$HOME/.local/bin/agy" &&
+    ln -sfn agy "$HOME/.local/bin/antigravity"
+  ); then
+    echo "Warning: Antigravity CLI installation failed. Continuing T3 Code startup." >&2
+  fi
 fi
 
 flux_mcp_version='0.65.0'
