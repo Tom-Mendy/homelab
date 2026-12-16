@@ -6,6 +6,6 @@
     "namespace": "searxng"
   },
   "data": {
-    "settings.yml": "use_default_settings: true\nsearch:\n  # OpenWebUI consumes the JSON search API.\n  formats:\n    - html\n    - json\n"
+    "settings.yml": "use_default_settings: true\nsearch:\n  formats:\n    - html\n    - json\n"
   }
 }

@@ -7,7 +7,6 @@ data:
   settings.yml: |
     use_default_settings: true
     search:
-      # OpenWebUI consumes the JSON search API.
       formats:
         - html
         - json

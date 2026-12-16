@@ -16,7 +16,6 @@ customDNS:
     blocky.home.tom-mendy.com: 10.0.0.60
     ollama.home.tom-mendy.com: 10.0.0.60
     librechat.home.tom-mendy.com: 10.0.0.60
-    openwebui.home.tom-mendy.com: 10.0.0.60
     searxng.home.tom-mendy.com: 10.0.0.60
     vaultwarden.home.tom-mendy.com: 10.0.0.60
     homepage.home.tom-mendy.com: 10.0.0.60
