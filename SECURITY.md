@@ -2,7 +2,8 @@
 
 This repository does not contain production secrets.
 
-Secrets are managed outside Git using Infisical and Kubernetes secrets are
+Talos workload secrets are managed outside Git using OpenBao. Kubernetes
+Secrets are
 generated at deployment time.
 
 The public service domains and network values describe the live homelab and are

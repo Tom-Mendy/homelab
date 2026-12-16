@@ -14,7 +14,7 @@ starter template.
 - GitOps reconciliation with Flux, Helm releases, and Kustomize.
 - Local Helm charts for project-specific Kubernetes resources.
 - Identity and SSO with Authentik and OIDC.
-- Runtime secret delivery with Infisical, without committing credentials.
+- Runtime secret delivery with OpenBao and External Secrets Operator.
 - PostgreSQL clusters managed by CloudNativePG.
 - Shared NFS-backed persistent storage that is independent of worker nodes.
 - Ingress and TLS routing with Traefik.
@@ -35,7 +35,7 @@ The live cluster has one control-plane node and two workers:
 | Git source | Private Forgejo repository inside the cluster |
 | Ingress | Traefik |
 | Identity | Authentik with OIDC integrations |
-| Secrets | Infisical Operator and external secret resources |
+| Secrets | OpenBao and External Secrets Operator |
 | Databases | CloudNativePG PostgreSQL clusters |
 | Persistent storage | Synology NFS at `10.0.0.11:/volume1/k8s`, exposed as `nfs-k8s` |
 | Observability | Prometheus and Grafana |
@@ -64,10 +64,11 @@ homelab/
 └── README.md
 ```
 
-The `kubernetes/` directory contains both local charts and values consumed by
-external charts. `kubernetes/flux/cluster/` is the entry point for steady-state
-reconciliation. `active-local-charts.txt` defines the charts rendered by the
-local validation scripts.
+The `kubernetes/` directory contains local Helm charts and upstream chart values.
+The live Talos cluster reconciles `kubernetes/gitops/root/` and the application
+and platform paths registered in `kubernetes/bootstrap/`.
+`kubernetes/flux/cluster/` contains the former cluster configuration.
+`active-local-charts.txt` defines the charts rendered by local validation.
 
 ## Getting started
 
@@ -102,9 +103,9 @@ kubectl kustomize --load-restrictor=LoadRestrictionsNone \
 ### Bootstrap or recover the cluster
 
 A live deployment requires an existing Kubernetes cluster, access to the
-Synology NFS export, a private Forgejo deploy key, and Infisical bootstrap
-credentials. A full cluster rebuild also depends on Forgejo data being
-available before Flux can fetch its source.
+Synology NFS export, a private Forgejo deploy key, and the
+[OpenBao recovery material](docs/openbao-migration.md). A full cluster rebuild
+also depends on Forgejo data being available before Flux can fetch its source.
 
 Follow [`docs/flux-gitops.md`](docs/flux-gitops.md) for the ordered bootstrap
 procedure. It covers preparing external identity and secret material, installing
@@ -124,7 +125,7 @@ in Git. For data recovery and node loss, use
 3. Add an external chart source to `kubernetes/flux/cluster/sources.yaml` when
    needed.
 4. Add ingress, DNS, identity, and homepage configuration when applicable.
-5. Store runtime credentials in Infisical and reference them from the chart.
+5. Store runtime credentials in OpenBao and reference the resulting Kubernetes Secret.
 6. Run the local validation commands before opening a change.
 
 For persistent workloads, use `storageClassName: nfs-k8s`. Worker-local storage

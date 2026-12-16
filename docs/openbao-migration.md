@@ -28,17 +28,26 @@ the definitions pruned by Flux.
 
 ## Infisical retirement
 
-On 2026-12-13, the Talos Infisical HelmRelease and Flux Kustomization
-were suspended, the application, operator, and Redis were scaled to zero,
-and the ingress routes were removed. The PostgreSQL cluster, backup job, and
-existing PVCs were retained for rollback. Talos had no Infisical sync resources
-writing workload Secrets at shutdown.
+The Talos cutover now has 25 healthy ExternalSecrets. The Infisical
+application, Redis workload, operator, CRDs, and Flux reconciliation were
+removed on 2026-12-16. The historical chart values under
+`kubernetes/flux/cluster/` and associated local charts describe the former
+cluster. Use the Talos bootstrap paths for new deployments.
 
-To roll back the service shutdown on Talos, resume the Infisical Kustomization
-and HelmRelease with the last revision that still contains the Infisical
-manifests. Restore the Redis replica if Helm has yet to reconcile it. Use the
-separate writer rollback procedure below only if switching workload Secret
-ownership back to Infisical.
+The `infisical` namespace holds the hibernated PostgreSQL cluster, application
+recovery configuration, suspended backup CronJob, and retained PVCs. A final
+dump was taken before hibernation. Both the Infisical and OpenBao dumps were
+restored into disposable PostgreSQL instances. This validates the SQL
+archives. A full OpenBao recovery drill also requires unsealing a restored
+server with the original shares and checking its KV data.
+[CloudNativePG hibernation](https://cloudnative-pg.io/docs/current/declarative_hibernation/)
+
+For recovery of source-only data, rehydrate `infisical-postgres` by removing
+its `cnpg.io/hibernation` annotation and recover the application manifests from
+revision `8e558edfdc41514550c4ea255e908bed3486873f`. Keep the recovery instance
+isolated from workload syncs. Before permanently deleting the retained data,
+verify that any source-only projects and clients have been accounted for and
+complete the full OpenBao recovery drill.
 
 ## Bring up OpenBao
 
@@ -67,7 +76,7 @@ ownership back to Infisical.
    ./scripts/migrate-infisical-to-openbao.py configure-roles
    ```
 
-## Verify before switching writers
+## Verify before switching writers (historical procedure)
 
 Confirm the current kubectl context is the Talos cluster and review
 `kubernetes/gitops/platform/openbao/migration-targets.json` against the live
@@ -94,7 +103,7 @@ Inventory and migrate Infisical projects, environments, and clients that do
 not produce Kubernetes Secrets before retiring Infisical. The rendered
 Kubernetes Secrets only contain keys used by these workloads.
 
-## Switch writers and retain rollback
+## Switch writers and retain rollback (historical procedure)
 
 1. Freeze edits to the source secrets and rerun the comparison. Generate the
    production resources with `./scripts/migrate-infisical-to-openbao.py render`.

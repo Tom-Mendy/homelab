@@ -3,7 +3,6 @@ kind: Kustomization
 resources:
   - configmap.yaml
   - deployment.yaml
-  - serviceaccount.yaml
   - service.yaml
   - tuwunel-config.json
   - tuwunel-deployment.json

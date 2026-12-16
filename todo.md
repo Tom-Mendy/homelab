@@ -7,7 +7,7 @@
       media VPN, Atuin, and Keel.
 - [x] Remove Grafana committed admin secret and rely on Helm-generated admin
       credentials.
-- [ ] Optional: move Forgejo runner live-only Secret to Infisical.
+- [ ] Optional: move Forgejo runner live-only Secret to OpenBao.
 - [x] Optional: purge/rotate old Git history secrets if this repository was
       pushed/shared while secrets were committed.
 - [x] Add secret scanning CI with gitleaks or equivalent.

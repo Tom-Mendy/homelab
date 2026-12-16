@@ -97,25 +97,6 @@
             "patch",
             "delete"
           ]
-        },
-        {
-          "apiGroups": [
-            "secrets.infisical.com"
-          ],
-          "resources": [
-            "infisicalconnections",
-            "infisicalauths",
-            "infisicalstaticsecrets"
-          ],
-          "verbs": [
-            "get",
-            "list",
-            "watch",
-            "create",
-            "update",
-            "patch",
-            "delete"
-          ]
         }
       ]
     },

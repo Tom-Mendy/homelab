@@ -6,9 +6,6 @@
     "namespace": "matrix",
     "labels": {
       "app.kubernetes.io/name": "tuwunel"
-    },
-    "annotations": {
-      "secrets.infisical.com/auto-reload": "true"
     }
   },
   "spec": {

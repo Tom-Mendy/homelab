@@ -15,7 +15,7 @@ flowchart TB
     subgraph Platform
         Ingress[Traefik ingress and TLS]
         Identity[Authentik and OIDC]
-        Secrets[Infisical Operator]
+        Secrets[OpenBao and External Secrets Operator]
         Storage[NFS provisioner and nfs-k8s]
         Database[CloudNativePG]
         Metrics[Prometheus and Grafana]
@@ -61,7 +61,8 @@ database, storage, and application releases.
 
 - Traefik receives HTTP and TCP traffic and routes it to in-cluster Services.
 - Authentik provides SSO through OIDC clients defined in its blueprints.
-- Infisical supplies runtime credentials through Kubernetes custom resources.
+- External Secrets Operator reads OpenBao and synchronizes workload credentials
+  into Kubernetes Secrets.
 - The NFS subdir provisioner creates PVC directories below the Synology export.
 - CloudNativePG manages PostgreSQL clusters used by stateful services.
 - Prometheus collects metrics and Grafana presents dashboards.
