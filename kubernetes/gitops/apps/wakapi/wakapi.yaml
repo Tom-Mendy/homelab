@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: wakapi
-          image: ghcr.io/muety/wakapi:2.18.2@sha256:7a14217db1b6a47816c8d8d0590cc40fa12fd409dfed6c194bbb4cd50f43d913
+          image: ghcr.io/muety/wakapi:2.19.1@sha256:4f2a2d0a3cc299e73a9ec2298f43e2beb7a3ff99892c04983d505a98cb6ae7df
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
