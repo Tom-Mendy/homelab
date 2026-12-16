@@ -13,7 +13,7 @@ spec:
       memory: 512Mi
   affinity:
     podAntiAffinityType: required
-  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:d8fa1853a8fa8f124d1396b410ab1f94ba5d143dc631ce8b017e32122225e4b3
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9955fe9f9b675c4c4ac3891b96ea58a69dc7e029211c9d6a6cd1b2b68deb57c9
   storage:
     size: 5Gi
     storageClass: nfs-k8s
