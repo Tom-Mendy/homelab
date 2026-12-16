@@ -19,9 +19,6 @@ patches:
         path: /spec/jobTemplate/spec/template/spec/volumes/0/persistentVolumeClaim/claimName
         value: atuin-postgres-backups
       - op: replace
-        path: /spec/jobTemplate/spec/template/spec/containers/0/image
-        value: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:d8fa1853a8fa8f124d1396b410ab1f94ba5d143dc631ce8b017e32122225e4b3
-      - op: replace
         path: /spec/jobTemplate/spec/template/spec/containers/0/env
         value:
           - {name: BACKUP_NAME, value: atuin}
