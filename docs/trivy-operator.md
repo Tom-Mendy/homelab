@@ -62,7 +62,7 @@ across reports.
 OpenBao had two of three database instances ready, with its third pod pending
 while `node2` was cordoned. Its server image was deferred and its updated
 backup CronJob completed a fresh TLS-verified logical backup. The Open WebUI
-backup has no live PostgreSQL service in the `ollama` namespace.
+backup CronJob was removed. Its existing backup claim is retained in `ollama`.
 
 The scanned PostgreSQL 17.12 Trixie image still reports `CVE-2026-6653` in
 `libxml2` and contains the Debian snakeoil key. The Grafana database uses the
