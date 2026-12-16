@@ -31,6 +31,16 @@ binary and updates the Alpine runtime packages. Flux pulls the rebuilt image
 by digest from Forgejo. When Aqua ships a patched release, scan it before
 switching back.
 
+CloudNativePG 1.30.3 supports PostgreSQL 19 and runs instance-manager updates
+in place. Verify the running manager with `/proc/1/exe version` from the
+PostgreSQL container. An in-place update preserves the older bootstrap image
+in the Pod specification, so the Trivy image report changes when the
+Pod is recreated. Check replication and a recent backup before restarting a
+cluster. Defer pod refreshes when instances are pending. On December 16 the
+operator and ten refreshed clusters had 1,197 fewer findings across their
+21 updated reports. OpenBao still had two ready instances and a pending third
+replica, and its two running instance managers stayed on 1.30.1.
+
 Compare image findings by digest and architecture. Replica reports and reports
 for older ReplicaSets can count the same findings multiple times. Confirm the
 running Pod image and its new report after each rollout.
