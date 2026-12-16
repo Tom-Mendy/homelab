@@ -43,10 +43,15 @@ succeeded. Roll out one cluster at a time with a switchover. Verify both
 instances use the new digest and run a fresh backup. Keep the `system` image
 where in-core Barman Cloud is in use.
 
-The updated logical backup CronJobs use Alpine PostgreSQL clients pinned by
-digest and matched to the server major version. They invoke their backup shell
-directly, bypassing the image entrypoint and its bundled `gosu` binary. Trivy
-still reports vulnerabilities in that binary.
+The logical backup CronJobs use Alpine PostgreSQL clients pinned by digest
+and matched to the server major version. The
+[backup client build](../kubernetes/postgres-backup-client/Dockerfile) removes
+the unused `gosu` binary and server entrypoint. Scan the published digests
+and run a live backup with each major version before updating the CronJobs.
+
+Forgejo's own backup uses the upstream Docker Hub image so it can pull its
+client during a Forgejo outage. Its backup shell bypasses the entrypoint and
+does not invoke `gosu`, which Trivy still reports.
 
 On December 16, ten clusters returned to two ready instances with streaming
 replication after their switchovers. Each passed a fresh logical backup.
