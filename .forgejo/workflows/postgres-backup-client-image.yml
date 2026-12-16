@@ -1,0 +1,42 @@
+name: publish-postgres-backup-client
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/postgres-backup-client/**
+      - .forgejo/workflows/postgres-backup-client-image.yml
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: forgejo.tom-mendy.com/tom-mendy/postgres-backup-client
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to Forgejo registry
+        env:
+          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+
+      - name: Build, verify and publish
+        run: |
+          set -eu
+          while read -r version base; do
+            image="$IMAGE:$version-${FORGEJO_SHA}"
+            docker build --platform linux/amd64 --provenance=false \
+              --build-arg "POSTGRES_IMAGE=$base" --tag "$image" kubernetes/postgres-backup-client
+            docker run --rm --user 26 --read-only --entrypoint /bin/sh "$image" -ec '
+              test ! -e /usr/local/bin/gosu
+              pg_dump --version
+              pg_restore --version
+            '
+            docker push "$image"
+          done < kubernetes/postgres-backup-client/bases.txt
