@@ -35,12 +35,29 @@ Compare image findings by digest and architecture. Replica reports and reports
 for older ReplicaSets can count the same findings multiple times. Confirm the
 running Pod image and its new report after each rollout.
 
-For CloudNativePG image updates, check that all instances are ready and that
-the latest backup succeeded. Use a switchover for healthy replicated clusters
-to avoid waiting on application connections during an in-place primary stop.
-Verify that both instances run the new image and run a backup using the updated
-client. Authentik, Forgejo and Job Search Manager each had an unhealthy replica
-before the December 4 review. Restore replication before updating their servers.
+For the PostgreSQL 18.7 and 19.0 instances that use logical backups, the
+Trixie `standard` image preserves JIT, locales and bundled extensions while
+removing the in-image Barman Cloud tools. Before changing a server, check that
+all instances are ready, replication is streaming and the latest backup
+succeeded. Roll out one cluster at a time with a switchover. Verify both
+instances use the new digest and run a fresh backup. Keep the `system` image
+where in-core Barman Cloud is in use.
+
+The updated logical backup CronJobs use Alpine PostgreSQL clients pinned by
+digest and matched to the server major version. They invoke their backup shell
+directly, bypassing the image entrypoint and its bundled `gosu` binary. Trivy
+still reports vulnerabilities in that binary.
+
+On December 16, ten clusters returned to two ready instances with streaming
+replication after their switchovers. Each passed a fresh logical backup.
+Trivy recorded 9,336 fewer findings across the 20 updated database pod reports
+and 12 updated backup CronJob reports. The count includes findings repeated
+across reports.
+
+OpenBao had two of three database instances ready, with its third pod pending
+while `node2` was cordoned. Its server image was deferred and its updated
+backup CronJob completed a fresh TLS-verified logical backup. The Open WebUI
+backup has no live PostgreSQL service in the `ollama` namespace.
 
 The scanned PostgreSQL 17.12 Trixie image still reports `CVE-2026-6653` in
 `libxml2` and contains the Debian snakeoil key. The Grafana database uses the
@@ -71,7 +88,7 @@ reach independently of Harbor. Re-scan the next upstream release before
 switching back to upstream images.
 
 Job Search Manager pins PostgreSQL 18.7 on Trixie for the database and
-backup client. CloudNativePG uses a switchover for the minor upgrade.
+PostgreSQL 18.7 on Alpine for the backup client.
 Trivy still reports CVE-2026-6653 in `libxml2` on PostgreSQL 18.7 and 19.0.
 [Debian tracks the issue](https://security-tracker.debian.org/tracker/CVE-2026-6653)
 without a fixed Trixie package.
