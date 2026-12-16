@@ -1,7 +1,7 @@
 # Trivy Operator on Talos
 
 Flux installs Trivy Operator in `trivy-system` using the pinned
-[Aqua Security chart](https://github.com/aquasecurity/helm-charts/releases/tag/trivy-operator-0.38.1).
+[Aqua Security chart](https://github.com/aquasecurity/helm-charts/releases/tag/trivy-operator-0.39.0).
 The operator scans workload images and audits Kubernetes configuration and RBAC
 across the cluster. It runs up to two scan jobs at a time. Infrastructure
 assessment is disabled to avoid mounting Talos host files.
@@ -24,12 +24,11 @@ kubectl --context talos-homelab get vulnerabilityreports,configauditreports -A
 
 ## Remediation checks
 
-The operator image is rebuilt from Aqua's v0.36.1 source with containerd
-v2.4.2 to address CVE-2026-95839. The
-[Dockerfile](../kubernetes/trivy-operator/Dockerfile) replaces the operator
-binary and updates the Alpine runtime packages. Flux pulls the rebuilt image
-by digest from Forgejo. When Aqua ships a patched release, scan it before
-switching back.
+Aqua's v0.37.0 image includes containerd v2.4.2, which fixes
+CVE-2026-95839. This release supersedes the
+[local rebuild of v0.36.1](../kubernetes/trivy-operator/Dockerfile).
+Flux pins the upstream operator and keeps the post-renderer that removes
+access to `nodes/proxy`.
 
 CloudNativePG 1.30.3 supports PostgreSQL 19 and runs instance-manager updates
 in place. Verify the running manager with `/proc/1/exe version` from the
