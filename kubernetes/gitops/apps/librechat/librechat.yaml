@@ -25,3 +25,34 @@ webSearch:
   allowedAddresses:
     - searxng.searxng.svc.cluster.local:8080
     - firecrawl.ollama.svc.cluster.local:3002
+interface:
+  defaultPinnedTools:
+    - web_search
+modelSpecs:
+  enforce: false
+  prioritize: true
+  addedEndpoints:
+    - Ollama
+  list:
+    - name: gemma4-e2b
+      label: Gemma 4 E2B
+      default: true
+      webSearch: true
+      preset:
+        endpoint: Ollama
+        endpointType: custom
+        model: gemma4:e2b
+    - name: deepseek-r1-8b
+      label: DeepSeek R1 8B
+      webSearch: true
+      preset:
+        endpoint: Ollama
+        endpointType: custom
+        model: deepseek-r1:8b
+    - name: spark-x2.6-4b
+      label: Spark X2.6 4B
+      webSearch: true
+      preset:
+        endpoint: Ollama
+        endpointType: custom
+        model: SparkLLM/Spark-X2.6-4B:q8_0
