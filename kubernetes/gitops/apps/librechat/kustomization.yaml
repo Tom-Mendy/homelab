@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: ollama
 resources:
   - deployment.yaml
+  - firecrawl.yaml
   - ingress.yaml
   - storage.yaml
 configMapGenerator:

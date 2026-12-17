@@ -130,6 +130,10 @@ spec:
               value: "true"
             - name: SEARCH
               value: "false"
+            - name: FIRECRAWL_API_KEY
+              value: fc-local-self-hosted
+            - name: FIRECRAWL_API_URL
+              value: http://firecrawl.ollama.svc.cluster.local:3002
           ports:
             - name: http
               containerPort: 3080

@@ -13,3 +13,15 @@ endpoints:
       modelDisplayLabel: Ollama
       titleConvo: true
       titleModel: current_model
+webSearch:
+  searchProvider: searxng
+  searxngInstanceUrl: http://searxng.searxng.svc.cluster.local:8080
+  scraperProvider: firecrawl
+  firecrawlApiUrl: '${FIRECRAWL_API_URL}'
+  firecrawlApiKey: '${FIRECRAWL_API_KEY}'
+  firecrawlVersion: v2
+  scraperTimeout: 15000
+  rerankerType: none
+  allowedAddresses:
+    - searxng.searxng.svc.cluster.local:8080
+    - firecrawl.ollama.svc.cluster.local:3002
