@@ -43,16 +43,6 @@ if ! command -v agy >/dev/null 2>&1 || [ "$(agy --version 2>/dev/null | head -1)
   fi
 fi
 
-flux_mcp_version='0.65.0'
-if ! command -v flux-operator-mcp >/dev/null 2>&1 || ! flux-operator-mcp --version 2>/dev/null | grep -Fq "$flux_mcp_version"; then
-  flux_tmp="$(mktemp -d)"
-  curl -fsSL "https://github.com/controlplaneio-fluxcd/flux-operator/releases/download/v${flux_mcp_version}/flux-operator-mcp_${flux_mcp_version}_linux_amd64.tar.gz" -o "$flux_tmp/flux-operator-mcp.tar.gz"
-  printf '%s  %s\n' 'ca8162e3481f00c7245cd9b50e82c251e08bcca7af1f99de249237b126861ce0' "$flux_tmp/flux-operator-mcp.tar.gz" | sha256sum -c -
-  tar -xzf "$flux_tmp/flux-operator-mcp.tar.gz" -C "$flux_tmp" flux-operator-mcp
-  install -m 0755 "$flux_tmp/flux-operator-mcp" "$HOME/.local/bin/flux-operator-mcp"
-  rm -rf "$flux_tmp"
-fi
-
 prom_mcp_version='0.18.0'
 if [ ! -x "$HOME/.local/bin/prometheus-mcp-server" ]; then
   prom_tmp="$(mktemp -d)"
@@ -101,12 +91,15 @@ EOF
   chmod 600 "$HOME/.gemini/antigravity-cli/settings.json"
 fi
 
-# Register flux-operator-mcp (in-cluster ServiceAccount, read-only) for agy and Codex without overwriting user config.
-python3 - <<'PY'
-import json, os, pathlib, re, tempfile
+# Remove the retired Flux MCP registrations restored from persisted settings.
+python3 - <<'PYTHON'
+import json
+import os
+import pathlib
+import re
+import tempfile
+
 home = pathlib.Path.home()
-binary = str(home / ".local/bin/flux-operator-mcp")
-args = ["serve", "--read-only=true"]
 
 def atomic_write(path, text):
     fd, tmp = tempfile.mkstemp(prefix=".mcp-", dir=path.parent)
@@ -122,20 +115,26 @@ def atomic_write(path, text):
 agy = home / ".gemini/config/mcp_config.json"
 try:
     data = json.loads(agy.read_text())
-except (OSError, json.JSONDecodeError):
-    data = {}
-servers = data.setdefault("mcpServers", {})
-if "flux-operator-mcp" not in servers:
-    servers["flux-operator-mcp"] = {"command": binary, "args": args}
+except (FileNotFoundError, json.JSONDecodeError):
+    data = None
+servers = data.get("mcpServers") if isinstance(data, dict) else None
+if isinstance(servers, dict) and "flux-operator-mcp" in servers:
+    del servers["flux-operator-mcp"]
     atomic_write(agy, json.dumps(data, indent=2) + "\n")
 
 codex = home / ".codex/config.toml"
-codex.parent.mkdir(parents=True, exist_ok=True)
-text = codex.read_text() if codex.is_file() else ""
-if not re.search(r"^\[mcp_servers\.flux-operator-mcp\]", text, re.M):
-    block = '[mcp_servers.flux-operator-mcp]\ncommand = "%s"\nargs = %s\n' % (binary, json.dumps(args))
-    atomic_write(codex, text + ("\n" if text and not text.endswith("\n\n") else "") + block)
-PY
+if codex.is_file():
+    text = codex.read_text()
+    binary = home / ".local/bin/flux-operator-mcp"
+    generated_block = (
+        '[mcp_servers.flux-operator-mcp]\n'
+        f'command = "{binary}"\n'
+        'args = ["serve", "--read-only=true"]\n'
+    )
+    updated = re.sub(r"^" + re.escape(generated_block), "", text, flags=re.MULTILINE)
+    if updated != text:
+        atomic_write(codex, updated)
+PYTHON
 
 # Re-link persisted ~/.agents/skills entries into ~/.gemini/config/skills (settings-sync skips symlinks).
 find "$HOME/.gemini/config/skills" -maxdepth 1 -type l ! -exec test -e {} \; -delete

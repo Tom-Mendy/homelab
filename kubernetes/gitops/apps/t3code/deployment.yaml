@@ -19,7 +19,7 @@ spec:
     spec:
       # Preserve the exact machine hostname across Pod recreations for t3connect pairing.
       hostname: t3code-pod
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
       serviceAccountName: t3code
       terminationGracePeriodSeconds: 120
       imagePullSecrets:

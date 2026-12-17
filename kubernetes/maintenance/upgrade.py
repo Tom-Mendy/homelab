@@ -23,6 +23,7 @@ HEALTHY_DATABASE = "Cluster in healthy state"
 APPROVED_SCHEMATICS = {
     "376567988ad370138ad8b2698212367b8edcb69b5fd68c80be1f2ec7d603b4ba",
     "c9078f9419961640c712a8bf2bb9174933dfcf1da383fd8ea2b7dc21493f8bac",
+    "4ba64c429e0aa252d716a668cf66b056b6ee3805f0ee0d7258a3a71e81df8e50",
 }
 VERSION = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 
