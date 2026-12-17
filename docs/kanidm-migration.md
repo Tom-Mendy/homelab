@@ -133,3 +133,13 @@ configured with PKCE (`S256`), `--oidc-email-claim=preferred_username`,
 5. **Decommission Authentik:** Only after interactive verification
    passes, remove Authentik and its outpost Ingresses.
 
+## Talos cutover on December 17
+
+The five forward-auth routes redirect unauthenticated requests to Kanidm.
+The Authentik server, worker, service and outpost routes were removed from
+Talos. The Authentik backup schedule is suspended. Its database claims and
+existing NFS backups are retained.
+
+PostgreSQL was hibernated after a final dump from the promoted primary.
+The checksummed `authentik-final.dump` and the saved Kubernetes definitions
+are in `~/.local/share/homelab/authentik-retirement.AvxMOD`.

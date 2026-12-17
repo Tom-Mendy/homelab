@@ -46,4 +46,12 @@ spec:
   path: ./kubernetes/gitops/apps/authentik-backup
   serviceAccountName: talos-authentik-backup-reconciler
   prune: false
+  patches:
+    - target:
+        kind: CronJob
+        name: authentik-postgres-backup
+      patch: |
+        - op: add
+          path: /spec/suspend
+          value: true
   wait: true

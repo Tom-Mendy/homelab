@@ -4,8 +4,6 @@ namespace: authentik
 resources:
   - namespace.yaml
   - serviceaccount.yaml
-  - outpost-ingresses.yaml
-  - qbittorrent-outpost-ingress.yaml
 configMapGenerator:
   - name: authentik-oidc-blueprint
     files:
