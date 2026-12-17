@@ -44,5 +44,11 @@ jobs:
               $1 ~ /^curl-libs[.]/ { found = 1 }
               END { exit (bad || !found) }
             '
-            docker push "$image"
+            for attempt in 1 2 3; do
+              if docker push "$image"; then
+                break
+              fi
+              test "$attempt" -lt 3
+              sleep 10
+            done
           done < "$context/bases.txt"
