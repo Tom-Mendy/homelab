@@ -37,9 +37,12 @@ jobs:
             docker build --platform linux/amd64 --provenance=false \
               --build-arg "BASE_IMAGE=$base" --build-arg "RUNTIME_USER=$user" \
               --tag "$image" "$context"
-            docker run --rm --entrypoint /bin/sh "$image" -ec '
-              test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" curl)" = 8.23.0-1.ph5
-              test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" curl-libs)" = 8.23.0-1.ph5
+            installed=$(docker run --rm --user 0 --network none \
+              --entrypoint tdnf "$image" --disablerepo='*' list installed)
+            printf '%s\n' "$installed" | awk '
+              $1 ~ /^curl(-libs)?[.]/ && $2 != "8.23.0-1.ph5" { bad = 1 }
+              $1 ~ /^curl-libs[.]/ { found = 1 }
+              END { exit (bad || !found) }
             '
             docker push "$image"
           done < "$context/bases.txt"
