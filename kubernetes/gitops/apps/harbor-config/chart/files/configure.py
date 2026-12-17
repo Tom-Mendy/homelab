@@ -106,9 +106,10 @@ def configure_project(project, registry_id):
     }
     if registry_id is not None:
         payload["registry_id"] = registry_id
-        payload["retention_days"] = 7
     existing = project_by_name(name)
     if existing is None:
+        if registry_id is not None:
+            payload["retention_days"] = 7
         request("POST", "/api/v2.0/projects", payload, expected=(201, 409))
     else:
         encoded = urllib.parse.quote(name, safe="")
