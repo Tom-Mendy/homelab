@@ -34,6 +34,11 @@ FILES = (
     ".gemini/antigravity-cli/settings.json", ".gemini/antigravity-cli/mcp_oauth_tokens.json",
     ".gemini/antigravity-cli/installation_id",
 )
+# Provider status snapshots used by T3 Code to hydrate saved Antigravity auth/models on startup
+# (excludes nested caches such as npm/ and pull-requests/).
+FILE_PATTERNS = (
+    ".t3/caches/*.json",
+)
 DIRECTORIES = (
     ".config/gh",
     ".t3/userdata/secrets", ".t3/userdata/themes",
@@ -110,6 +115,18 @@ def configuration_files(root):
         path = root / name
         if path.is_file() and not path.is_symlink():
             selected.add(Path(name))
+    for pattern in FILE_PATTERNS:
+        parent = (root / pattern).parent
+        if not parent.is_dir() or parent.is_symlink():
+            continue
+        for path in root.glob(pattern):
+            if (
+                not path.name.startswith(".")
+                and not _is_ephemeral_config(path.name)
+                and not path.is_symlink()
+                and path.is_file()
+            ):
+                selected.add(path.relative_to(root))
     for directory in DIRECTORIES:
         start = root / directory
         if not start.is_dir() or start.is_symlink():
