@@ -14,7 +14,7 @@
     "chart": {
       "spec": {
         "chart": "harbor",
-        "version": "1.19.4",
+        "version": "1.20.0",
         "sourceRef": {
           "kind": "HelmRepository",
           "name": "harbor",
@@ -98,7 +98,7 @@
       "core": {
         "image": {
           "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-core",
-          "tag": "2.15.5-curl1@sha256:1d2008de16184f0a12f14af9c0c5722093d5af5be79ad02ec57ae44e20a76bf9"
+          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:646cee1a60c7a45500b026728f5736e27826cd8d681c454ff3a8d733fe3cea5c"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "secret",
@@ -116,7 +116,7 @@
       "jobservice": {
         "image": {
           "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-jobservice",
-          "tag": "2.15.5-curl1@sha256:cc1adc29d8f3702736da430536edaeb531713446fb0343e9a858c5f6962f24cd"
+          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:8874426895f38268a60e07bcdc1af7e095d384b416d9ff1cb930b49df95d68f0"
         },
         "existingSecret": "harbor-secrets",
         "existingSecretKey": "JOBSERVICE_SECRET",
@@ -134,7 +134,7 @@
         "registry": {
           "image": {
             "repository": "forgejo.tom-mendy.com/tom-mendy/registry-photon",
-            "tag": "2.15.5-curl1@sha256:72751a1a771a000082b703c28de4d606f0c0781a9e1437044f9cb2818ac58dc4"
+            "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:daffa4d6b6ba84745aa82b6deb1510783ce8c5e5b926584c5e9971a97bea67ea"
           },
           "resources": {
             "requests": {
@@ -148,7 +148,7 @@
         "controller": {
           "image": {
             "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-registryctl",
-            "tag": "2.15.5-curl1@sha256:802904e070d69c6c574b4a90e3739bcc512fc85bf213d4c8addc59136fb35ada"
+            "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:383f346a3db7c812639ef890d74cb997d680a18de829645172eb002f700d147c"
           },
           "resources": {
             "requests": {
@@ -169,7 +169,7 @@
       "portal": {
         "image": {
           "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-portal",
-          "tag": "2.15.5-curl1@sha256:9d6cad90258bad3d15fe922c95748a9b58739282a97ee7d3460991fb984c57e5"
+          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:4e56b9139cd0a17079297ac7b57b1a71078c1ae6d6fd7153e633a9175131fce2"
         },
         "replicas": 1,
         "resources": {
@@ -184,14 +184,14 @@
       "trivy": {
         "image": {
           "repository": "forgejo.tom-mendy.com/tom-mendy/trivy-adapter-photon",
-          "tag": "2.15.5-curl1@sha256:fa303d5db77abeec0ca102347f306663ab5ee947354f4e7f5d66c04190a3e87b"
+          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:a90ffd125114467078f4f382c60984dd994f7c35f20a7ccd6e6455e0f6adbaa6"
         },
         "replicas": 1
       },
       "exporter": {
         "image": {
           "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-exporter",
-          "tag": "2.15.5-curl1@sha256:da87cfadab6262874ecae30c1438f0e639e98e007ebc3a5ec5740e094df88be2"
+          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:e782e771c9294c44a57f9744d5812af3684807d61a964892ba15c775fb4125c4"
         },
         "replicas": 1,
         "resources": {
@@ -215,7 +215,7 @@
           },
           "image": {
             "repository": "forgejo.tom-mendy.com/tom-mendy/harbor-db",
-            "tag": "2.15.5-curl1@sha256:6914548be40a678ebcb10ce1e8ea3ccd6590c0ee6a60e5c609dcfb49723f7775"
+            "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:07c24fb997dcbc796e0157a825eb866c2b4d785ef709cc6792f16cd30dfcbad9"
           },
           "resources": {
             "requests": {
@@ -243,7 +243,7 @@
         "internal": {
           "image": {
             "repository": "forgejo.tom-mendy.com/tom-mendy/valkey-photon",
-            "tag": "2.15.5-curl1@sha256:40203b4027522c5eddebcebd4fa4a71d4c1696c28aacb4d036a297cdc91f7fb2"
+            "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:1cf11686cf1f08798ac74841dc054a0a69c8c5be7ea0c912f5cb9f0990ec70b8"
           },
           "resources": {
             "requests": {
