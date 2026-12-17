@@ -1,4 +1,4 @@
-{{- if .Values.namespace }}
+{{- if and .Values.namespace (ne .Values.createNamespace false) }}
 apiVersion: v1
 kind: Namespace
 metadata:

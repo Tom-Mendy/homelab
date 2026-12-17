@@ -1,0 +1,32 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ollama
+  namespace: ollama
+spec:
+  interval: 15m
+  timeout: 15m
+  releaseName: ollama
+  targetNamespace: ollama
+  storageNamespace: ollama
+  chart:
+    spec:
+      chart: ./kubernetes/ollama
+      reconcileStrategy: Revision
+      sourceRef:
+        kind: GitRepository
+        name: talos-bootstrap
+        namespace: flux-system
+  install:
+    createNamespace: false
+    remediation:
+      retries: 2
+  upgrade:
+    remediation:
+      retries: 2
+  driftDetection:
+    mode: enabled
+  values:
+    createNamespace: false
+    ingress:
+      enabled: false

@@ -4,6 +4,8 @@ kind: PersistentVolumeClaim
 metadata:
   name: ollama-data
   namespace: {{ .Values.namespace }}
+  annotations:
+    helm.sh/resource-policy: keep
   labels:
 {{ include "ollama-local.labels" . | nindent 4 }}
 spec:
