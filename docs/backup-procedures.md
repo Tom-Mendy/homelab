@@ -93,6 +93,18 @@ Recommended approach:
 Matrix-specific online backup, Synology snapshot, and restore steps are in
 `kubernetes/matrix/README.md`.
 
+### Harbor database upgrades
+
+Pause registry writes before making a database dump for a schema upgrade.
+The December 17 Harbor 2.16.0 cutover dump, PostgreSQL globals and checksum
+are in `~/.local/share/homelab/harbor-2.16-cutover.Ms6DeV` on the operator
+workstation. The upgrade kept the original registry and database PVCs.
+Schema 190 was rehearsed against a restored copy of a pre-upgrade dump.
+
+Harbor schema upgrades require restoring the pre-upgrade database for
+rollback. Preserve the previous release values and stop registry writes
+before restoring. [Harbor Helm upgrade guide](https://goharbor.io/docs/2.16.0/administration/upgrade/helm-upgrade/)
+
 ### Job Search Manager Garage
 
 The object backup CronJob copies documents to the shared backup claim. It

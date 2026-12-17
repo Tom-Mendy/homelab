@@ -94,11 +94,11 @@ with its live values and the image and security settings from
 Verify that a fresh `nfs-k8s` claim binds and that both worker nodes can read
 and write it.
 
-The upstream Harbor 2.15.5 images contain vulnerable Photon `curl` and
+The upstream Harbor 2.16.0 images contain vulnerable Photon `curl` and
 `curl-libs` packages. The [Harbor image build](../kubernetes/harbor/patched-images/)
 pins the upstream images and upgrades both packages to `8.23.0-1.ph5`.
-The registry consumes the rebuilt images by digest from Forgejo, which it can
-reach independently of Harbor. Re-scan the next upstream release before
+The registry pulls these digest-pinned images through the Forgejo LAN
+ingress, independently of Harbor. Re-scan the next upstream release before
 switching back to upstream images.
 
 Job Search Manager pins PostgreSQL 18.7 on Trixie for the database and
