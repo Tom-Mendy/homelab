@@ -1,0 +1,45 @@
+name: publish-harbor-patched-images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - kubernetes/harbor/patched-images/**
+      - .forgejo/workflows/harbor-patched-images.yml
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Log in to Forgejo registry
+        env:
+          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+
+      - name: Build, verify and publish
+        run: |
+          set -eu
+          context=kubernetes/harbor/patched-images
+          while read -r base user; do
+            component=${base##*/}
+            component=${component%%:*}
+            version=${base%%@*}
+            version=${version##*:v}
+            image="forgejo.tom-mendy.com/tom-mendy/$component:$version-curl1-${FORGEJO_SHA}"
+            docker build --platform linux/amd64 --provenance=false \
+              --build-arg "BASE_IMAGE=$base" --build-arg "RUNTIME_USER=$user" \
+              --tag "$image" "$context"
+            docker run --rm --entrypoint /bin/sh "$image" -ec '
+              test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" curl)" = 8.23.0-1.ph5
+              test "$(rpm -q --qf "%{VERSION}-%{RELEASE}" curl-libs)" = 8.23.0-1.ph5
+            '
+            docker push "$image"
+          done < "$context/bases.txt"
