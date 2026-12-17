@@ -93,6 +93,22 @@ Recommended approach:
 Matrix-specific online backup, Synology snapshot, and restore steps are in
 `kubernetes/matrix/README.md`.
 
+### Job Search Manager Garage
+
+The object backup CronJob copies documents to the shared backup claim. It
+does not capture Garage metadata, including the layout and credentials.
+
+Before upgrading across a Garage metadata format change, stop Garage and
+archive the entire data claim. Verify the archive and checksum before
+starting the new image. To roll back across the 2.5 format change, stop
+Garage and restore the matching pre-upgrade volume archive before starting
+the previous image. Preserve the Garage runtime Secret alongside the backup.
+
+The December 17 upgrade archive is
+`garage-pre-2.6.0-20261217T081226Z.tar.gz` at the root of
+`job-search-manager-backups`. The adjacent `.sha256` file and `.files` listing
+record its integrity check and contents.
+
 ### Forgejo major upgrades
 
 Flush Forgejo's queues before stopping the Deployment. The maintenance job
