@@ -13,6 +13,12 @@ endpoints:
       modelDisplayLabel: Ollama
       titleConvo: true
       titleModel: current_model
+fileConfig:
+  endpoints:
+    Ollama:
+      defaultLLMDeliveryPath:
+        overrides:
+          application/pdf: text
 webSearch:
   searchProvider: searxng
   searxngInstanceUrl: http://searxng.searxng.svc.cluster.local:8080

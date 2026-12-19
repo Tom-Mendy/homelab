@@ -28,5 +28,7 @@ spec:
     mode: enabled
   values:
     createNamespace: false
+    ollama:
+      contextLength: 16384
     ingress:
       enabled: false
