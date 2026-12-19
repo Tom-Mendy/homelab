@@ -57,6 +57,14 @@ spec:
               - op: add
                 path: /spec/template/spec/initContainers/1/args/-
                 value: --registry-mirror=https://docker-cache.home.tom-mendy.com
+              - op: test
+                path: /spec/template/spec/volumes/2/name
+                value: work
+              - op: replace
+                path: /spec/template/spec/volumes/2/emptyDir
+                value:
+                  medium: Memory
+                  sizeLimit: 5Gi
   values:
     listenerTemplate:
       spec:
@@ -74,7 +82,7 @@ spec:
       namespace: arc-systems
     githubConfigSecret: arc-github-auth-sumfeet
     githubConfigUrl: https://github.com/MrAmarok/sumfeet
-    maxRunners: 3
+    maxRunners: 2
     minRunners: 1
     runnerScaleSetName: arc-runner-set-sumfleet-tom
     scaleSetLabels:
@@ -107,7 +115,7 @@ spec:
             resources:
               limits:
                 cpu: '4'
-                memory: 4Gi
+                memory: 8Gi
               requests:
                 cpu: 500m
                 memory: 512Mi

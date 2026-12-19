@@ -7,7 +7,7 @@ scaleSetLabels:
   - self-hosted
   - dev
 
-maxRunners: 3
+maxRunners: 2
 minRunners: 1
 
 containerMode:
@@ -43,6 +43,6 @@ template:
             memory: "512Mi"
           limits:
             cpu: "4"
-            memory: "4Gi"
+            memory: "8Gi"
     imagePullSecrets:
       - name: sumfeet-harbor-pull
