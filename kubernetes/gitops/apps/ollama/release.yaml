@@ -29,6 +29,6 @@ spec:
   values:
     createNamespace: false
     ollama:
-      contextLength: 16384
+      contextLength: 49152
     ingress:
       enabled: false
