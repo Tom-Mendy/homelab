@@ -1,5 +1,20 @@
 version: 1.3.19
 endpoints:
+  agents:
+    # This deployment has no authenticated Code Interpreter backend.
+    capabilities:
+      - deferred_tools
+      - file_search
+      - web_search
+      - artifacts
+      - subagents
+      - actions
+      - context
+      - skills
+      - memory
+      - ask_user_question
+      - tools
+      - ocr
   custom:
     - name: Ollama
       apiKey: ollama
@@ -32,6 +47,7 @@ webSearch:
     - searxng.searxng.svc.cluster.local:8080
     - firecrawl.ollama.svc.cluster.local:3002
 interface:
+  runCode: false
   defaultPinnedTools:
     - web_search
 modelSpecs:
