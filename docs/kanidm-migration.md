@@ -93,11 +93,17 @@ stored in OpenBao (`workloads/*`) and synced to Kubernetes by ESO.
 | Grafana (`grafana`) | `https://grafana.home.tom-mendy.com/login/generic_oauth` | `grafana-users` | Migrated + DB `user_auth` re-linked |
 | Harbor (`harbor`) | `https://harbor.home.tom-mendy.com/c/oidc/callback` | `harbor-users` | Migrated + DB `oidc_user` re-linked |
 | Matrix (`matrix`) | `https://matrix.tom-mendy.com/_matrix/client/unstable/login/sso/callback/matrix` | `matrix-users` | Migrated (`userid_claims = ["preferred_username"]`) |
-| LibreChat (`openwebui`) | `https://librechat.home.tom-mendy.com/oauth/openid/callback` | `openwebui-users` | Migrated + MongoDB `openidId` re-linked + `roles` claim map |
+| LibreChat (`openwebui`) | `https://librechat.home.tom-mendy.com/oauth/openid/callback` | `openwebui-users` | Migrated + MongoDB OIDC binding updated + `roles` claim map |
 | OpenBao (`openbao`) | `https://secret.home.tom-mendy.com/ui/vault/auth/oidc/oidc/callback` (+ `http://localhost:8250/oidc/callback`) | Admins only | Configured (`auth/oidc`, role `admin`, policy `homelab-admin`, PKCE `S256`) |
 | Wakapi (`wakapi`) | `https://webapi.tom-mendy.com/oidc/kanidm/callback` | Admins only | Migrated + DB `users` (`auth_type`/`sub`) re-linked |
 | Infisical (`infisical`) | `https://infisical.home.tom-mendy.com/api/v1/sso/oidc/callback` | `infisical-users` | Kanidm client + OpenBao `workloads/kanidm/infisical-oidc` ready (UI handoff) |
 | Synology DSM (`synology`) | `https://nas.tom-mendy.com` | `synology-users` | Migrated (legacy RS256 + PKCE disabled + COOP popup header) |
+
+When migrating or restoring an existing LibreChat account, verify its account
+mapping and update both `openidId` and `openidIssuer` on the existing MongoDB
+user record. Use the Kanidm subject and the exact issuer advertised by the
+`openwebui` client's OIDC discovery document. A stale issuer blocks login
+even when the subject matches.
 
 ## Forward-auth applications (5)
 
