@@ -126,7 +126,7 @@ def configure_proxy_retention(name):
     policy = {
         "algorithm": "or",
         "scope": {"level": "project", "ref": project["project_id"]},
-        "trigger": {"kind": "Schedule", "settings": {"cron": "0 */5 * * * *"}},
+        "trigger": {"kind": "Schedule", "settings": {"cron": "0 0 2 * * *"}},
         "rules": [
             {
                 "id": 1,
@@ -153,6 +153,23 @@ def configure_proxy_retention(name):
         request("PUT", path, policy, expected=(200,))
 
 
+def configure_gc_schedule():
+    payload = {
+        "parameters": {
+            "delete_untagged": True,
+            "workers": 1,
+            "dry_run": False,
+        },
+        "schedule": {
+            "type": "Daily",
+            "cron": "0 0 4 * * *",
+        },
+    }
+    status, _ = request("PUT", "/api/v2.0/system/gc/schedule", payload, expected=(200, 404))
+    if status == 404:
+        request("POST", "/api/v2.0/system/gc/schedule", payload, expected=(201,))
+
+
 wait_for_harbor()
 oidc_config = {
     "oidc_endpoint": os.environ["HARBOR_OIDC_ENDPOINT"],
@@ -171,4 +188,5 @@ projects = json.loads(os.environ["HARBOR_PROXY_PROJECTS"])
 for project in projects:
     registry_id = None if project.get("projectType") == "local" else configure_registry(project)
     configure_project(project, registry_id)
-print(f"Configured {len(projects)} Harbor projects")
+configure_gc_schedule()
+print(f"Configured {len(projects)} Harbor projects and daily garbage collection")
