@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: harbor.home.tom-mendy.com/portfolio/portfolio # {"$imagepolicy": "flux-system:portfolio:name"}
   tag: latest # {"$imagepolicy": "flux-system:portfolio:tag"}
-  digest: sha256:08333a8094b51d51ff777e6dff3ffdabfa89e859a8da88b95d9f6f85ea778b38 # {"$imagepolicy": "flux-system:portfolio:digest"}
+  digest: sha256:be64a10e9eac4f07e651f5ec208658e683f5e0c0be752ff3893f7abef0761976 # {"$imagepolicy": "flux-system:portfolio:digest"}
   pullPolicy: IfNotPresent
 imagePullSecrets:
   - name: portfolio-registry-auth

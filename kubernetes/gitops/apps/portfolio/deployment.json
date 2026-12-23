@@ -33,7 +33,7 @@
         "automountServiceAccountToken": false,
         "containers": [
           {
-            "image": "harbor.home.tom-mendy.com/portfolio/portfolio:sha-a86247c59504925f696cbc4a3c89a39ac7474ede@sha256:3840a49285c0ee74fbd18a16adc27a626da8fdd0e745311c5408deae49f88d5e",
+            "image": "harbor.home.tom-mendy.com/portfolio/portfolio:sha-fc9511f29c54497a0c237a211bbdefa92fb04134@sha256:be64a10e9eac4f07e651f5ec208658e683f5e0c0be752ff3893f7abef0761976",
             "imagePullPolicy": "IfNotPresent",
             "livenessProbe": {
               "failureThreshold": 3,
