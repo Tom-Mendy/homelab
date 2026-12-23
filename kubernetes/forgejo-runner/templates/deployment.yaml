@@ -17,6 +17,10 @@ spec:
     spec:
       securityContext:
         fsGroup: {{ .Values.securityContext.fsGroup }}
+      {{- with .Values.affinity }}
+      affinity:
+{{ toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: docker
           image: "{{ .Values.docker.image.repository }}:{{ .Values.docker.image.tag }}"

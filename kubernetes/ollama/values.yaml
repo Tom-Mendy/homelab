@@ -32,7 +32,12 @@ tolerations:
     effect: NoSchedule
 
 resources:
+  requests:
+    cpu: 200m
+    memory: 2Gi
+    nvidia.com/gpu: 1
   limits:
+    memory: 12Gi
     nvidia.com/gpu: 1
 
 persistence:

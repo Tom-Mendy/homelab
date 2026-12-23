@@ -34,12 +34,14 @@ spec:
               - op: remove
                 path: /rules/14
   values:
+    excludeNamespaces: "arc-runners"
     image:
       registry: mirror.gcr.io
       repository: aquasec/trivy-operator
       tag: 0.37.0@sha256:4dfe61ed257069e865b695f4bf9b7a03c858507aa14a281358902c7716048a46
     resources:
       requests:
+        cpu: 50m
         memory: 768Mi
       limits:
         memory: 1536Mi
@@ -58,6 +60,13 @@ spec:
         tag: 0.77.0
       storageClassEnabled: false
       server:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: null
+            memory: 1Gi
         podSecurityContext:
           runAsGroup: 65534
           seccompProfile:

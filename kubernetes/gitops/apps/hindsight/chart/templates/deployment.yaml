@@ -24,6 +24,10 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
+      {{- with .Values.affinity }}
+      affinity:
+{{ toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: hindsight
           image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"

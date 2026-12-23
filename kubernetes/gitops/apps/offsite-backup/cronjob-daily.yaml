@@ -86,10 +86,10 @@ spec:
               resources:
                 requests:
                   cpu: 100m
-                  memory: 256Mi
+                  memory: 512Mi
                 limits:
-                  cpu: "2"
-                  memory: 2Gi
+                  cpu: "4"
+                  memory: 3Gi
               securityContext:
                 # Synology NFS exports contain directories owned by multiple
                 # workload UIDs (26, 472, 999, 1000). All source mounts are

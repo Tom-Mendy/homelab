@@ -9,6 +9,12 @@ global:
 newtInstances:
   - name: main-tunnel
     enabled: true
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+      limits:
+        memory: 512Mi
     auth:
       existingSecretName: newt-creds
       keys:

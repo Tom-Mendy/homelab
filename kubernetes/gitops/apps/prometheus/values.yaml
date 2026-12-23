@@ -27,13 +27,20 @@ scrapeConfigs:
     tls_config:
       # The API certificate covers this DNS name, not the migrated node IP.
       server_name: kubernetes.default.svc
+    # Drop unused high-cardinality histogram buckets (~150k series) while
+    # retaining _sum, _count, request rates, inflight counts, and object totals.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: (apiserver_.*|etcd_request_duration_seconds)_bucket
+        action: drop
   kubernetes-nodes-cadvisor:
     relabel_configs:
-      - action: labelmap
-        regex: __meta_kubernetes_node_label_(.+)
       - source_labels:
           - __meta_kubernetes_node_name
         target_label: node
+      - source_labels:
+          - __meta_kubernetes_node_label_kubernetes_io_hostname
+        target_label: kubernetes_io_hostname
       - source_labels:
           - __metrics_path__
         target_label: metrics_path
@@ -64,7 +71,8 @@ configmapReload:
 server:
   resources:
     requests:
-      memory: 1536Mi
+      cpu: 50m
+      memory: 1Gi
     limits:
       memory: 4Gi
   replicaCount: 1

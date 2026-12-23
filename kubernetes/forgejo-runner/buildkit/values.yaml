@@ -5,8 +5,8 @@ runner:
     - buildkit:docker://harbor.home.tom-mendy.com/homelab/ci/buildkit-forgejo@sha256:573c108b9221ef005ba2d62885f64b0028147ce5dbfc0b267843530ab286b26f
   resources:
     requests:
-      cpu: "500m"
-      memory: "512Mi"
+      cpu: "50m"
+      memory: "128Mi"
     limits:
       cpu: "2"
       memory: "4Gi"
@@ -21,13 +21,31 @@ docker:
   dataSizeLimit: 80Gi
   resources:
     requests:
-      cpu: "1"
-      memory: "4Gi"
+      cpu: "100m"
+      memory: "256Mi"
       ephemeral-storage: "20Gi"
     limits:
       cpu: "4"
       memory: "8Gi"
       ephemeral-storage: "80Gi"
+
+affinity:
+  nodeAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - node3
+      - weight: 50
+        preference:
+          matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - node2
 
 registryAuth:
   enabled: false

@@ -31,6 +31,23 @@ spec:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - node3
+            - weight: 50
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - node2
       initContainers:
         # Native sidecar restores settings and thread state before startup and flushes after T3 exits.
         - name: settings-sync
@@ -72,7 +89,6 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
-              cpu: 500m
               memory: 512Mi
           volumeMounts:
             - name: home
@@ -114,8 +130,8 @@ spec:
               memory: 2Gi
               ephemeral-storage: 1Gi
             limits:
-              cpu: "4"
-              memory: 10Gi
+              cpu: "8"
+              memory: 14Gi
               ephemeral-storage: 20Gi
           volumeMounts:
             - name: home

@@ -82,6 +82,7 @@
         "runAsGroup": { "type": "integer", "minimum": 1 },
         "fsGroup": { "type": "integer", "minimum": 1 }
       }
-    }
+    },
+    "affinity": { "type": "object" }
   }
 }

@@ -122,8 +122,12 @@ def healthy_databases():
     pods = kube_json("get", "pods", "--all-namespaces", "-l", "cnpg.io/podRole")["items"]
     databases = []
     for cluster in clusters:
-        namespace = cluster["metadata"]["namespace"]
-        name = cluster["metadata"]["name"]
+        metadata = cluster["metadata"]
+        annotations = metadata.get("annotations", {})
+        if annotations.get("cnpg.io/hibernation") == "on":
+            continue
+        namespace = metadata["namespace"]
+        name = metadata["name"]
         spec = cluster["spec"]
         status = cluster.get("status", {})
         ready_pods = {
@@ -149,6 +153,8 @@ def healthy_databases():
         ):
             raise RuntimeError(f"Database replicas are not healthy across nodes: {namespace}/{name}")
         databases.append((cluster, ready_pods))
+    if not databases:
+        raise RuntimeError("No active CloudNativePG clusters found")
     return databases
 
 
