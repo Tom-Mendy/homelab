@@ -2,7 +2,7 @@
   "ipam": {
     "mode": "kubernetes"
   },
-  "kubeProxyReplacement": false,
+  "kubeProxyReplacement": true,
   "operator": {
     "replicas": 1,
     "resources": {
