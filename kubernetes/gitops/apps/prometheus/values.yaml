@@ -44,6 +44,30 @@ scrapeConfigs:
       - source_labels:
           - __metrics_path__
         target_label: metrics_path
+    # Keep only container metrics used by dashboards/alerts and drop high-cardinality
+    # cgroup slices, pause-container non-network series, and virtual host interfaces
+    # (cuts active cAdvisor series by ~95%, from ~42k active / ~138k head to ~2k).
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: container_(cpu_usage_seconds_total|cpu_cfs_periods_total|cpu_cfs_throttled_periods_total|memory_working_set_bytes|memory_rss|memory_usage_bytes|memory_cache|oom_events_total|fs_usage_bytes|fs_limit_bytes|fs_reads_bytes_total|fs_writes_bytes_total|spec_cpu_quota|spec_memory_limit_bytes|network_receive_bytes_total|network_transmit_bytes_total)
+        action: keep
+      # Drop virtual/host-mesh network interfaces (lxc*, cilium_*, tunnel stubs, loopback)
+      # while keeping eth0, physical NICs, and VPN tun0/tun1.
+      - source_labels: [interface]
+        regex: lo|lxc.*|cilium_.*|veth.*|bond0|dummy0|ip6tnl0|sit0|tunl0|teql0|docker.*
+        action: drop
+      # Drop non-pod cgroup slices for network metrics (keeps pod sandbox traffic only).
+      - source_labels: [__name__, pod]
+        regex: container_network_(receive|transmit)_bytes_total;
+        action: drop
+      # Drop empty-container cgroup/pause series on non-network metrics, except node root
+      # (id="/") for CPU and filesystem totals used by node-level dashboard panels.
+      - source_labels: [__name__, container, id]
+        regex: container_(cpu_cfs_.*|memory_.*|oom_.*|fs_reads_.*|fs_writes_.*|spec_.*);;.*
+        action: drop
+      - source_labels: [__name__, container, id]
+        regex: container_(cpu_usage_seconds_total|fs_usage_bytes|fs_limit_bytes);;(|/.+)
+        action: drop
 
 alertmanager:
   enabled: false
