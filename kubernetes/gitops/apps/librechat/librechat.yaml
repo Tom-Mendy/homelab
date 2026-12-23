@@ -21,7 +21,7 @@ endpoints:
       baseURL: http://ollama.ollama.svc.cluster.local:11434/v1
       models:
         default:
-          - mistral-5-nano:q4_K_M
+          - mistral-5-nano:95b-a7b-q4_K_M
           - gemma4:e2b
           - deepseek-r1:8b
           - SparkLLM/Spark-X2.6-4B:q8_0
@@ -64,7 +64,7 @@ modelSpecs:
       preset:
         endpoint: Ollama
         endpointType: custom
-        model: mistral-5-nano:q4_K_M
+        model: mistral-5-nano:95b-a7b-q4_K_M
     - name: gemma4-e2b
       label: Gemma 4 E2B
       webSearch: true

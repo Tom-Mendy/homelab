@@ -13,7 +13,6 @@ ollama:
 
 models:
   pull:
-    - mistral-5-nano:q4_K_M
     - gemma4:e2b
     - deepseek-r1:8b
     - SparkLLM/Spark-X2.6-4B:q8_0
