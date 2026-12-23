@@ -15,15 +15,13 @@ projects:
   - name: homelab
     projectType: local
     public: false
-    # Keep scanning enabled, but do not let Harbor's pull policy reject the
-    # manifest HEAD requests used by BuildKit to update existing tags.
+    # Vulnerability scanning is handled cluster-wide by trivy-operator.
     preventVulnerabilities: false
     storageLimit: 107374182400
   - name: portfolio
     projectType: local
     public: false
-    # Keep scans and SBOM generation enabled. BuildKit must be able to replace
-    # an existing tag even when the previous image has unresolved findings.
+    # Vulnerability scanning is handled cluster-wide by trivy-operator.
     preventVulnerabilities: false
     storageLimit: 21474836480
   - name: proxy-dockerhub

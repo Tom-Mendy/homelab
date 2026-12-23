@@ -182,11 +182,7 @@
         }
       },
       "trivy": {
-        "image": {
-          "repository": "forgejo.home.tom-mendy.com/tom-mendy/trivy-adapter-photon",
-          "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:a90ffd125114467078f4f382c60984dd994f7c35f20a7ccd6e6455e0f6adbaa6"
-        },
-        "replicas": 1
+        "enabled": false
       },
       "exporter": {
         "image": {

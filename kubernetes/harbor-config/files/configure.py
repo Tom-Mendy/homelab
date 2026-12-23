@@ -96,8 +96,8 @@ def configure_project(project, registry_id):
         "project_name": name,
         "metadata": {
             "public": "true" if project.get("public", True) else "false",
-            "auto_scan": "true",
-            "auto_sbom_generation": "true",
+            "auto_scan": "false",
+            "auto_sbom_generation": "false",
             "prevent_vul": "true" if prevent_vulnerable else "false",
             "severity": "high",
             "reuse_sys_cve_allowlist": "true",
