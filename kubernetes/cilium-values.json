@@ -45,8 +45,10 @@
     "hostRoot": "/sys/fs/cgroup"
   },
   "bpf": {
-    "hostLegacyRouting": true
+    "hostLegacyRouting": false,
+    "masquerade": true
   },
+  "l7Proxy": false,
   "resources": {
     "requests": {
       "memory": "384Mi"
@@ -64,13 +66,6 @@
     }
   },
   "envoy": {
-    "resources": {
-      "requests": {
-        "memory": "128Mi"
-      },
-      "limits": {
-        "memory": "512Mi"
-      }
-    }
+    "enabled": false
   }
 }
