@@ -37,7 +37,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: forgejo.tom-mendy.com/tom-mendy/postgres-backup-client:19.0-2c171dc1324e0e4fb257f9f714a828078b2df8a8@sha256:c00108086b2eb8e477afefe579e559eeb274ec70a8c25d87ef6009451fef7762
+              image: harbor.home.tom-mendy.com/homelab-public/postgres-backup-client:19.0-2c171dc1324e0e4fb257f9f714a828078b2df8a8@sha256:c00108086b2eb8e477afefe579e559eeb274ec70a8c25d87ef6009451fef7762
               command: ["/bin/sh", "-ec"]
               args:
                 - |

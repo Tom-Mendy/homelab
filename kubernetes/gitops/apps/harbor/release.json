@@ -97,7 +97,7 @@
       "existingSecretSecretKey": "harbor-secrets",
       "core": {
         "image": {
-          "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-core",
+          "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-core",
           "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:646cee1a60c7a45500b026728f5736e27826cd8d681c454ff3a8d733fe3cea5c"
         },
         "existingSecret": "harbor-secrets",
@@ -115,7 +115,7 @@
       },
       "jobservice": {
         "image": {
-          "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-jobservice",
+          "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-jobservice",
           "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:8874426895f38268a60e07bcdc1af7e095d384b416d9ff1cb930b49df95d68f0"
         },
         "existingSecret": "harbor-secrets",
@@ -133,7 +133,7 @@
       "registry": {
         "registry": {
           "image": {
-            "repository": "forgejo.home.tom-mendy.com/tom-mendy/registry-photon",
+            "repository": "harbor.home.tom-mendy.com/homelab-public/registry-photon",
             "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:daffa4d6b6ba84745aa82b6deb1510783ce8c5e5b926584c5e9971a97bea67ea"
           },
           "resources": {
@@ -147,7 +147,7 @@
         },
         "controller": {
           "image": {
-            "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-registryctl",
+            "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-registryctl",
             "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:383f346a3db7c812639ef890d74cb997d680a18de829645172eb002f700d147c"
           },
           "resources": {
@@ -168,7 +168,7 @@
       },
       "portal": {
         "image": {
-          "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-portal",
+          "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-portal",
           "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:4e56b9139cd0a17079297ac7b57b1a71078c1ae6d6fd7153e633a9175131fce2"
         },
         "replicas": 1,
@@ -186,7 +186,7 @@
       },
       "exporter": {
         "image": {
-          "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-exporter",
+          "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-exporter",
           "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:e782e771c9294c44a57f9744d5812af3684807d61a964892ba15c775fb4125c4"
         },
         "replicas": 1,
@@ -210,7 +210,7 @@
             "timeoutSeconds": 10
           },
           "image": {
-            "repository": "forgejo.home.tom-mendy.com/tom-mendy/harbor-db",
+            "repository": "harbor.home.tom-mendy.com/homelab-public/harbor-db",
             "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:07c24fb997dcbc796e0157a825eb866c2b4d785ef709cc6792f16cd30dfcbad9"
           },
           "resources": {
@@ -238,7 +238,7 @@
       "redis": {
         "internal": {
           "image": {
-            "repository": "forgejo.home.tom-mendy.com/tom-mendy/valkey-photon",
+            "repository": "harbor.home.tom-mendy.com/homelab-public/valkey-photon",
             "tag": "2.16.0-curl1-95e586b1bd24c1c442c1d613579c2ed5fd2deacc@sha256:1cf11686cf1f08798ac74841dc054a0a69c8c5be7ea0c912f5cb9f0990ec70b8"
           },
           "resources": {

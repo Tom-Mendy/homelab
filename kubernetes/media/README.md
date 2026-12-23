@@ -38,7 +38,7 @@ The NymVPN sidecar image is built by `.forgejo/workflows/nymvpn-sidecar.yml`
 and published as:
 
 ```text
-forgejo.tom-mendy.com/tom-mendy/nymvpn-sidecar:2026.11.3-3
+harbor.home.tom-mendy.com/homelab/nymvpn-sidecar:2026.17.0-1
 ```
 
 Configure these secrets in Infisical project `homelab`, environment `prod`,

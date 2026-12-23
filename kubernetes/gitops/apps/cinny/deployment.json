@@ -31,7 +31,7 @@
         "automountServiceAccountToken": false,
         "containers": [
           {
-            "image": "forgejo.tom-mendy.com/tom-mendy/cinny:v4.12.8-alpine1@sha256:ad37e9a15f3c074e5582ff0f4dae9b3278d47c379500beab9ca748ad8293008c",
+            "image": "harbor.home.tom-mendy.com/homelab-public/cinny:v4.12.8-alpine1@sha256:ad37e9a15f3c074e5582ff0f4dae9b3278d47c379500beab9ca748ad8293008c",
             "imagePullPolicy": "IfNotPresent",
             "name": "cinny",
             "securityContext": {

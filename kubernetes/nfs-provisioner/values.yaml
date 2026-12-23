@@ -7,7 +7,7 @@ leaderElection:
   enabled: false
 
 image:
-  repository: forgejo.tom-mendy.com/tom-mendy/nfs-subdir-external-provisioner
+  repository: harbor.home.tom-mendy.com/homelab-public/nfs-subdir-external-provisioner
   tag: 05abcf2-go1.27.4@sha256:464fd6711ab0d40ab83de051282bf3cc6228712197dfbc54f9fa257e6aa50142
 
 podSecurityContext:

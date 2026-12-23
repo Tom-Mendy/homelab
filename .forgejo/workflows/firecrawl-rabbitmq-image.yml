@@ -15,16 +15,16 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      IMAGE: forgejo.tom-mendy.com/tom-mendy/firecrawl-rabbitmq
+      IMAGE: harbor.home.tom-mendy.com/homelab-public/firecrawl-rabbitmq
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Log in to Forgejo registry
+      - name: Log in to Harbor
         env:
-          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
-          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
-        run: printf '%s' "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+          REGISTRY_USERNAME: ${{ secrets.HARBOR_REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login harbor.home.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
 
       - name: Build and publish image
         run: |

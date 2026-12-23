@@ -26,7 +26,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: backup
-              image: forgejo.tom-mendy.com/tom-mendy/postgres-backup-client:18.7-2c171dc1324e0e4fb257f9f714a828078b2df8a8@sha256:7be02b553e1d8f236ff2fe154362e79692f06633540094f2294d7e631f883ef2
+              image: harbor.home.tom-mendy.com/homelab-public/postgres-backup-client:18.7-2c171dc1324e0e4fb257f9f714a828078b2df8a8@sha256:7be02b553e1d8f236ff2fe154362e79692f06633540094f2294d7e631f883ef2
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true

@@ -18,11 +18,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Log in to Forgejo registry
+      - name: Log in to Harbor
         env:
-          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
-          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
-        run: printf '%s' "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+          REGISTRY_USERNAME: ${{ secrets.HARBOR_REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login harbor.home.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
 
       - name: Build, verify and publish
         run: |
@@ -33,7 +33,7 @@ jobs:
             component=${component%%:*}
             version=${base%%@*}
             version=${version##*:v}
-            image="forgejo.tom-mendy.com/tom-mendy/$component:$version-curl1-${FORGEJO_SHA}"
+            image="harbor.home.tom-mendy.com/homelab-public/$component:$version-curl1-${FORGEJO_SHA}"
             docker build --platform linux/amd64 --provenance=false \
               --build-arg "BASE_IMAGE=$base" --build-arg "RUNTIME_USER=$user" \
               --tag "$image" "$context"

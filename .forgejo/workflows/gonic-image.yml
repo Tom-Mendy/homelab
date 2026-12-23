@@ -13,22 +13,23 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      IMAGE: forgejo.tom-mendy.com/tom-mendy/gonic:3294de9-alpine1
+      IMAGE: harbor.home.tom-mendy.com/homelab-public/gonic
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Log in to Forgejo registry
-        run: echo "$REGISTRY_TOKEN" | docker login forgejo.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
+      - name: Log in to Harbor
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login harbor.home.tom-mendy.com --username "$REGISTRY_USERNAME" --password-stdin
         env:
-          REGISTRY_USERNAME: ${{ forgejo.repository_owner }}
-          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          REGISTRY_USERNAME: ${{ secrets.HARBOR_REGISTRY_USER }}
+          REGISTRY_TOKEN: ${{ secrets.HARBOR_REGISTRY_TOKEN }}
 
       - name: Build and push image
         run: |
-          docker build --pull --no-cache --provenance=false --tag "$IMAGE" kubernetes/gonic
+          tag="$IMAGE:3294de9-alpine1-${FORGEJO_SHA}"
+          docker build --pull --no-cache --provenance=false --tag "$tag" kubernetes/gonic
           for attempt in 1 2 3; do
-            docker push "$IMAGE" && exit 0
+            docker push "$tag" && exit 0
             sleep 15
           done
           exit 1

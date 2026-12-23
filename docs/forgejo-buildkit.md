@@ -40,6 +40,12 @@ harbor.home.tom-mendy.com/homelab/ci/buildkit-forgejo
 
 ## Image policy
 
+Publish custom container images to Harbor. Forgejo hosts the workflows and
+source. Use the private `homelab` project for internal images and
+`homelab-public` for images intended for anonymous pulls. When moving an
+existing workload, copy its pinned image and check the destination digest before
+changing the workload reference.
+
 Application workflows publish an immutable commit tag, their release tag,
 `latest`, and a registry-backed `buildcache` tag. The bootstrap image is
 published only with its commit tag because Harbor may reject overwriting a
@@ -57,4 +63,4 @@ the pull gate.
 
 Keep the existing `ubuntu-latest` workflows until a BuildKit run has completed.
 If the BuildKit runner is unavailable, restore the workflow's `runs-on` value to
-`ubuntu-latest` and re-enable the previous Forgejo Registry push step.
+`ubuntu-latest` and publish to the same Harbor repository.

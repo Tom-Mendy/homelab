@@ -42,7 +42,7 @@ spec:
               mountPath: /data
         - name: rabbitmq
           restartPolicy: Always
-          image: forgejo.home.tom-mendy.com/tom-mendy/firecrawl-rabbitmq:a1009b7c4985000695bab5bcbe1a673155bd4a74@sha256:b27a0c1a31257a7ef47b0c46dbb6d57877aea4af236774dbca8c8ec82d95df43
+          image: harbor.home.tom-mendy.com/homelab-public/firecrawl-rabbitmq:a1009b7c4985000695bab5bcbe1a673155bd4a74@sha256:b27a0c1a31257a7ef47b0c46dbb6d57877aea4af236774dbca8c8ec82d95df43
           env:
             - name: RABBITMQ_NODE_IP_ADDRESS
               value: "127.0.0.1"

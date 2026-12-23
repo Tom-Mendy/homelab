@@ -91,7 +91,7 @@ spec:
         homelab.tom-mendy.com/iscsi: "true"
       driver:
         image:
-          registry: forgejo.tom-mendy.com/tom-mendy/democratic-csi
+          registry: harbor.home.tom-mendy.com/homelab-public/democratic-csi
           tag: dc331fd670120a06287dcf9f17a69ab23c6758c2@sha256:71a63d61ea87313dd4b7cc69a787ad9dbfc674584763a3d77dfa1d49adb90ef6
         iscsiDirHostPath: /etc/iscsi
         extraEnv:

@@ -23,6 +23,12 @@ projects:
     # manifest HEAD requests used by BuildKit to update existing tags.
     preventVulnerabilities: false
     storageLimit: 107374182400
+  - name: homelab-public
+    projectType: local
+    # These images were anonymously pullable from Forgejo.
+    public: true
+    preventVulnerabilities: false
+    storageLimit: 10737418240
   - name: portfolio
     projectType: local
     public: false

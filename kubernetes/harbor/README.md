@@ -24,3 +24,30 @@ Proxy-cache projects, the private `homelab` project and their scanner policies
 are managed by `harbor-config`; see `docs/harbor-proxy-cache.md` for upstream
 credentials, containerd mirror setup, and rollback instructions. Forgejo
 BuildKit CI is documented in `docs/forgejo-buildkit.md`.
+
+## Cold-start recovery
+
+Harbor and the NFS provisioner reference digest-pinned images in Harbor. The
+Synology serves their images through a read-only registry on TCP 3172, outside
+Kubernetes. Talos tries that mirror first and falls back to Harbor for cache
+misses. Apply the [Talos mirror patch][mirror] to replacement nodes before
+scheduling workloads.
+
+Before changing a Harbor or NFS provisioner image digest, publish the image to
+Harbor and run `./scripts/build-harbor-recovery-cache.sh /path/to/new-cache`
+against the updated manifests. Transfer the output to a staging directory on
+the Synology. On the Synology, merge it into
+`/volume1/docker/harbor-image-cache/cache` with
+`rsync -a --ignore-existing /path/to/new-cache/ /volume1/docker/harbor-image-cache/cache/`.
+Keep the previous digests for rollback. Verify the new digests over TLS on the
+cache endpoint before applying the manifests.
+
+The [Compose definition][compose] runs in Synology Container Manager with an
+automatic restart policy. Its bind mounts expect the official Linux AMD64
+`talosctl` binary, the cache and the TLS files under
+`/volume1/docker/harbor-image-cache`. Keep the TLS private key on the Synology.
+When replacing the server certificate, update the trusted CA in the Talos
+mirror patch as part of the same change.
+
+[mirror]: ../bootstrap/talos/harbor-recovery-mirror.yaml
+[compose]: ../../infrastructure/synology/harbor-image-cache/compose.yaml
