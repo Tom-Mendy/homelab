@@ -44,6 +44,28 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: spiffe
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: spire-spiffe-csi-driver
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: spire-spiffe-csi-driver
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: node-driver-registrar
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 48Mi
+                          limits:
+                            memory: 128Mi
   values:
     global:
       spire:
@@ -57,6 +79,12 @@ spec:
     spire-server:
       enabled: true
       replicaCount: 1
+      resources:
+        requests:
+          cpu: 10m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
       persistence:
         type: pvc
         size: 1Gi
@@ -90,8 +118,20 @@ spec:
       controllerManager:
         enabled: true
         watchClassless: true
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
     spire-agent:
       enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          memory: 384Mi
       kubeletAddress:
         mode: hostip
       workloadAttestors:
@@ -101,8 +141,20 @@ spec:
     spiffe-csi-driver:
       enabled: true
       kubeletPath: /var/lib/kubelet
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
     spiffe-oidc-discovery-provider:
       enabled: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
       tls:
         spire:
           enabled: false
@@ -113,5 +165,11 @@ spec:
       insecureScheme:
         nginx:
           ipMode: ipv4
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
       config:
         setKeyUse: true

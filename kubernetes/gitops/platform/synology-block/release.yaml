@@ -30,6 +30,49 @@ spec:
         name: democratic-csi
   driftDetection:
     mode: enabled
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: synology-block-democratic-csi-node
+            patch: |
+              apiVersion: apps/v1
+              kind: DaemonSet
+              metadata:
+                name: synology-block-democratic-csi-node
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: csi-driver
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 128Mi
+                          limits:
+                            memory: 384Mi
+                      - name: driver-registrar
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 48Mi
+                          limits:
+                            memory: 128Mi
+                      - name: csi-proxy
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 32Mi
+                          limits:
+                            memory: 128Mi
+                      - name: cleanup
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 32Mi
+                          limits:
+                            memory: 128Mi
   values:
     driver:
       config:

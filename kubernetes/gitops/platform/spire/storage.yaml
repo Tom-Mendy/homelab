@@ -9,6 +9,12 @@ spec:
   affinity:
     podAntiAffinityType: required
   imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie@sha256:d8fa1853a8fa8f124d1396b410ab1f94ba5d143dc631ce8b017e32122225e4b3
+  resources:
+    requests:
+      cpu: 25m
+      memory: 192Mi
+    limits:
+      memory: 768Mi
   storage:
     size: 5Gi
     storageClass: nfs-k8s

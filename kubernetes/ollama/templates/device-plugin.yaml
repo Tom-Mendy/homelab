@@ -53,6 +53,12 @@ spec:
       containers:
         - image: {{ .Values.gpu.devicePlugin.image }}
           name: nvidia-device-plugin-ctr
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
           args:
             - --fail-on-init-error=false
             - --device-discovery-strategy=nvml

@@ -25,6 +25,9 @@ spec:
   install:
     # The server stays sealed until the operator initializes and unseals it.
     disableWait: true
+  upgrade:
+    # OpenBao uses OnDelete and sealed pods wait for manual unseal.
+    disableWait: true
   driftDetection:
     mode: enabled
   values:
@@ -33,6 +36,12 @@ spec:
     injector:
       enabled: false
     server:
+      resources:
+        requests:
+          cpu: 25m
+          memory: 192Mi
+        limits:
+          memory: 512Mi
       authDelegator:
         enabled: true
       dataStorage:
@@ -128,3 +137,23 @@ spec:
     processClusterExternalSecret: false
     processClusterPushSecret: false
     processPushSecret: false
+    resources:
+      requests:
+        cpu: 10m
+        memory: 128Mi
+      limits:
+        memory: 384Mi
+    certController:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 128Mi
+        limits:
+          memory: 384Mi
+    webhook:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 160Mi
+        limits:
+          memory: 384Mi
