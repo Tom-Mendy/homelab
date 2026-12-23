@@ -21,6 +21,7 @@ endpoints:
       baseURL: http://ollama.ollama.svc.cluster.local:11434/v1
       models:
         default:
+          - mistral-5-nano:q4_K_M
           - gemma4:e2b
           - deepseek-r1:8b
           - SparkLLM/Spark-X2.6-4B:q8_0
@@ -38,8 +39,8 @@ webSearch:
   searchProvider: searxng
   searxngInstanceUrl: http://searxng.searxng.svc.cluster.local:8080
   scraperProvider: firecrawl
-  firecrawlApiUrl: '${FIRECRAWL_API_URL}'
-  firecrawlApiKey: '${FIRECRAWL_API_KEY}'
+  firecrawlApiUrl: "${FIRECRAWL_API_URL}"
+  firecrawlApiKey: "${FIRECRAWL_API_KEY}"
   firecrawlVersion: v2
   scraperTimeout: 15000
   rerankerType: none
@@ -56,9 +57,16 @@ modelSpecs:
   addedEndpoints:
     - Ollama
   list:
+    - name: mistral-5-nano
+      label: Mistral 5 nano
+      default: true
+      webSearch: true
+      preset:
+        endpoint: Ollama
+        endpointType: custom
+        model: mistral-5-nano:q4_K_M
     - name: gemma4-e2b
       label: Gemma 4 E2B
-      default: true
       webSearch: true
       preset:
         endpoint: Ollama
