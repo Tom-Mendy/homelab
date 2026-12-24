@@ -7,6 +7,7 @@
   },
   "spec": {
     "interval": "15m",
+    "maxHistory": 3,
     "timeout": "20m",
     "releaseName": "harbor",
     "targetNamespace": "harbor",

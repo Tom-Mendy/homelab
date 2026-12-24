@@ -14,6 +14,7 @@ metadata:
   namespace: openbao
 spec:
   interval: 30m
+  maxHistory: 3
   releaseName: openbao
   chart:
     spec:
@@ -122,6 +123,7 @@ metadata:
   namespace: external-secrets
 spec:
   interval: 30m
+  maxHistory: 3
   releaseName: external-secrets
   chart:
     spec:

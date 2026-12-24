@@ -6,6 +6,7 @@ metadata:
 spec:
   interval: 15m
   timeout: 15m
+  maxHistory: 3
   releaseName: ollama
   targetNamespace: ollama
   storageNamespace: ollama

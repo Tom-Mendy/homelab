@@ -14,6 +14,7 @@ metadata:
   namespace: spire-system
 spec:
   interval: 30m
+  maxHistory: 3
   releaseName: spire-crds
   chart:
     spec:
@@ -34,6 +35,7 @@ metadata:
   namespace: spire-system
 spec:
   interval: 30m
+  maxHistory: 3
   releaseName: spire
   dependsOn:
     - name: spire-crds

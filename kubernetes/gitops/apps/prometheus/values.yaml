@@ -27,11 +27,35 @@ scrapeConfigs:
     tls_config:
       # The API certificate covers this DNS name, not the migrated node IP.
       server_name: kubernetes.default.svc
-    # Drop unused high-cardinality histogram buckets (~150k series) while
-    # retaining _sum, _count, request rates, inflight counts, and object totals.
+    # Drop unused high-cardinality histogram buckets, feature-gate flags, and internal
+    # watch-cache/informer/storage-list series (~23.8k series, ~68% of job) while
+    # retaining request rates, _sum/_count latencies, inflight counts, etcd metrics,
+    # resource object/size estimates, and Go/process metrics.
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: (apiserver_.*|etcd_request_duration_seconds)_bucket
+        regex: .*_bucket|kubernetes_feature_enabled|apiserver_watch_(events|cache|list)_.*|watch_cache_capacity|apiserver_storage_(list|consistency_checks|events_received)_.*|etcd_bookmark_total|apiserver_(response_sizes|request_body_size_bytes|request_sli_duration_seconds|admission_controller_admission_duration_seconds)_.*|apiserver_(init_events|selfrequest)_total|apiextensions_openapi_v[23]_regeneration_count|informer_.*
+        action: drop
+  kubernetes-nodes:
+    # Drop unused kubelet/CSI/workqueue histogram buckets and feature-gate flags
+    # (~6.2k series, ~72% of job) while keeping kubelet_volume_stats_*, _sum/_count,
+    # runtime operation totals, and Go/process metrics.
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: .*_bucket|kubernetes_feature_enabled
+        action: drop
+  kubernetes-pods:
+    # MetalLB v0.16+ serves authenticated HTTPS on port 9120 while upstream manifests
+    # still annotate prometheus.io/scrape=true without scheme=https; skip plain-HTTP
+    # scrapes of metallb-system to eliminate 4 down targets and TLS error log spam.
+    post_relabel_configs: |
+      - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_pod_annotation_prometheus_io_scheme]
+        regex: metallb-system;(|http)
+        action: drop
+    # Drop unused internal controller/workqueue/Go histogram buckets (~2.5k series)
+    # while keeping application histograms (e.g. blocky_* used in Grafana, traefik_*).
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: (gotk_reconcile_duration_seconds|controller_runtime_reconcile_time_seconds|workqueue_.*|cilium_.*workqueue_.*|cilium_operator_k8s_client_api_latency_time_seconds|go_.*|rest_client_.*)_bucket
         action: drop
   kubernetes-nodes-cadvisor:
     relabel_configs:

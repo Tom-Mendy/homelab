@@ -6,6 +6,7 @@ metadata:
 spec:
   interval: 30m
   timeout: 10m
+  maxHistory: 3
   releaseName: cloudnative-pg
   targetNamespace: cnpg-system
   storageNamespace: cnpg-system

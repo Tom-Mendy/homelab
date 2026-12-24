@@ -19,6 +19,7 @@ metadata:
   namespace: arc-systems
 spec:
   interval: 15m
+  maxHistory: 3
   releaseName: arc
   targetNamespace: arc-systems
   storageNamespace: arc-systems

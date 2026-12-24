@@ -7,6 +7,7 @@
   },
   "spec": {
     "interval": "5m",
+    "maxHistory": 3,
     "timeout": "10m",
     "releaseName": "hindsight",
     "targetNamespace": "agent",

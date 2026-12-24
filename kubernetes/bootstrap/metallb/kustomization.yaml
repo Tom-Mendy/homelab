@@ -18,6 +18,10 @@ patches:
         namespace: metallb-system
       spec:
         template:
+          metadata:
+            annotations:
+              # MetalLB v0.16+ serves authenticated HTTPS on 9120; disable legacy HTTP pod scraping.
+              prometheus.io/scrape: "false"
           spec:
             containers:
               - name: controller
@@ -34,6 +38,10 @@ patches:
         namespace: metallb-system
       spec:
         template:
+          metadata:
+            annotations:
+              # MetalLB v0.16+ serves authenticated HTTPS on 9120; disable legacy HTTP pod scraping.
+              prometheus.io/scrape: "false"
           spec:
             containers:
               - name: speaker

@@ -19,6 +19,7 @@ metadata:
   namespace: arc-runners
 spec:
   interval: 15m
+  maxHistory: 3
   releaseName: arc-runner-set-sumfeet
   targetNamespace: arc-runners
   storageNamespace: arc-runners
