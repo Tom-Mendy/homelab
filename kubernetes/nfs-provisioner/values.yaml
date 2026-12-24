@@ -23,6 +23,10 @@ nfs:
   path: /volume1/k8s
   mountOptions:
     - nfsvers=4.1
+    - hard
+    - noatime
+    - nodiratime
+    - nconnect=4
 
 storageClass:
   create: true

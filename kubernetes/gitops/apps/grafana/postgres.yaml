@@ -23,3 +23,11 @@ spec:
     initdb:
       database: grafana
       owner: grafana
+  postgresql:
+    parameters:
+      wal_compression: "lz4"
+      checkpoint_completion_target: "0.9"
+      random_page_cost: "1.5"
+      effective_cache_size: "384MB"
+      max_parallel_workers: "2"
+      max_parallel_workers_per_gather: "1"

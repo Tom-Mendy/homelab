@@ -2,7 +2,14 @@
   "replicaCount": 1,
   "nfs": {
     "server": "10.0.0.11",
-    "path": "/volume1/k8s/talos"
+    "path": "/volume1/k8s/talos",
+    "mountOptions": [
+      "nfsvers=4.1",
+      "hard",
+      "noatime",
+      "nodiratime",
+      "nconnect=4"
+    ]
   },
   "storageClass": {
     "create": true,
