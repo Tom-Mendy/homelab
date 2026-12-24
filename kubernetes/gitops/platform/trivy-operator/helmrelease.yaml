@@ -72,10 +72,10 @@ spec:
         resources:
           requests:
             cpu: 25m
-            memory: 128Mi
+            memory: 256Mi
           limits:
             cpu: null
-            memory: 512Mi
+            memory: 1Gi
         podSecurityContext:
           runAsGroup: 65534
           seccompProfile:

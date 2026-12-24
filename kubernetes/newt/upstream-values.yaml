@@ -14,6 +14,7 @@ newtInstances:
         cpu: 50m
         memory: 192Mi
       limits:
+        cpu: null
         memory: 512Mi
     auth:
       existingSecretName: newt-creds

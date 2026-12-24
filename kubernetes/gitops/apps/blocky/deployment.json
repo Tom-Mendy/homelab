@@ -9,7 +9,7 @@
     }
   },
   "spec": {
-    "replicas": 1,
+    "replicas": 2,
     "strategy": {
       "type": "RollingUpdate",
       "rollingUpdate": {
@@ -28,7 +28,7 @@
           "app": "blocky"
         },
         "annotations": {
-          "checksum/blocky-config": "0e21cf02693598b89f66ab3b573800feb79461d4caf55f2c8d6eb041f8faa406",
+          "checksum/blocky-config": "9208f0715a8bfe8dee1894a82e613d99a7242e1540fd0205b3232592c972fffc",
           "prometheus.io/scrape": "true",
           "prometheus.io/path": "/metrics",
           "prometheus.io/port": "4000"
@@ -110,7 +110,30 @@
               "name": "blocky-config"
             }
           }
-        ]
+        ],
+        "affinity": {
+          "podAntiAffinity": {
+            "preferredDuringSchedulingIgnoredDuringExecution": [
+              {
+                "weight": 100,
+                "podAffinityTerm": {
+                  "labelSelector": {
+                    "matchExpressions": [
+                      {
+                        "key": "app",
+                        "operator": "In",
+                        "values": [
+                          "blocky"
+                        ]
+                      }
+                    ]
+                  },
+                  "topologyKey": "kubernetes.io/hostname"
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }
