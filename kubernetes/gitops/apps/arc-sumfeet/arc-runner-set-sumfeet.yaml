@@ -91,6 +91,23 @@ spec:
     template:
       spec:
         automountServiceAccountToken: false
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: NotIn
+                      values:
+                        - node1
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/hostname
+                      operator: In
+                      values:
+                        - node3
         containers:
           - command:
               - /bin/bash
@@ -120,7 +137,7 @@ spec:
                 memory: 8Gi
               requests:
                 cpu: 500m
-                memory: 512Mi
+                memory: 2Gi
         imagePullSecrets:
           - name: sumfeet-harbor-pull
   dependsOn:
