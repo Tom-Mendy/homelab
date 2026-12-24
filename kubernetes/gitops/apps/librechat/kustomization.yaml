@@ -4,6 +4,7 @@ namespace: ollama
 resources:
   - deployment.yaml
   - firecrawl.yaml
+  - firecrawl-ingress.yaml
   - ingress.yaml
   - storage.yaml
 configMapGenerator:

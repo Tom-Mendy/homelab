@@ -31,3 +31,14 @@ Check the ingress certificate and HTTPS `/health`. Sign in as an authorized
 user, confirm an unauthorized account is rejected, and send a prompt to Ollama.
 The retired Open WebUI PostgreSQL backups are retained on the
 `openwebui-postgres-backups` claim in `ollama`.
+
+## Firecrawl
+
+Firecrawl's API is available at <https://firecrawl.home.tom-mendy.com>.
+The API runs without database authentication, so Traefik restricts ingress
+to the homelab LAN (`10.0.0.0/24`). Check `/health/readiness` over HTTPS.
+
+For a local Codex MCP server, install a pinned `firecrawl-mcp` release with
+Node.js and npm. Set `FIRECRAWL_API_URL` to the HTTPS URL above and configure
+Codex to run the installed binary over stdio. Installing separately keeps
+npm registry availability out of MCP startup.
