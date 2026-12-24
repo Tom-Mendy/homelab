@@ -122,7 +122,7 @@ spec:
               mountPath: /dev/shm
       containers:
         - name: firecrawl
-          image: ghcr.io/firecrawl/firecrawl:latest@sha256:7d1fe75cf17a3b047a957eb96c72d8f49fce2efcbeb8e37954e94af8332fd67b
+          image: ghcr.io/firecrawl/firecrawl:latest@sha256:5ea949a60c33ac44b646cb620c8a28ba8a24262b2afc86abce5c81cbe81bce1c
           command: [node, dist/src/harness.js, --start-docker]
           env:
             - name: HOST

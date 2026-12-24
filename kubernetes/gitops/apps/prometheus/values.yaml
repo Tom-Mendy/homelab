@@ -106,8 +106,8 @@ configmapReload:
         memory: 128Mi
     image:
       repository: quay.io/prometheus-operator/prometheus-config-reloader
-      tag: v0.94.2
-      digest: sha256:a1897c67478bc23434534e91ad3855280771196b1daf17144db9dbcb655bef71
+      tag: v0.96.0
+      digest: sha256:02d6d5a3370df886addab82bc6c117c7b103899964e886d919a12bdd3a775a2d
     containerSecurityContext:
       runAsUser: 65534
       runAsGroup: 65534
@@ -126,8 +126,8 @@ server:
   replicaCount: 1
   image:
     repository: quay.io/prometheus/prometheus
-    tag: v3.15.1
-    digest: sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
+    tag: v3.17.0
+    digest: sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
   securityContext:
     runAsUser: 0
     runAsGroup: 0
@@ -151,15 +151,15 @@ kube-state-metrics:
   image:
     registry: registry.k8s.io
     repository: kube-state-metrics/kube-state-metrics
-    tag: v2.20.0
-    sha: sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b
+    tag: v2.21.0
+    sha: sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
 
 prometheus-node-exporter:
   enabled: false
 
 # Consumed by the local prometheus-extras chart, not the upstream chart.
 nfsProbe:
-  image: docker.io/library/python:3.14.11-alpine3.25@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
+  image: docker.io/library/python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
   scratchSize: 1Gi
 
 # Dedicated pod discovery avoids duplicate scraping via annotated services/pods.

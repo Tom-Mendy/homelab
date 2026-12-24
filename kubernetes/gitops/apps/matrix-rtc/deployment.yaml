@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: render-config
-          image: docker.io/library/busybox:1.38.0@sha256:fd7dc98638c8e305f4dc34e979f1c0fdfdcaeb0fbf8fcff77ae834b6da3d7e6e
+          image: docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
@@ -66,7 +66,7 @@ spec:
               mountPath: /rendered
       containers:
         - name: livekit
-          image: livekit/livekit-server:v1.13.11@sha256:25cd902de7cacbd5f1f779f6a6ac1eae20ba8f56b0935934ce6b0ab80d1e3d20
+          image: livekit/livekit-server:v1.14.1@sha256:d5156d09b1053fd51a11d4cb568031185813044ea6a93a19363705fa270b1b3c
           imagePullPolicy: IfNotPresent
           args: ["--config", "/etc/livekit/livekit.yaml"]
           ports:
@@ -110,7 +110,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: jwt
-          image: ghcr.io/element-hq/lk-jwt-service:0.9.0@sha256:d210fd778ba38b7e42e6fc64e8a24a7d66ccc3b938fb20d73bd713224af2dfea
+          image: ghcr.io/element-hq/lk-jwt-service:0.11.0@sha256:72fe4465669c0cd5ebd2ade5466f6d03737543b370fc9978c80088009765f037
           imagePullPolicy: IfNotPresent
           env:
             - {name: LIVEKIT_JWT_BIND, value: ":8081"}
