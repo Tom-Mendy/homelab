@@ -32,25 +32,33 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       initContainers:
-        # Native sidecar restores settings and thread state before startup and flushes after T3 exits.
+        # Native sidecar restores settings, thread state, and git workspaces before startup
+        # and selectively syncs durable changes back to NFS after T3 exits.
         - name: settings-sync
-          image: docker.io/library/python:3.14-alpine@sha256:fc403c2c50f4565c87acd31ec1c134cd3bbd7819a35f3018307515d7ed1f6c86
+          image: harbor.home.tom-mendy.com/homelab/t3code-workspace@sha256:46858b365f399685d74c49cb0d191fcb68f82ecccf7203f6fc0c16d511b140e0
+          imagePullPolicy: IfNotPresent
           restartPolicy: Always
+          env:
+            - name: HOME
+              value: /home/coder
           command:
             - python3
             - -u
+            - -B
             - /opt/t3code-runtime/settings-sync.py
             - watch
             - --interval
-            - "15"
+            - "30"
             - --state-interval
-            - "60"
+            - "300"
+            - --workspace-interval
+            - "300"
             - --state
             - /workspace/state
-            - --ensure-dir
-            - /workspace/projects
-            - --ensure-dir
-            - /workspace/worktrees
+            - --workspace-sync
+            - /workspace/workspace-sync
+            - --legacy-workspace
+            - /workspace
           startupProbe:
             exec:
               command:
@@ -59,7 +67,7 @@ spec:
                 - /home/coder/.config-sync-ready
             periodSeconds: 3
             timeoutSeconds: 5
-            failureThreshold: 100
+            failureThreshold: 120
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -72,7 +80,7 @@ spec:
               cpu: 10m
               memory: 64Mi
             limits:
-              memory: 512Mi
+              memory: 1Gi
           volumeMounts:
             - name: home
               mountPath: /home/coder
@@ -111,22 +119,16 @@ spec:
             requests:
               cpu: 500m
               memory: 2Gi
-              ephemeral-storage: 1Gi
+              ephemeral-storage: 2Gi
             limits:
               cpu: "8"
               memory: 14Gi
-              ephemeral-storage: 20Gi
+              ephemeral-storage: 45Gi
           volumeMounts:
             - name: home
               mountPath: /home/coder
             - name: tmp
               mountPath: /tmp
-            - name: workspace
-              mountPath: /home/coder/Projects
-              subPath: projects
-            - name: workspace
-              mountPath: /home/coder/.t3/worktrees
-              subPath: worktrees
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
@@ -136,7 +138,7 @@ spec:
       volumes:
         - name: home
           emptyDir:
-            sizeLimit: 16Gi
+            sizeLimit: 40Gi
         - name: tmp
           emptyDir:
             medium: Memory
@@ -144,7 +146,7 @@ spec:
         - name: sync-tmp
           emptyDir:
             medium: Memory
-            sizeLimit: 256Mi
+            sizeLimit: 512Mi
         - name: settings
           persistentVolumeClaim:
             claimName: t3code-settings
