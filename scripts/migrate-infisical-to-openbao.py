@@ -88,7 +88,7 @@ def render(targets, shadow):
             output,
             namespace,
             spec={
-                "refreshInterval": "1m",
+                "refreshInterval": "1h",
                 "secretStoreRef": {
                     "kind": "ClusterSecretStore", "name": f"openbao-{namespace}"
                 },

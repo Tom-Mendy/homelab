@@ -50,7 +50,7 @@ metadata:
   name: arc-sumfeet
   namespace: flux-system
 spec:
-  interval: 5m
+  interval: 30m
   retryInterval: 30s
   timeout: 5m
   sourceRef:

@@ -2,7 +2,14 @@
   "ipam": {
     "mode": "kubernetes"
   },
+  "routingMode": "native",
+  "autoDirectNodeRoutes": true,
+  "ipv4NativeRoutingCIDR": "10.244.0.0/16",
   "kubeProxyReplacement": true,
+  "bandwidthManager": {
+    "enabled": true,
+    "bbr": true
+  },
   "operator": {
     "replicas": 1,
     "resources": {

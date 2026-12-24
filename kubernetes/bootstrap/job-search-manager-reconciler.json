@@ -31,7 +31,7 @@
       "kind": "Kustomization",
       "metadata": { "name": "job-search-manager", "namespace": "flux-system" },
       "spec": {
-        "interval": "5m",
+        "interval": "30m",
         "retryInterval": "30s",
         "timeout": "10m",
         "dependsOn": [{ "name": "cnpg" }],

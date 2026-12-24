@@ -4,7 +4,7 @@ metadata:
   name: synology-block
   namespace: flux-system
 spec:
-  interval: 10m
+  interval: 30m
   path: ./kubernetes/gitops/platform/synology-block
   prune: false
   wait: true

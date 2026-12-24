@@ -4,7 +4,7 @@ metadata:
   name: kanidm
   namespace: flux-system
 spec:
-  interval: 10m
+  interval: 30m
   path: ./kubernetes/gitops/platform/kanidm
   prune: false
   wait: true

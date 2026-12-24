@@ -4,7 +4,7 @@ metadata:
   name: hindsight
   namespace: flux-system
 spec:
-  interval: 5m
+  interval: 30m
   retryInterval: 30s
   timeout: 10m
   path: ./kubernetes/gitops/apps/hindsight

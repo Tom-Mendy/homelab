@@ -48,7 +48,7 @@ metadata:
   name: trivy-operator
   namespace: flux-system
 spec:
-  interval: 5m
+  interval: 30m
   retryInterval: 30s
   timeout: 12m
   sourceRef:

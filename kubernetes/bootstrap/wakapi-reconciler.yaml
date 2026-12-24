@@ -46,7 +46,7 @@ metadata:
   name: wakapi
   namespace: flux-system
 spec:
-  interval: 5m
+  interval: 30m
   timeout: 5m
   sourceRef:
     kind: GitRepository

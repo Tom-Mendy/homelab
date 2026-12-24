@@ -4,7 +4,7 @@ metadata:
   name: spire
   namespace: flux-system
 spec:
-  interval: 10m
+  interval: 30m
   timeout: 10m
   path: ./kubernetes/gitops/platform/spire
   prune: true
@@ -20,7 +20,7 @@ metadata:
   name: spire-identities
   namespace: flux-system
 spec:
-  interval: 10m
+  interval: 30m
   timeout: 5m
   path: ./kubernetes/gitops/platform/spire-identities
   prune: true

@@ -4,7 +4,7 @@ metadata:
   name: openbao
   namespace: flux-system
 spec:
-  interval: 10m
+  interval: 30m
   timeout: 10m
   path: ./kubernetes/gitops/platform/openbao
   prune: false
