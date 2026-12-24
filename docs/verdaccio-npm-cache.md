@@ -26,12 +26,17 @@ registry or custom tarball URLs can override the user setting.
 
 Flux reconciles the manifests from `kubernetes/gitops/apps/verdaccio`. Apply
 `kubernetes/bootstrap/verdaccio-reconciler.yaml` when bootstrapping a new cluster.
-The single replica mounts the `verdaccio-storage` PVC through `nfs-k8s`.
-Successful tarball downloads renew their seven-day lifetime. Verdaccio evicts
-stale tarballs before serving requests and sweeps the cache every five minutes.
-Package metadata can remain after the tarballs expire. The PVC size is a request,
-so use NAS quotas or monitor directory growth to manage storage consumption.
+The single replica stores its disposable read-through cache in a `10Gi`
+node-local `emptyDir` volume rather than NFS so concurrent `bun install`
+requests stay sub-millisecond and immune to NAS or NFSv4 client stalls.
+Successful tarball downloads asynchronously renew their seven-day lifetime
+(debounced to at most once per hour per archive). Verdaccio evicts stale
+tarballs asynchronously before serving uncached lookups and sweeps the cache
+hourly. Package metadata can remain after tarballs expire.
 
 The GitHub Actions ARC runners (including the scaled Sumfeet runner set) set
 `NPM_CONFIG_REGISTRY` to `http://verdaccio.verdaccio.svc.cluster.local:4873/`
-for npm and Bun.
+for npm and Bun. The Sumfeet runner also sets
+`BUN_INSTALL_CACHE_DIR=/home/runner/_work/.bun-cache` so Bun extracts and
+hardlinks packages inside the RAM-backed `/home/runner/_work` tmpfs without
+cross-device copies from container overlayfs.

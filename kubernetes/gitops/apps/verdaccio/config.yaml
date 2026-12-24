@@ -26,4 +26,4 @@ server:
 log:
   type: stdout
   format: json
-  level: http
+  level: warn

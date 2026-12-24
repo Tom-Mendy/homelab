@@ -35,6 +35,8 @@ template:
         env:
           - name: NPM_CONFIG_REGISTRY
             value: http://verdaccio.verdaccio.svc.cluster.local:4873/
+          - name: BUN_INSTALL_CACHE_DIR
+            value: /home/runner/_work/.bun-cache
           - name: BUILDX_CONFIG
             value: /home/runner/.docker/buildx
         resources:
