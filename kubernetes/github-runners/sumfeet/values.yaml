@@ -19,23 +19,6 @@ controllerServiceAccount:
 
 template:
   spec:
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: NotIn
-                  values:
-                    - node1
-        preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            preference:
-              matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: In
-                  values:
-                    - node3
     containers:
       - name: runner
         image: harbor.home.tom-mendy.com/runners/sumfeet-actions-runner@sha256:a3f5ded20da224adcb267b0e392c96dadf18b74bbd00a84b5e587f902af32578
