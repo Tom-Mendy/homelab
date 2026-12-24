@@ -230,51 +230,51 @@ prunes the live releases. Renovate installation remains a separate change.
 
 ## Local image update check
 
-The repository includes `scripts/check-image-updates.py` for a read-only check
-of image references under `kubernetes/`:
+The repository includes `scripts/check-image-updates.py` for checking image
+references across YAML and JSON manifests under `kubernetes/` (including Helm
+values with `registry`/`repository`/`tag`/`digest`/`sha`, CloudNativePG
+`imageName`, OCI image volumes, Kustomize `images`, and JSON patches):
 
 ```sh
 ./scripts/check-image-updates.py
+./scripts/check-image-updates.py --format table
 ```
 
-The script uses `crane` to list registry tags and resolve their digests. It
-prints only outdated images by default and shows the exact reference to copy
-into the values file:
+The script uses `crane` concurrently (with per-repository tag caching and
+command timeouts) to resolve compatible tags and digests. It prints outdated
+and digest-only (`untracked`) images by default, notes when a newer major
+version exists, and reports cross-manifest version or digest drift.
 
-```text
-[outdated] ghcr.io/example/application:1.2.3@sha256:old...
-  latest: ghcr.io/example/application:1.9.4@sha256:new...
-```
+Some external Helm charts provide the repository as a chart default (such as
+Newt, Trivy, or democratic-csi's driver registrar). These mappings and
+non-manifest ignore paths live in `scripts/image-update-overrides.json`.
 
-Some external Helm charts provide the repository as a chart default. Newt is
-one example: the local file sets `global.image.tag`, while the upstream chart
-defaults to `docker.io/fosrl/newt`. These mappings live in
-`scripts/image-update-overrides.json`. The report includes both the complete
-image and the value to copy into the local Helm key:
+Useful options:
 
-```text
-latest image: docker.io/fosrl/newt:1.13.0@sha256:new...
-replacement value: 1.13.0@sha256:new...
-source key: global.image.tag
-```
-
-Use `--all` to include images that are already current, `--allow-major` to
-consider a newer major version, `--config` to provide additional external-chart
-repository mappings, and `--json` for a scheduled job or CI parser:
+- `--format {text,table,markdown,json}` (`--json` is shorthand for JSON)
+- `--all` to include current images, and `--allow-major` for major upgrades
+- `--filter REGEX`, `--exclude REGEX`, `--ignore-registry HOST`, and `--path`
+- `--only-update-type {unpinned,digest,patch,minor,major}` to scope updates
+- `--offline` to audit unpinned pins and drift locally without `crane`
+- `--diff` to preview a unified diff of updates without editing files
+- `--apply` to update outdated pins in place while skipping Flux `$imagepolicy`
+  lines (unless `--include-flux-managed` is passed)
 
 ```sh
+./scripts/check-image-updates.py --format table --ignore-registry harbor.home.tom-mendy.com
+./scripts/check-image-updates.py --filter blocky --diff
 ./scripts/check-image-updates.py --all --json
 ```
 
 The exit status is `0` when every checked image is current, `1` when at least
 one image needs an update, and `2` when the scan cannot complete. A missing
-`crane` executable is an error. Install it separately or pass its path with
-`--crane /path/to/crane`.
+`crane` executable is an error unless `--offline` is used; install it separately
+or pass its path with `--crane /path/to/crane`.
 
-The script does not edit files, create pull requests, or apply Kubernetes
-changes. Use its output as input to a reviewed Git change. For automation, run
-it daily and send status `1` to a notification or dependency workflow. Keep
-major upgrades behind explicit review.
+By default the script is strictly read-only. Even when using `--apply`, it only
+edits local files in your working tree so every change still goes through Git
+review, CI checks, and Flux reconciliation. Keep major upgrades behind explicit
+review.
 
 ## Security boundary
 

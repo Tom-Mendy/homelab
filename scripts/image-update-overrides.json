@@ -4,6 +4,37 @@
       "file": "kubernetes/newt/values.yaml",
       "key": "global.image.tag",
       "repository": "docker.io/fosrl/newt"
+    },
+    {
+      "file": "kubernetes/newt/upstream-values.yaml",
+      "key": "global.image.tag",
+      "repository": "docker.io/fosrl/newt"
+    },
+    {
+      "file": "kubernetes/gitops/platform/trivy-operator/helmrelease.yaml",
+      "key": "spec.values.trivy.image.tag",
+      "repository": "mirror.gcr.io/aquasec/trivy"
+    },
+    {
+      "file": "kubernetes/gitops/platform/synology-block/release.yaml",
+      "key": "spec.values.node.driverRegistrar.image.tag",
+      "repository": "registry.k8s.io/sig-storage/csi-node-driver-registrar"
+    },
+    {
+      "file": "kubernetes/hindsight/maintenance/02-upgrade.values.yaml",
+      "key": "controlPlane.image.tag",
+      "repository": "ghcr.io/vectorize-io/hindsight-control-plane"
+    },
+    {
+      "file": "kubernetes/hindsight/maintenance/02-upgrade.values.yaml",
+      "key": "image.digest",
+      "repository": "ghcr.io/vectorize-io/hindsight-api"
     }
+  ],
+  "ignore_paths": [
+    "kubernetes/migration-plan.json",
+    "kubernetes/retired-ubuntu-applications.json",
+    "kubernetes/gitops/allowlist.json",
+    "kubernetes/gitops/platform/openbao/migration-targets.json"
   ]
 }
