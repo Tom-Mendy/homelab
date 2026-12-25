@@ -151,6 +151,15 @@ spec:
           memory: 128Mi
     spiffe-oidc-discovery-provider:
       enabled: true
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
       resources:
         requests:
           cpu: 10m
@@ -166,6 +175,8 @@ spec:
           enabled: false
       insecureScheme:
         nginx:
+          image:
+            tag: 1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
           ipMode: ipv4
           resources:
             requests:
