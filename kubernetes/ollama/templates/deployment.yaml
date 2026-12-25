@@ -98,6 +98,14 @@ spec:
               value: 0.0.0.0:11434
             - name: OLLAMA_CONTEXT_LENGTH
               value: {{ .Values.ollama.contextLength | quote }}
+            {{- if .Values.ollama.flashAttention }}
+            - name: OLLAMA_FLASH_ATTENTION
+              value: "1"
+            {{- end }}
+            {{- if .Values.ollama.kvCacheType }}
+            - name: OLLAMA_KV_CACHE_TYPE
+              value: {{ .Values.ollama.kvCacheType | quote }}
+            {{- end }}
           volumeMounts:
             - name: data
               mountPath: /root/.ollama

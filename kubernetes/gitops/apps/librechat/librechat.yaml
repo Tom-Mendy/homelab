@@ -64,6 +64,7 @@ modelSpecs:
         endpoint: Ollama
         endpointType: custom
         model: gemma4:e2b
+        maxContextTokens: 131072
     - name: deepseek-r1-8b
       label: DeepSeek R1 8B
       webSearch: true
@@ -71,6 +72,7 @@ modelSpecs:
         endpoint: Ollama
         endpointType: custom
         model: deepseek-r1:8b
+        maxContextTokens: 131072
     - name: spark-x2.6-4b
       label: Spark X2.6 4B
       webSearch: true
@@ -78,3 +80,4 @@ modelSpecs:
         endpoint: Ollama
         endpointType: custom
         model: SparkLLM/Spark-X2.6-4B:q8_0
+        maxContextTokens: 131072

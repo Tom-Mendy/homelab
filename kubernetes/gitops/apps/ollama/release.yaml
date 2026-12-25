@@ -30,6 +30,8 @@ spec:
   values:
     createNamespace: false
     ollama:
-      contextLength: 49152
+      contextLength: 131072
+      flashAttention: true
+      kvCacheType: q8_0
     ingress:
       enabled: false

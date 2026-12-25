@@ -10,6 +10,8 @@ deployment:
 
 ollama:
   contextLength: 8192
+  flashAttention: false
+  kvCacheType: ""
 
 models:
   pull:
