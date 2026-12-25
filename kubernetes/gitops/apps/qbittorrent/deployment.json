@@ -31,14 +31,6 @@
           {
             "env": [
               {
-                "name": "PUID",
-                "value": "1023"
-              },
-              {
-                "name": "PGID",
-                "value": "100"
-              },
-              {
                 "name": "TZ",
                 "value": "Europe/Paris"
               },
@@ -77,8 +69,28 @@
               {
                 "mountPath": "/data/downloads",
                 "name": "downloads"
+              },
+              {
+                "name": "app-run",
+                "mountPath": "/run"
+              },
+              {
+                "name": "app-tmp",
+                "mountPath": "/tmp"
               }
-            ]
+            ],
+            "securityContext": {
+              "runAsUser": 1023,
+              "runAsGroup": 100,
+              "runAsNonRoot": true,
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
           }
         ],
         "dnsConfig": {
@@ -355,6 +367,14 @@
           },
           {
             "name": "nymvpn-tmp",
+            "emptyDir": {}
+          },
+          {
+            "name": "app-run",
+            "emptyDir": {}
+          },
+          {
+            "name": "app-tmp",
             "emptyDir": {}
           }
         ],

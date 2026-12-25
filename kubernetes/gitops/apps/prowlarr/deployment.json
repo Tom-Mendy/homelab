@@ -29,14 +29,6 @@
           {
             "env": [
               {
-                "name": "PUID",
-                "value": "1023"
-              },
-              {
-                "name": "PGID",
-                "value": "100"
-              },
-              {
                 "name": "TZ",
                 "value": "Europe/Paris"
               },
@@ -99,8 +91,28 @@
               {
                 "mountPath": "/config",
                 "name": "config"
+              },
+              {
+                "name": "app-run",
+                "mountPath": "/run"
+              },
+              {
+                "name": "app-tmp",
+                "mountPath": "/tmp"
               }
-            ]
+            ],
+            "securityContext": {
+              "runAsUser": 1023,
+              "runAsGroup": 100,
+              "runAsNonRoot": true,
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ]
+              }
+            }
           }
         ],
         "dnsPolicy": "ClusterFirst",
@@ -118,6 +130,14 @@
             "persistentVolumeClaim": {
               "claimName": "prowlarr-config-pvc"
             }
+          },
+          {
+            "name": "app-run",
+            "emptyDir": {}
+          },
+          {
+            "name": "app-tmp",
+            "emptyDir": {}
           }
         ]
       }
