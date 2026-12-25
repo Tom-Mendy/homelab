@@ -4,6 +4,7 @@ resources:
   - deployment.json
   - service.json
   - configmap-searxng-settings.json
+  - nymvpn-resolvconf-configmap.json
   - ingress.json
   - ingress-secure.json
   - route-proof.json
