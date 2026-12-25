@@ -107,6 +107,8 @@ spec:
           restartPolicy: Always
           image: ghcr.io/firecrawl/playwright-service:latest@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6
           env:
+            - name: COREPACK_HOME
+              value: /tmp/corepack
             - name: PORT
               value: "3000"
             - name: BLOCK_MEDIA
