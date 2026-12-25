@@ -16,22 +16,6 @@ POD=$(kubectl get pod -n ollama -l app=ollama -o jsonpath='{.items[0].metadata.n
 kubectl exec -n ollama "$POD" -- ollama pull gemma3:4b
 ```
 
-## Test Mistral 5 Nano
-
-Once the Ollama deployment is ready, check that the shared model volume has
-room for the 53 GB download alongside the installed models. Pull Nano from the
-running container so the download cannot block pod initialization.
-
-```bash
-kubectl -n ollama exec deploy/ollama -c ollama -- ollama pull mistral-5-nano:95b-a7b-q4_K_M
-```
-
-To inspect startup model pulls:
-
-```bash
-kubectl -n ollama logs deploy/ollama -c pull-models
-```
-
 ## List installed models
 
 ```bash
