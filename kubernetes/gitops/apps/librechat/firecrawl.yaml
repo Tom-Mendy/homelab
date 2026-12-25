@@ -16,6 +16,9 @@ spec:
     spec:
       automountServiceAccountToken: false
       enableServiceLinks: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: redis
           restartPolicy: Always
@@ -42,6 +45,9 @@ spec:
               mountPath: /data
         - name: rabbitmq
           restartPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           image: harbor.home.tom-mendy.com/homelab-public/firecrawl-rabbitmq:a1009b7c4985000695bab5bcbe1a673155bd4a74@sha256:b27a0c1a31257a7ef47b0c46dbb6d57877aea4af236774dbca8c8ec82d95df43
           env:
             - name: RABBITMQ_NODE_IP_ADDRESS
@@ -63,8 +69,13 @@ spec:
           volumeMounts:
             - name: rabbitmq-data
               mountPath: /var/lib/rabbitmq
+            - name: rabbitmq-tmp
+              mountPath: /tmp
         - name: nuq-postgres
           restartPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
           image: ghcr.io/firecrawl/nuq-postgres:latest@sha256:c2e33ff3b8d462800132cb4d9d00ea0069fb046784a85b471293931386b35fc5
           args: ["-c", "listen_addresses=127.0.0.1"]
           env:
@@ -88,6 +99,10 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+            - name: postgres-run
+              mountPath: /run/postgresql
+            - name: postgres-tmp
+              mountPath: /tmp
         - name: playwright-service
           restartPolicy: Always
           image: ghcr.io/firecrawl/playwright-service:latest@sha256:937fd57c1f093a2117d40ce0493bee4c9743ecc37f79564653b67425750903d6
@@ -102,6 +117,7 @@ spec:
               value: "2"
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
           startupProbe:
@@ -116,6 +132,8 @@ spec:
             limits:
               memory: 1Gi
           volumeMounts:
+            - name: playwright-tmp
+              mountPath: /tmp
             - name: playwright-cache
               mountPath: /tmp/.cache
             - name: dshm
@@ -124,6 +142,14 @@ spec:
         - name: firecrawl
           image: ghcr.io/firecrawl/firecrawl:latest@sha256:5ea949a60c33ac44b646cb620c8a28ba8a24262b2afc86abce5c81cbe81bce1c
           command: [node, dist/src/harness.js, --start-docker]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           env:
             - name: HOST
               value: "0.0.0.0"
@@ -193,14 +219,27 @@ spec:
               memory: 512Mi
             limits:
               memory: 1536Mi
+          volumeMounts:
+            - name: firecrawl-tmp
+              mountPath: /tmp
       volumes:
         - name: redis-data
           emptyDir: {}
         - name: rabbitmq-data
           emptyDir: {}
+        - name: rabbitmq-tmp
+          emptyDir: {}
         - name: postgres-data
           emptyDir: {}
+        - name: postgres-run
+          emptyDir: {}
+        - name: postgres-tmp
+          emptyDir: {}
+        - name: playwright-tmp
+          emptyDir: {}
         - name: playwright-cache
+          emptyDir: {}
+        - name: firecrawl-tmp
           emptyDir: {}
         - name: dshm
           emptyDir:
