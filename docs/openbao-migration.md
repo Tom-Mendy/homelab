@@ -26,6 +26,12 @@ The rollback definitions for the seven manually removed syncs are in
 `infisical-rollback-syncs.json` in the same directory. Git history retains
 the definitions pruned by Flux.
 
+The OpenBao StatefulSet uses `OnDelete`. For the read-only root filesystem
+update, replace and unseal one standby at a time, and confirm it is ready
+before replacing the next pod. Replace the active pod after both standbys
+are ready. The server writes its rendered configuration to a dedicated
+ephemeral `/tmp` volume.
+
 ## Infisical retirement
 
 The Talos cutover now has 25 healthy ExternalSecrets. The Infisical

@@ -37,6 +37,11 @@ spec:
     injector:
       enabled: false
     server:
+      statefulSet:
+        securityContext:
+          container:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
       resources:
         requests:
           cpu: 25m
@@ -65,6 +70,8 @@ spec:
           secretName: openbao-postgres-app
           secretKey: dbname
       volumes:
+        - name: tmp
+          emptyDir: {}
         - name: tls
           secret:
             secretName: openbao-tls
@@ -75,6 +82,8 @@ spec:
               - key: ca.crt
                 path: ca.crt
       volumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - name: tls
           mountPath: /openbao/tls
           readOnly: true
