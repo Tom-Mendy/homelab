@@ -615,20 +615,6 @@
           "interval": "",
           "legendFormat": "configmap",
           "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "editorMode": "code",
-          "expr": "count(kube_secret_info{}) by(namespace)",
-          "format": "table",
-          "hide": false,
-          "instant": true,
-          "interval": "",
-          "legendFormat": "secret",
-          "refId": "E"
         }
       ],
       "title": "Namespace Resource Statistics",
@@ -647,8 +633,7 @@
               "Time 1": true,
               "Time 2": true,
               "Time 3": true,
-              "Time 4": true,
-              "Time 5": true
+              "Time 4": true
             },
             "includeByName": {},
             "indexByName": {
@@ -667,7 +652,6 @@
               "Value #B": "Configuration",
               "Value #C": "SVC",
               "Value #D": "Microservices",
-              "Value #E": "Passwords",
               "namespace": "Spaces"
             }
           }

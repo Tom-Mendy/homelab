@@ -143,6 +143,8 @@ prometheus-pushgateway:
   enabled: false
 
 kube-state-metrics:
+  collectorsExclude:
+    - secrets
   resources:
     requests:
       memory: 128Mi

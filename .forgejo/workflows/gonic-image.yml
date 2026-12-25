@@ -26,7 +26,7 @@ jobs:
 
       - name: Build and push image
         run: |
-          tag="$IMAGE:3294de9-alpine1-${FORGEJO_SHA}"
+          tag="$IMAGE:3294de9-alpine2-${FORGEJO_SHA}"
           docker build --pull --no-cache --provenance=false --tag "$tag" kubernetes/gonic
           for attempt in 1 2 3; do
             docker push "$tag" && exit 0

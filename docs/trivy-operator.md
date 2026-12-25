@@ -44,6 +44,12 @@ Compare image findings by digest and architecture. Replica reports and reports
 for older ReplicaSets can count the same findings multiple times. Confirm the
 running Pod image and its new report after each rollout.
 
+The Prometheus release excludes the kube-state-metrics Secret collector. This
+removes the exporter's cluster-wide Secret list and watch permissions and the
+Secret count from the namespace dashboard. After reconciliation, check that
+the exporter still serves pod, deployment and PVC metrics and that its service
+account cannot list Secrets.
+
 For the PostgreSQL 18.7 and 19.0 instances that use logical backups, the
 Trixie `standard` image preserves JIT, locales and bundled extensions while
 removing the in-image Barman Cloud tools. Before changing a server, check that
@@ -118,8 +124,9 @@ and streaming replication on their existing database images.
 
 The Gonic rebuild upgrades FFmpeg on Alpine and clears CVE-2026-135736.
 The [Gonic Deployment](../kubernetes/gitops/apps/music/gonic-deployment.json)
-pins the published Forgejo digest. Its scan still reports CVE-2026-78661
-in the Go binary.
+pins a published Harbor rebuild that clears CVE-2026-58016 in glib.
+The scan still reports findings in the Go binary. Future
+`3294de9-alpine2` builds require glib 2.88.4-r1 or later.
 
 Portfolio, Gonic, and Vaultwarden use read-only container roots.
 Gonic runs in the `music` namespace with the shared music library claim and

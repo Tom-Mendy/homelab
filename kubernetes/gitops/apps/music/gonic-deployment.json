@@ -33,7 +33,7 @@
         "containers": [
           {
             "name": "gonic",
-            "image": "harbor.home.tom-mendy.com/homelab-public/gonic:3294de9-alpine1@sha256:23818d53d04e463b607da0ae8ecf8156a05035f54636686b882c0ad98db7748a",
+            "image": "harbor.home.tom-mendy.com/homelab-public/gonic:3294de9-alpine1-bb8e5e2c47f9f462d5a88fc1e81f47d72e81638f@sha256:995fb1813d31c70eda2fc4f75ca467edace7f144d3b24994f05a51e2ebaa8af3",
             "ports": [
               {
                 "name": "http",
