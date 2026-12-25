@@ -139,6 +139,37 @@
             "name": "app-tmp",
             "emptyDir": {}
           }
+        ],
+        "initContainers": [
+          {
+            "name": "prepare-app-run",
+            "image": "docker.io/library/busybox:1.38.0@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5",
+            "command": [
+              "sh",
+              "-ec",
+              "chmod 0755 /run && chown 1023:100 /run"
+            ],
+            "securityContext": {
+              "runAsUser": 0,
+              "runAsGroup": 0,
+              "allowPrivilegeEscalation": false,
+              "readOnlyRootFilesystem": true,
+              "capabilities": {
+                "drop": [
+                  "ALL"
+                ],
+                "add": [
+                  "CHOWN"
+                ]
+              }
+            },
+            "volumeMounts": [
+              {
+                "name": "app-run",
+                "mountPath": "/run"
+              }
+            ]
+          }
         ]
       }
     }
