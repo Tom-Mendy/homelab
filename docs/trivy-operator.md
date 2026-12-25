@@ -113,6 +113,13 @@ Trivy still reports CVE-2026-6653 in `libxml2` on PostgreSQL 18.7 and 19.0.
 [Debian tracks the issue](https://security-tracker.debian.org/tracker/CVE-2026-6653)
 without a fixed Trixie package.
 
+Wakapi uses a [PostgreSQL 19.0 Trixie rebuild](../kubernetes/wakapi-postgres/Dockerfile)
+that removes unused GnuPG packages and excludes Debian's snakeoil key from the
+published image layers. CloudNativePG supplies the server key under
+`/controller/certificates/`. Keep the CNPG runtime UID, PostgreSQL major
+version and Trixie base when rebuilding. Verify streaming replication and a
+fresh logical backup before and after the image switch.
+
 Hindsight needs a paired API and control-plane upgrade. Follow the
 [migration rehearsal](../kubernetes/hindsight/UPGRADE.md) before changing
 either active image.
