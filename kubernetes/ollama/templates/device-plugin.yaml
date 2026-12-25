@@ -44,6 +44,9 @@ spec:
         name: nvidia-device-plugin-ds
     spec:
       priorityClassName: system-node-critical
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       serviceAccountName: nvidia-device-plugin
       runtimeClassName: {{ .Values.gpu.runtimeClass.name }}
       tolerations:
@@ -64,6 +67,7 @@ spec:
             - --device-discovery-strategy=nvml
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           volumeMounts:

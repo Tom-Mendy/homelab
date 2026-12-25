@@ -139,6 +139,10 @@ spec:
     processClusterExternalSecret: false
     processClusterPushSecret: false
     processPushSecret: false
+    podSecurityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
     resources:
       requests:
         cpu: 10m
@@ -146,6 +150,10 @@ spec:
       limits:
         memory: 384Mi
     certController:
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       resources:
         requests:
           cpu: 10m
@@ -153,6 +161,10 @@ spec:
         limits:
           memory: 384Mi
     webhook:
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       resources:
         requests:
           cpu: 10m
