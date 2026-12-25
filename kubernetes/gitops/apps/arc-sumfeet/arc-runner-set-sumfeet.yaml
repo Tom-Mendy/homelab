@@ -69,8 +69,17 @@ spec:
   values:
     listenerTemplate:
       spec:
+        securityContext:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
         containers:
           - name: listener
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: [ALL]
             resources:
               requests:
                 memory: 64Mi
