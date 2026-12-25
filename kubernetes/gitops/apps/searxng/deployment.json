@@ -254,7 +254,8 @@
                 "drop": [
                   "ALL"
                 ]
-              }
+              },
+              "readOnlyRootFilesystem": true
             },
             "startupProbe": {
               "exec": {
@@ -289,6 +290,18 @@
                 "mountPath": "/run/secrets/nymvpn",
                 "name": "nymvpn-access-code",
                 "readOnly": true
+              },
+              {
+                "name": "nymvpn-run",
+                "mountPath": "/run"
+              },
+              {
+                "name": "nymvpn-logs",
+                "mountPath": "/var/log/nym-vpnd"
+              },
+              {
+                "name": "nymvpn-tmp",
+                "mountPath": "/tmp"
               }
             ]
           }
@@ -342,6 +355,18 @@
               ],
               "secretName": "searxng-nymvpn-credentials"
             }
+          },
+          {
+            "name": "nymvpn-run",
+            "emptyDir": {}
+          },
+          {
+            "name": "nymvpn-logs",
+            "emptyDir": {}
+          },
+          {
+            "name": "nymvpn-tmp",
+            "emptyDir": {}
           }
         ]
       }
