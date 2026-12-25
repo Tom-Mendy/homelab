@@ -278,6 +278,27 @@
                 "name": "harbor-redis"
               },
               "patch": "- op: replace\n  path: /spec/replicas\n  value: 1"
+            },
+            {
+              "target": {
+                "kind": "Deployment",
+                "name": "harbor-portal"
+              },
+              "patch": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: harbor-portal\nspec:\n  template:\n    spec:\n      containers:\n        - name: portal\n          securityContext:\n            readOnlyRootFilesystem: true\n          volumeMounts:\n            - name: tmp\n              mountPath: /tmp\n      volumes:\n        - name: tmp\n          emptyDir: {}\n"
+            },
+            {
+              "target": {
+                "kind": "Deployment",
+                "name": "harbor-exporter"
+              },
+              "patch": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: harbor-exporter\nspec:\n  template:\n    spec:\n      containers:\n        - name: exporter\n          securityContext:\n            readOnlyRootFilesystem: true\n          volumeMounts:\n            - name: tmp\n              mountPath: /tmp\n      volumes:\n        - name: tmp\n          emptyDir: {}\n"
+            },
+            {
+              "target": {
+                "kind": "Deployment",
+                "name": "harbor-jobservice"
+              },
+              "patch": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: harbor-jobservice\nspec:\n  template:\n    spec:\n      containers:\n        - name: jobservice\n          securityContext:\n            readOnlyRootFilesystem: true\n          volumeMounts:\n            - name: tmp\n              mountPath: /tmp\n      volumes:\n        - name: tmp\n          emptyDir: {}\n"
             }
           ]
         }
