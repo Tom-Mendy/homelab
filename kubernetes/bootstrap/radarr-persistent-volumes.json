@@ -38,35 +38,7 @@
       "apiVersion": "v1",
       "kind": "PersistentVolume",
       "metadata": {
-        "name": "media-downloads-talos-pv",
-        "labels": {
-          "migration": "talos-radarr"
-        }
-      },
-      "spec": {
-        "capacity": {
-          "storage": "2Ti"
-        },
-        "accessModes": [
-          "ReadWriteMany"
-        ],
-        "persistentVolumeReclaimPolicy": "Retain",
-        "nfs": {
-          "path": "/volume1/Downloads",
-          "server": "10.0.0.11"
-        },
-        "volumeMode": "Filesystem",
-        "claimRef": {
-          "namespace": "media",
-          "name": "media-downloads-pvc"
-        }
-      }
-    },
-    {
-      "apiVersion": "v1",
-      "kind": "PersistentVolume",
-      "metadata": {
-        "name": "media-movies-talos-pv",
+        "name": "media-data-talos-pv",
         "labels": {
           "migration": "talos-radarr"
         }
@@ -78,15 +50,19 @@
         "accessModes": [
           "ReadWriteMany"
         ],
+        "mountOptions": [
+          "nfsvers=4.1"
+        ],
         "persistentVolumeReclaimPolicy": "Retain",
+        "storageClassName": "",
         "nfs": {
-          "path": "/volume1/video/Film",
+          "path": "/volume1/data",
           "server": "10.0.0.11"
         },
         "volumeMode": "Filesystem",
         "claimRef": {
           "namespace": "media",
-          "name": "media-movies-pvc"
+          "name": "media-data-pvc"
         }
       }
     }

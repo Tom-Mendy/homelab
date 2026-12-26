@@ -26,27 +26,7 @@
       "apiVersion": "v1",
       "kind": "PersistentVolumeClaim",
       "metadata": {
-        "name": "media-downloads-pvc",
-        "namespace": "media"
-      },
-      "spec": {
-        "accessModes": [
-          "ReadWriteMany"
-        ],
-        "resources": {
-          "requests": {
-            "storage": "2Ti"
-          }
-        },
-        "volumeName": "media-downloads-talos-pv",
-        "storageClassName": ""
-      }
-    },
-    {
-      "apiVersion": "v1",
-      "kind": "PersistentVolumeClaim",
-      "metadata": {
-        "name": "media-movies-pvc",
+        "name": "media-data-pvc",
         "namespace": "media"
       },
       "spec": {
@@ -58,7 +38,7 @@
             "storage": "4Ti"
           }
         },
-        "volumeName": "media-movies-talos-pv",
+        "volumeName": "media-data-talos-pv",
         "storageClassName": ""
       }
     }

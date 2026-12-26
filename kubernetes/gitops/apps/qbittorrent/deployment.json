@@ -67,8 +67,9 @@
                 "name": "config"
               },
               {
-                "mountPath": "/data/downloads",
-                "name": "downloads"
+                "mountPath": "/data/torrents",
+                "name": "torrents",
+                "subPath": "torrents"
               },
               {
                 "name": "app-run",
@@ -334,6 +335,9 @@
               }
             },
             "securityContext": {
+              "runAsUser": 1023,
+              "runAsGroup": 100,
+              "runAsNonRoot": true,
               "allowPrivilegeEscalation": false,
               "readOnlyRootFilesystem": true,
               "capabilities": {
@@ -373,9 +377,9 @@
             }
           },
           {
-            "name": "downloads",
+            "name": "torrents",
             "persistentVolumeClaim": {
-              "claimName": "qbittorrent-downloads-pvc"
+              "claimName": "qbittorrent-torrents-pvc"
             }
           },
           {

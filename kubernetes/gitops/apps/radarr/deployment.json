@@ -104,12 +104,8 @@
                 "name": "config"
               },
               {
-                "mountPath": "/data/downloads",
-                "name": "downloads"
-              },
-              {
-                "mountPath": "/data/media/movies",
-                "name": "movies"
+                "mountPath": "/data",
+                "name": "data"
               },
               {
                 "name": "app-run",
@@ -151,15 +147,9 @@
             }
           },
           {
-            "name": "downloads",
+            "name": "data",
             "persistentVolumeClaim": {
-              "claimName": "media-downloads-pvc"
-            }
-          },
-          {
-            "name": "movies",
-            "persistentVolumeClaim": {
-              "claimName": "media-movies-pvc"
+              "claimName": "media-data-pvc"
             }
           },
           {

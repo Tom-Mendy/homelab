@@ -21,26 +21,6 @@
         "volumeName": "sonarr-config-talos-pv",
         "storageClassName": "nfs-k8s"
       }
-    },
-    {
-      "apiVersion": "v1",
-      "kind": "PersistentVolumeClaim",
-      "metadata": {
-        "name": "media-series-pvc",
-        "namespace": "media"
-      },
-      "spec": {
-        "accessModes": [
-          "ReadWriteMany"
-        ],
-        "resources": {
-          "requests": {
-            "storage": "4Ti"
-          }
-        },
-        "volumeName": "media-series-talos-pv",
-        "storageClassName": ""
-      }
     }
   ]
 }
