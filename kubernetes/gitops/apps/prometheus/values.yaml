@@ -325,3 +325,62 @@ serverFiles:
             annotations:
               summary: Local backup CronJob {{ $labels.namespace }}/{{ $labels.cronjob }} failed
               description: The latest scheduled run of {{ $labels.namespace }}/{{ $labels.cronjob }} has not succeeded; inspect its Job logs before the next off-site backup cycle.
+      - name: cluster-health
+        rules:
+          - alert: CertificateExpiringSoon
+            expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 1209600
+            for: 1h
+            labels:
+              severity: warning
+            annotations:
+              summary: TLS certificate {{ $labels.namespace }}/{{ $labels.name }} expires in under 14 days
+              description: Check cert-manager Order/Challenge status for {{ $labels.namespace }}/{{ $labels.name }}.
+          - alert: CertificateExpiryCritical
+            expr: (certmanager_certificate_expiration_timestamp_seconds - time()) < 432000
+            for: 15m
+            labels:
+              severity: critical
+            annotations:
+              summary: TLS certificate {{ $labels.namespace }}/{{ $labels.name }} expires in under 5 days
+              description: Immediate attention required; inspect cert-manager logs and Cloudflare DNS-01 solver.
+          - alert: PVCUsageHigh
+            expr: |
+              (1 - (kubelet_volume_stats_available_bytes / clamp_min(kubelet_volume_stats_capacity_bytes, 1))) > 0.85
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is over 85% full
+              description: Expand the PVC or prune data before writes fail.
+          - alert: PodCrashLooping
+            expr: max by (namespace, pod, container) (kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}) > 0
+            for: 10m
+            labels:
+              severity: warning
+            annotations:
+              summary: Pod {{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) is in CrashLoopBackOff
+              description: Inspect pod logs and events (`kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}`).
+          - alert: PodHighRestartRate
+            expr: sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[1h])) >= 5
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: Container {{ $labels.namespace }}/{{ $labels.pod }}/{{ $labels.container }} restarted >=5 times in 1h
+              description: Check liveness probes, OOMKills, and upstream dependencies.
+          - alert: NodeMemoryHigh
+            expr: 100 * (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 90
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Node {{ $labels.node }} memory utilization above 90%
+              description: Check top memory-consuming pods on {{ $labels.node }}.
+          - alert: NodeFilesystemHigh
+            expr: 100 * (1 - (node_filesystem_avail_bytes{mountpoint="/var"} / node_filesystem_size_bytes{mountpoint="/var"})) > 85
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Node {{ $labels.node }} /var filesystem is over 85% full
+              description: Check container image cache and ephemeral storage on {{ $labels.node }}.

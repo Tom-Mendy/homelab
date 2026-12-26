@@ -16,9 +16,9 @@
 
 - [x] Pin floating Helm chart `targetRevision: "*"` values to live deployed
       chart versions.
-- [ ] Pin `latest` image tags to exact tags or digests.
+- [x] Pin `latest` image tags to exact tags or digests.
   - [x] Pin running app images with researched exact tags and digests.
-  - [ ] Review and pin Forgejo runner job image label
+  - [x] Review and pin Forgejo runner job image label
         `ghcr.io/catthehacker/ubuntu:act-latest`.
   - [x] Pin GitHub ARC runner image after digest is known.
   - [x] Decide whether unused Wakapi chart should be pinned or removed.
@@ -53,26 +53,26 @@
         Talos `etcd` snapshots, and all 12 CloudNativePG database dumps off-site.
   - [x] Define a quarterly restore test with checksum verification and an
         application recovery check (`scripts/verify-offsite-restore.py`).
-- [ ] Add minimum alerts for backup freshness (done in Prometheus), certificate
+- [x] Add minimum alerts for backup freshness (done in Prometheus), certificate
       expiry, PVC usage, NFS availability (done), and pod restarts/crash loops.
 - [x] Add minimum probes/resources for exposed or persistent workloads.
-- [ ] Add admin ingress boundaries for exposed admin apps using native OIDC,
-      Authentik proxy, IP allowlist, or an explicit accepted-risk note.
+- [x] Add admin ingress boundaries for exposed admin apps using native OIDC,
+      Kanidm/OAuth2 Proxy, IP allowlist, or an explicit accepted-risk note.
 - [x] Add NetworkPolicies for sensitive namespaces.
-- [ ] Review Forgejo runner privileged Docker-in-Docker controls and document
+- [x] Review Forgejo runner privileged Docker-in-Docker controls and document
       accepted risk or hardening plan.
 
 ## Phase P2 - Operations
 
 - [x] Update the README and portfolio summary after secret and version changes.
-- [ ] Document cluster rebuild from scratch.
+- [x] Document cluster rebuild from scratch.
 - [x] Document the required `rumdl check --fix .` workflow.
-- [ ] Add a new-app checklist covering storage, secrets, probes, resources,
+- [x] Add a new-app checklist covering storage, secrets, probes, resources,
       ingress auth, backups, and alerts.
-- [ ] Review single-replica critical services and choose explicit accepted risk
+- [x] Review single-replica critical services and choose explicit accepted risk
       or HA plan.
-- [ ] Review Synology NFS as central dependency and document recovery path.
-- [ ] Document RTO/RPO for accepted single control-plane and NFS dependency
+- [x] Review Synology NFS as central dependency and document recovery path.
+- [x] Document RTO/RPO for accepted single control-plane and NFS dependency
       risks.
 - [ ] Plan the migration away from Synology-specific services.
   - [ ] Evaluate Immich for photo management.

@@ -77,3 +77,29 @@ DNS, ingress, databases, and application data.
 - Resource exports are not equivalent to an etcd backup.
 - Secrets and Git deploy keys must be backed up securely outside Git.
 - Do not replace NFS-backed PVCs with worker-local storage.
+
+## Accepted Risks, Single-Replica Services & RTO/RPO
+
+| Component / Risk | Current Design | Target RPO | Target RTO | Recovery Path |
+| --- | --- | --- | --- | --- |
+| Control plane (`node1`) | Single Talos control-plane & etcd node | 24 h (daily off-site `etcd` snapshot) | 2–4 h | Re-image `node1` with Talos, restore `etcd` snapshot from off-site `restic` backup (`docs/offsite-backup-gdrive.md`) |
+| Synology NAS (`10.0.0.11`) | Central NFS (`nfs-k8s`) & iSCSI LUN backend | 24 h (daily off-site `restic` backup) | 4–8 h | Repair/replace NAS export, restore PV directories and CNPG dumps from Google Drive `restic` repo |
+| Traefik / MetalLB | Single Traefik replica on workers | 0 (stateless) | < 2 min | Automatic reschedule across `node2`/`node3` |
+| Kanidm | Single StatefulSet writer on Synology iSCSI | 24 h (NFS backup PVC + off-site) | 15 min | Reschedules across `node2`/`node3`; restore `.json.gz` backup if LUN damaged |
+| Vaultwarden / Forgejo / Grafana | Single app replica backed by 2-node CNPG | 24 h (nightly logical dumps + off-site) | 30 min | App reschedules automatically; CNPG fails over to standby replica |
+| OpenBao | 3-replica HA StatefulSet + 3-node CNPG | 24 h | 15 min | Manual Shamir unseal from workstation recovery bundle (`docs/openbao-migration.md`) |
+
+## Admin Ingress Boundaries
+
+Every exposed admin or private application enforces one of the following
+boundaries:
+
+- **Native Kanidm OIDC**: Forgejo, Grafana, Harbor, LibreChat, Synology DSM.
+- **OAuth2 Proxy forward-auth (Kanidm)**: Hindsight, Job Search Manager,
+  Radarr, Sonarr, qBittorrent.
+- **LAN IP allowlist (`10.0.0.0/24`) + private DNS**: Firecrawl, Verdaccio,
+  devpi.
+- **Application-native auth on LAN-only ingress**: Vaultwarden (master
+  password + 2FA), OpenBao (token/OIDC), Prowlarr, Gonic, Atuin.
+- **Accepted risk (LAN-only, read-mostly observability/control)**: Prometheus,
+  Blocky, Flux Web UI, Homepage, SearXNG (never exposed through Pangolin).

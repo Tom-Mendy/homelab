@@ -64,3 +64,24 @@ the pull gate.
 Keep the existing `ubuntu-latest` workflows until a BuildKit run has completed.
 If the BuildKit runner is unavailable, restore the workflow's `runs-on` value to
 `ubuntu-latest` and publish to the same Harbor repository.
+
+## Privileged DinD Security Review
+
+The `forgejo-runner-homelab` and `forgejo-runner-buildkit` deployments run a
+`docker:dind` sidecar with `privileged: true` so Forgejo Actions can spawn
+per-job containers.
+
+- **Threat model & accepted risk**: Forgejo is a private instance hosting only
+  trusted owner repositories; untrusted public fork PRs are not executed on
+  these runners.
+- **Compensating controls**:
+  - Ephemeral job execution (`one-job --wait`, `capacity: 1`) with KEDA
+    autoscaling (`minReplicaCount: 1`, `maxReplicaCount: 5`).
+  - `emptyDir` Docker storage (no host Docker socket or persistent node
+    storage mounted).
+  - Non-root runner container (`runAsUser: 1000`) and rootless BuildKit for
+    image builds.
+  - Harbor robot credentials scoped strictly to the `homelab` project.
+- **Future hardening**: Migrate remaining `ubuntu-latest` jobs to rootless
+  container/Kubernetes pod execution or Sysbox/Kata isolation if untrusted
+  repositories are ever hosted.

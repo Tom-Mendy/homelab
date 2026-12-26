@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devpi
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: devpi
+  template:
+    metadata:
+      labels:
+        app: devpi
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: devpi
+          image: docker.io/muccg/devpi:latest@sha256:ee3fb337aef6d2d2c560781ee80826eff61b75175820c7585ab71313e2d37a60
+          env:
+            - name: DEVPI_SERVERDIR
+              value: /data/server
+            - name: DEVPI_CLIENTDIR
+              value: /data/client
+            - name: DEVPI_OUTSIDE_URL
+              value: https://pypi.home.tom-mendy.com
+          ports:
+            - name: http
+              containerPort: 3141
+          startupProbe:
+            httpGet:
+              path: /+status
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /+status
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /+status
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: devpi-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devpi
+spec:
+  selector:
+    app: devpi
+  ports:
+    - name: http
+      port: 3141
+      targetPort: http
