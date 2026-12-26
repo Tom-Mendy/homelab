@@ -1,10 +1,9 @@
 # Portfolio
 
 This chart deploys the static Astro portfolio from `Tom-Mendy/Portfolio`.
-Portfolio now runs on Talos. Its retained Ubuntu release is suspended for
-rollback. See the [migration record](../../docs/talos-portfolio-migration.md)
-for the active route and recovery procedure. The descriptions below retain
-the original Ubuntu chart and automation behavior for reference.
+Production runs on Talos via `kubernetes/gitops/apps/portfolio`. The
+descriptions below document the chart, image automation, and verification
+commands.
 
 Forgejo Actions builds and publishes the image at
 `harbor.home.tom-mendy.com/portfolio/portfolio`. The deployment pins the

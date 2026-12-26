@@ -4,47 +4,40 @@ The canonical WebUI URL is `https://torrent.tom-mendy.com`.
 
 ## Request path
 
-Browser -> Pangolin HTTPS -> Newt -> Traefik HTTPS -> Authentik forward-auth
--> qBittorrent ClusterIP port 8080.
+Browser -> Pangolin HTTPS -> Newt -> Traefik HTTPS -> OAuth2 Proxy forward-auth
+(Kanidm OIDC) -> qBittorrent ClusterIP port 8080.
 
-The qBittorrent ingress keeps the `media-authentik-media` middleware. The
-Authentik proxy provider and portal launch URL use the public hostname, and
-`/outpost.goauthentik.io` is routed separately to the Authentik server for
-login callbacks. Existing `homelab-admins` and `qbittorrent-users` access
-bindings remain unchanged. Blocky resolves the public hostname to Traefik
-(`10.0.0.60`) inside the LAN.
+The qBittorrent ingress enforces forward-auth through
+`oauth2-proxy-qbittorrent` (`kubernetes/gitops/platform/oauth2-proxy/proxies.yaml`),
+with `/oauth2` routed to `oauth2-proxy-qbittorrent` for login callbacks against
+Kanidm (`https://idm.tom-mendy.com`). Access is granted to `homelab-admins` and
+`qbittorrent-users`. Blocky resolves `torrent.tom-mendy.com` to Traefik
+(`10.0.0.70`) inside the LAN.
 
-qBittorrent bypasses its own login for the connecting pod CIDR only.
-Keep reverse-proxy support enabled for HTTPS headers, but leave its trusted
-reverse-proxy list empty. Otherwise `X-Forwarded-For` replaces the pod address
-with the public client IP and qBittorrent asks for a second login after
-Authentik. The init container sets these keys in the `[WebUI]` section used by
-qBittorrent 5.3. After changing the SSO ConfigMap, restart the Deployment to
-run the init container again.
+qBittorrent bypasses its own login for the connecting pod CIDR only. Keep
+reverse-proxy support enabled for HTTPS headers, but leave its trusted
+reverse-proxy list empty so `X-Forwarded-For` does not trigger a second login
+prompt after OAuth2 Proxy.
 
 ## External Pangolin configuration
 
-Pangolin resources are managed outside this Git repository. Configure an HTTPS
-resource for `torrent.tom-mendy.com` through the existing cluster Newt site.
-Target Traefik at `https://10.0.0.60:443` with TLS server name
-`torrent.tom-mendy.com`, preserving the original Host header. Validate the
-backend certificate. Match the existing working Forgejo resource's forwarding
-settings where appropriate.
+Pangolin resources are managed outside this Git repository. Target Traefik over
+HTTPS with TLS server name `torrent.tom-mendy.com`, preserving the original
+`Host` header and validating the backend certificate.
 
-Do not target `qbittorrent.media.svc.cluster.local:8080` directly: it bypasses
-Traefik's Authentik middleware. qBittorrent trusts internal pod addresses for
-its existing SSO setup, so a direct Newt target must not be published.
-Pangolin authentication may be disabled only when this Authentik-protected
-Traefik path is used. No BitTorrent peer ports are published by this change.
+Do not target the qBittorrent ClusterIP Service directly: it bypasses Traefik's
+OAuth2 Proxy middleware. Pangolin authentication may be disabled only when this
+forward-auth protected Traefik path is used. No BitTorrent peer ports are
+published by this change.
 
 ## Verification
 
 ```sh
-curl -sSI --resolve torrent.tom-mendy.com:443:10.0.0.60 \
+curl -sSI --resolve torrent.tom-mendy.com:443:10.0.0.70 \
   https://torrent.tom-mendy.com/
 curl -sSI https://torrent.tom-mendy.com/
 ```
 
-An unauthenticated request must enter the Authentik login flow, not return the
-qBittorrent WebUI. Verify login and return to the WebUI in a browser as an
-authorized user. Public TLS and the internal route must be tested separately.
+An unauthenticated request must enter the Kanidm/OAuth2 Proxy login flow, not
+return the qBittorrent WebUI. Verify login in a browser as an authorized user
+and test both public TLS and the internal LAN route separately.

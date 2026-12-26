@@ -2,11 +2,11 @@
 
 The live Authentik inventory contained 10 OIDC applications, five
 forward-auth applications, six non-built-in accounts, and 14 application
-groups. As of 2026-12-12, Kubernetes identities, OIDC workloads, and
-forward-auth routes have been migrated to Kanidm + OAuth2 Proxy, with
-client and cookie secrets stored in OpenBao and delivered via External
-Secrets Operator (ESO). Authentik remains running untouched for rollback
-until interactive logins are verified.
+groups. As of 2026-12-12, Kubernetes identities, OIDC workloads, and forward-auth
+routes are running in production on Kanidm + OAuth2 Proxy, with client and
+cookie secrets stored in OpenBao and delivered via External Secrets Operator
+(ESO). The former Authentik deployment has been retired and its PostgreSQL
+cluster hibernated (`cnpg.io/hibernation: "on"`).
 
 ## Exposure & Staging status
 

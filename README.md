@@ -13,13 +13,16 @@ starter template.
 
 - GitOps reconciliation with Flux, Helm releases, and Kustomize.
 - Local Helm charts for project-specific Kubernetes resources.
-- Identity and SSO with Authentik and OIDC.
+- Identity and SSO with Kanidm, OIDC, and OAuth2 Proxy.
+- Workload identities with SPIFFE/SPIRE.
 - Runtime secret delivery with OpenBao and External Secrets Operator.
 - PostgreSQL clusters managed by CloudNativePG.
-- Shared NFS-backed persistent storage that is independent of worker nodes.
-- Ingress and TLS routing with Traefik.
-- Observability with Prometheus and Grafana.
-- Forgejo Actions and GitHub Actions runners for CI workloads.
+- Shared NFS-backed persistent storage (`nfs-k8s`) and Synology iSCSI block
+  storage (`democratic-csi`).
+- Ingress and TLS routing with Traefik and cert-manager.
+- Observability with Prometheus, Pushgateway, and Grafana.
+- Security scanning with Trivy Operator and Kubernetes NetworkPolicies.
+- Forgejo Actions (autoscaled with KEDA) and GitHub Actions runners for CI.
 - Validation gates for secret scanning, Helm rendering, Kubernetes schemas,
   and storage policy.
 - Backup, restore, node maintenance, and disaster recovery runbooks.
@@ -30,15 +33,16 @@ The live cluster has one control-plane node and two workers:
 
 | Area | Implementation |
 | --- | --- |
-| Nodes | `node1` control plane, `node2` and `node3` workers |
+| Nodes | Talos Linux: `node1` control plane, `node2` and `node3` workers |
+| Networking | Cilium CNI, MetalLB, Traefik ingress, Blocky split-DNS |
 | Reconciliation | Flux Operator, Flux controllers, native Flux resources |
 | Git source | Private Forgejo repository inside the cluster |
-| Ingress | Traefik |
-| Identity | Authentik with OIDC integrations |
+| Identity | Kanidm (OIDC) and OAuth2 Proxy (forward-auth), SPIFFE/SPIRE |
 | Secrets | OpenBao and External Secrets Operator |
 | Databases | CloudNativePG PostgreSQL clusters |
-| Persistent storage | Synology NFS at `10.0.0.11:/volume1/k8s`, exposed as `nfs-k8s` |
-| Observability | Prometheus and Grafana |
+| Persistent storage | Synology NFS (`nfs-k8s`) and iSCSI block (`democratic-csi`) |
+| Observability & security | Prometheus, Pushgateway, Grafana, Trivy Operator |
+| CI & autoscaling | Forgejo Actions runners (KEDA), GitHub ARC |
 
 The dependency direction is deliberate. Flux applies platform services first.
 Identity, storage, and database releases then provide prerequisites for
@@ -147,7 +151,7 @@ modes and recovery steps.
 - [`docs/flux-gitops.md`](docs/flux-gitops.md) documents bootstrap, cutover, and
   rollback.
 - [`docs/synology-sso.md`](docs/synology-sso.md) documents DSM login through
-  Authentik and local administrator recovery.
+  Kanidm and local administrator recovery.
 - [`docs/kubernetes-storage.md`](docs/kubernetes-storage.md) documents the NFS
   policy and PVC migration process.
 - [`docs/backup-procedures.md`](docs/backup-procedures.md) and
