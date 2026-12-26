@@ -1,0 +1,22 @@
+{
+  "apiVersion": "v1",
+  "kind": "PersistentVolumeClaim",
+  "metadata": {
+    "name": "pushgateway-data",
+    "namespace": "pushgateway",
+    "labels": {
+      "app": "pushgateway"
+    }
+  },
+  "spec": {
+    "accessModes": [
+      "ReadWriteOnce"
+    ],
+    "storageClassName": "nfs-k8s",
+    "resources": {
+      "requests": {
+        "storage": "256Mi"
+      }
+    }
+  }
+}

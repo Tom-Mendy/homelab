@@ -5,6 +5,7 @@ resources:
   - storage.yaml
   - server.yaml
   - ingress.yaml
+  - networkpolicy.yaml
 configMapGenerator:
   - name: kanidm-config
     namespace: kanidm

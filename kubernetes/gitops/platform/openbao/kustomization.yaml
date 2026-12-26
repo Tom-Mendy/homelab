@@ -5,4 +5,5 @@ resources:
   - tls.yaml
   - ingress.yaml
   - releases.yaml
+  - networkpolicy.yaml
   - ../../apps/postgres-backups/openbao

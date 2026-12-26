@@ -9,7 +9,6 @@
      - node1 192.168.1.11
      - node2 192.168.1.12
      - node3 192.168.1.13
-
    - MetalLB : 192.168.1.20-192.168.1.49.
    - Blocky : 192.168.1.21.
    - Ton PC peut encore accéder à l’ancien réseau 192.168.1.0/24.
@@ -115,7 +114,9 @@
    Ordre conseillé :
 
   1. node3 worker
+
   2. node2 worker
+
   3. node1 control-plane en dernier
 
      Après chaque node :
@@ -136,14 +137,21 @@
    État requis avant :
 
 - Les nodes répondent déjà sur leurs IPs 10.0.0.x.
+
 - kubectl get nodes -o wide confirme les nouvelles IPs.
+
 - Ansible peut joindre les nouvelles IPs.
 
   Modifs repo :
+
 - ansible/inventory.ini
+
 - README.md
+
 - docs/network-diagram.md
+
 - kubernetes/kube-config-documentation.md si encore utilisé
+
 - tout 192.168.1.11/.12/.13 actif
 
   Check :
@@ -156,13 +164,19 @@
    État requis avant :
 
 - Kubernetes fonctionne sur 10.0.0.x.
+
 - NAS/NFS OK.
+
 - Tu peux encore résoudre temporairement via DNS routeur/Bbox.
+
 - Traefik et Blocky sont sains avant changement.
 
   Modifs repo :
+
 - Ubuntu MetalLB : 10.0.0.60-10.0.0.64
+
 - Blocky service IP : 10.0.0.53
+
 - DNS mappings *.home.tom-mendy.com vers l’IP Traefik choisie, par exemple 10.0.0.60
 
   Vérifier :
@@ -176,16 +190,23 @@
    État requis avant :
 
 - Blocky répond en 10.0.0.53.
+
 - Les domaines internes résolvent correctement.
+
 - Traefik répond sur la nouvelle IP MetalLB.
+
 - Internet marche même avec Blocky comme DNS.
 
   À faire sur Netgear :
+
 - DNS DHCP principal : 10.0.0.53.
+
 - DNS secondaire temporaire possible : 1.1.1.1 ou 9.9.9.9.
 
   État attendu :
+
 - Les clients reçoivent 10.0.0.53 comme DNS.
+
 - *.home.tom-mendy.com marche sans /etc/hosts.
 
 9. Nettoyage final
@@ -193,6 +214,7 @@
    État requis avant :
 
 - Tous les services critiques marchent en 10.0.0.0/24.
+
 - Plus aucun client important ne dépend de 192.168.1.x.
 
   À faire :

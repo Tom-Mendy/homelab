@@ -1,0 +1,48 @@
+apiVersion: keda.sh/v1alpha1
+kind: ClusterTriggerAuthentication
+metadata:
+  name: forgejo-postgres-auth
+spec:
+  secretTargetRef:
+    - parameter: connection
+      name: forgejo-postgres-app
+      namespace: forgejo
+      key: fqdn-uri
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: forgejo-runner-homelab
+  namespace: forgejo-runner
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: forgejo-runner-homelab
+  pollingInterval: 15
+  cooldownPeriod: 120
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 120
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 60
+  triggers:
+    - type: postgresql
+      authenticationRef:
+        name: forgejo-postgres-auth
+        kind: ClusterTriggerAuthentication
+      metadata:
+        targetQueryValue: "1"
+        activationTargetQueryValue: "1"
+        query: >-
+          SELECT COUNT(*)::int
+          FROM action_run_job
+          WHERE status IN (5, 6)
+            AND runs_on LIKE '%"ubuntu-latest"%'
+            AND created > EXTRACT(EPOCH FROM NOW() - INTERVAL '6 hours')

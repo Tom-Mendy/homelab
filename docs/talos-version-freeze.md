@@ -123,14 +123,17 @@ Thaw only when the migration window is closed and capacity permits CI again:
 1. Review pending image-policy results before re-enabling writers; a queued
    digest change may publish immediately. Restore CI and template publishing
    separately, one service at a time.
+
 2. Update the Git image-automation manifests to their intended post-window
    states. Portfolio's writer and both scanners may return to active. Keep the
    job-search-manager writer suspended until its original failing-image incident
    is resolved separately. Do not use a blanket resume-all command.
+
 3. With the FluxInstance still guarded, restore the saved root Git source ref,
    then restore its owner's original reconciliation annotation. Restore any
    separately held chart sources from their own saved states. Verify the desired
    manifest revision is the reviewed thaw revision before removing image holds.
+
 4. Restore the four image resource states using the original resume record:
 
    ```sh
@@ -142,6 +145,7 @@ Thaw only when the migration window is closed and capacity permits CI again:
    object. It restores the recorded suspend fields before removing guards.
    Tests cover preservation of the pre-existing incident hold, refusal to thaw a
    replaced resource or another cluster, and baseline preservation on re-freeze.
+
 5. Reconcile and verify the intended Git states, healthy applications, and actual
    execution of newly admitted CI jobs. The image restore helper does not restore
    runner replicas, Coder workspaces, or the separate window source/owner guards.

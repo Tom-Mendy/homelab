@@ -33,8 +33,24 @@ jobs:
           entrypoint: /bin/sh
           args: -ec './scripts/render-local-charts-for-kubeconform.sh'
 
-      - name: Validate rendered local charts with kubeconform
-        uses: docker://ghcr.io/yannh/kubeconform:master
+      - name: Render live GitOps kustomizations for kubeconform
+        uses: docker://registry.k8s.io/kustomize/kustomize:v5.7.1
+        with:
+          entrypoint: /bin/sh
+          args: >-
+            -ec '
+            rm -rf .forgejo-rendered-gitops && mkdir -p .forgejo-rendered-gitops;
+            for k in kubernetes/gitops/platform/*/kustomization.yaml kubernetes/gitops/apps/*/kustomization.yaml; do
+              [ -f "$k" ] || continue;
+              dir="$(dirname "$k")";
+              prefix="$(basename "$(dirname "$dir")")";
+              name="$(basename "$dir")";
+              /app/kustomize build "$dir" > ".forgejo-rendered-gitops/${prefix}-${name}.yaml";
+            done
+            '
+
+      - name: Validate rendered local charts and GitOps manifests with kubeconform
+        uses: docker://ghcr.io/yannh/kubeconform:v0.7.0
         with:
           entrypoint: /kubeconform
           args: >-
@@ -42,6 +58,7 @@ jobs:
             -summary
             -ignore-missing-schemas
             .forgejo-rendered
+            .forgejo-rendered-gitops
 
       - name: Check Kubernetes storage policy
         run: ./scripts/check-storage-policy.sh

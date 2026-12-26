@@ -42,6 +42,10 @@
             "name": "pushgateway",
             "image": "quay.io/prometheus/pushgateway@sha256:91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef",
             "imagePullPolicy": "IfNotPresent",
+            "args": [
+              "--persistence.file=/data/metrics",
+              "--persistence.interval=5m"
+            ],
             "ports": [
               {
                 "containerPort": 9091,
@@ -49,15 +53,23 @@
                 "protocol": "TCP"
               }
             ],
+            "volumeMounts": [
+              {
+                "name": "data",
+                "mountPath": "/data"
+              }
+            ],
             "readinessProbe": {
-              "tcpSocket": {
-                "port": 9091
+              "httpGet": {
+                "path": "/-/ready",
+                "port": "metrics"
               },
               "periodSeconds": 10
             },
             "livenessProbe": {
-              "tcpSocket": {
-                "port": 9091
+              "httpGet": {
+                "path": "/-/healthy",
+                "port": "metrics"
               },
               "periodSeconds": 20
             },
@@ -78,6 +90,14 @@
               "limits": {
                 "memory": "256Mi"
               }
+            }
+          }
+        ],
+        "volumes": [
+          {
+            "name": "data",
+            "persistentVolumeClaim": {
+              "claimName": "pushgateway-data"
             }
           }
         ]

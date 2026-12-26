@@ -53,12 +53,16 @@ stored in the Pangolin VPS/control-plane configuration:
    The currently observed public address of `pangolin.tom-mendy.com` is
    `92.222.90.223`; verify the address in the Pangolin/Hostinger account before
    saving the record.
+
 2. In Pangolin, create an HTTPS resource for `coder.tom-mendy.com`.
+
 3. Route it through the existing Newt connector (`main-tunnel`) to the internal
    Traefik HTTP entrypoint, using the same target pattern as Forgejo. Keep
    WebSockets enabled and do not expose port 6080 or VNC directly.
+
 4. Ensure the Pangolin/VPS firewall allows TCP 443. No new Kubernetes firewall
    port is required.
+
 5. Keep the resource protected by Coder's Authentik OIDC login. Do not enable
    anonymous access or public registration.
 

@@ -16,3 +16,4 @@ __pycache__/
 *.secret.yaml
 *-secret.local.yaml
 .forgejo-rendered/
+.forgejo-rendered-gitops/

@@ -119,14 +119,16 @@ in Git. For data recovery and node loss, use
 
 ### Add a service
 
-1. Add or update `kubernetes/<service>/`.
-2. Add its `HelmRelease` to the appropriate file in
-   `kubernetes/flux/cluster/apps/`.
-3. Add an external chart source to `kubernetes/flux/cluster/sources.yaml` when
-   needed.
-4. Add ingress, DNS, identity, and homepage configuration when applicable.
-5. Store runtime credentials in OpenBao and reference the resulting Kubernetes Secret.
-6. Run the local validation commands before opening a change.
+1. Add or update `kubernetes/gitops/apps/<service>/` (or
+   `kubernetes/gitops/platform/<service>/` for platform components) with a
+   `kustomization.yaml`.
+2. Register its Flux `Kustomization` reconciler in `kubernetes/bootstrap/` and
+   reference it in `kubernetes/bootstrap/sync.yaml`.
+3. Add ingress, DNS, Kanidm/OIDC (`oauth2-proxy`), probes, NetworkPolicy, and
+   homepage configuration when applicable.
+4. Store runtime credentials in OpenBao and reference the resulting Kubernetes
+   Secret via External Secrets Operator.
+5. Run the local validation commands before opening a change.
 
 For persistent workloads, use `storageClassName: nfs-k8s`. Worker-local storage
 is forbidden by the repository policy.

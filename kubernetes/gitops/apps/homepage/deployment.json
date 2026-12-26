@@ -45,7 +45,9 @@
               "allowPrivilegeEscalation": false,
               "readOnlyRootFilesystem": true,
               "capabilities": {
-                "drop": ["ALL"]
+                "drop": [
+                  "ALL"
+                ]
               }
             },
             "env": [
@@ -100,13 +102,37 @@
               "limits": {
                 "memory": "512Mi"
               }
+            },
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/api/services",
+                "port": "http",
+                "httpHeaders": [
+                  {
+                    "name": "Host",
+                    "value": "homepage.home.tom-mendy.com"
+                  }
+                ]
+              },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 30,
+              "failureThreshold": 5
             }
           }
         ],
         "volumes": [
-          {"name": "config-work", "emptyDir": {}},
-          {"name": "next-cache", "emptyDir": {}},
-          {"name": "tmp", "emptyDir": {}},
+          {
+            "name": "config-work",
+            "emptyDir": {}
+          },
+          {
+            "name": "next-cache",
+            "emptyDir": {}
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {}
+          },
           {
             "name": "config",
             "configMap": {

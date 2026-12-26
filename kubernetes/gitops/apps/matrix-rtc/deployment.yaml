@@ -96,6 +96,12 @@ spec:
               port: websocket
             initialDelaySeconds: 5
             periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: websocket
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
           resources:
             requests:
               cpu: 100m
@@ -143,6 +149,13 @@ spec:
               port: jwt
             initialDelaySeconds: 5
             periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: jwt
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
           resources:
             requests:
               cpu: 10m

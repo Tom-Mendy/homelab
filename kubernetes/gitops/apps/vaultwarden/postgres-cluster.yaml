@@ -15,7 +15,7 @@ spec:
       memory: 512Mi
   affinity:
     podAntiAffinityType: required
-  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:9955fe9f9b675c4c4ac3891b96ea58a69dc7e029211c9d6a6cd1b2b68deb57c9
+  imageName: harbor.home.tom-mendy.com/homelab-public/wakapi-postgres:19.0-2b15cfde4a32b7d5f9b6617d702c802fcf186e7d@sha256:fb59ed884c9b634c3a416c39dfef107c68519f590fe7a5442a1caa6c0af18cc9
   storage:
     size: 5Gi
     storageClass: nfs-k8s

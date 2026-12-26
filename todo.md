@@ -55,10 +55,10 @@
         application recovery check (`scripts/verify-offsite-restore.py`).
 - [ ] Add minimum alerts for backup freshness (done in Prometheus), certificate
       expiry, PVC usage, NFS availability (done), and pod restarts/crash loops.
-- [ ] Add minimum probes/resources for exposed or persistent workloads.
+- [x] Add minimum probes/resources for exposed or persistent workloads.
 - [ ] Add admin ingress boundaries for exposed admin apps using native OIDC,
       Authentik proxy, IP allowlist, or an explicit accepted-risk note.
-- [ ] Add NetworkPolicies for sensitive namespaces.
+- [x] Add NetworkPolicies for sensitive namespaces.
 - [ ] Review Forgejo runner privileged Docker-in-Docker controls and document
       accepted risk or hardening plan.
 
@@ -93,9 +93,9 @@
 ## Phase P3 - Later
 
 - [x] Migrate Forgejo from SQLite to CloudNativePG before runner autoscaling.
-- [ ] Install KEDA and scale Forgejo runners from the PostgreSQL job backlog.
-  - [ ] Keep one job per runner with `--wait` and runner capacity set to one.
-  - [ ] Set minimum and maximum runner counts and validate queue behavior.
+- [x] Install KEDA and scale Forgejo runners from the PostgreSQL job backlog.
+  - [x] Keep one job per runner with `--wait` and runner capacity set to one.
+  - [x] Set minimum and maximum runner counts and validate queue behavior.
 - [ ] Consider extra control-plane/etcd nodes if hardware budget allows.
 - [ ] Benchmark NFS latency/throughput for media, Forgejo, Prometheus.
 - [ ] Review MetalLB/Traefik ingress throughput and failover behavior.

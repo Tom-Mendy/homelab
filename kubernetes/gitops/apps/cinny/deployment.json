@@ -38,7 +38,9 @@
               "allowPrivilegeEscalation": false,
               "readOnlyRootFilesystem": true,
               "capabilities": {
-                "drop": ["ALL"]
+                "drop": [
+                  "ALL"
+                ]
               }
             },
             "ports": [
@@ -81,7 +83,16 @@
                 "mountPath": "/tmp",
                 "name": "tmp"
               }
-            ]
+            ],
+            "livenessProbe": {
+              "httpGet": {
+                "path": "/config.json",
+                "port": "http"
+              },
+              "initialDelaySeconds": 30,
+              "periodSeconds": 30,
+              "failureThreshold": 5
+            }
           }
         ],
         "dnsPolicy": "ClusterFirst",
@@ -98,8 +109,14 @@
         },
         "terminationGracePeriodSeconds": 30,
         "volumes": [
-          {"name": "nginx-cache", "emptyDir": {}},
-          {"name": "tmp", "emptyDir": {}},
+          {
+            "name": "nginx-cache",
+            "emptyDir": {}
+          },
+          {
+            "name": "tmp",
+            "emptyDir": {}
+          },
           {
             "configMap": {
               "defaultMode": 420,
