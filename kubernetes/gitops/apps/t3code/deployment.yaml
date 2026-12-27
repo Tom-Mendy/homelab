@@ -123,7 +123,7 @@ spec:
             limits:
               cpu: "8"
               memory: 14Gi
-              ephemeral-storage: 45Gi
+              ephemeral-storage: 50Gi
           volumeMounts:
             - name: home
               mountPath: /home/coder
@@ -141,7 +141,6 @@ spec:
             sizeLimit: 40Gi
         - name: tmp
           emptyDir:
-            medium: Memory
             sizeLimit: 6Gi
         - name: sync-tmp
           emptyDir:
