@@ -7,8 +7,8 @@ scaleSetLabels:
   - self-hosted
   - dev
 
-maxRunners: 2
-minRunners: 1
+maxRunners: 5
+minRunners: 0
 
 containerMode:
   type: "dind"
