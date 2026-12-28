@@ -10,6 +10,7 @@ deployment:
 
 ollama:
   contextLength: 8192
+  keepAlive: "1m"
   flashAttention: false
   kvCacheType: ""
 
@@ -67,6 +68,7 @@ gpu:
   devicePlugin:
     enabled: true
     namespace: kube-system
+    sharedReplicas: 2
     image: nvcr.io/nvidia/k8s-device-plugin:v0.20.2@sha256:7673383d44a84bece724d9ca8feeadf4eee69cd46475fdff614cbbca6732d463
     nodeSelector:
       gpu: "true"

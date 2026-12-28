@@ -27,6 +27,21 @@ subjects:
     name: nvidia-device-plugin
     namespace: {{ .Values.gpu.devicePlugin.namespace }}
 ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nvidia-device-plugin-config
+  namespace: {{ .Values.gpu.devicePlugin.namespace }}
+data:
+  config.yaml: |
+    version: v1
+    sharing:
+      timeSlicing:
+        failRequestsGreaterThanOne: true
+        resources:
+          - name: nvidia.com/gpu
+            replicas: {{ .Values.gpu.devicePlugin.sharedReplicas }}
+---
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -42,6 +57,8 @@ spec:
     metadata:
       labels:
         name: nvidia-device-plugin-ds
+      annotations:
+        homelab.tom-mendy.com/gpu-shared-replicas: {{ .Values.gpu.devicePlugin.sharedReplicas | quote }}
     spec:
       priorityClassName: system-node-critical
       securityContext:
@@ -65,15 +82,22 @@ spec:
           args:
             - --fail-on-init-error=false
             - --device-discovery-strategy=nvml
+            - --config-file=/etc/nvidia-device-plugin/config.yaml
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           volumeMounts:
+            - name: config
+              mountPath: /etc/nvidia-device-plugin
+              readOnly: true
             - name: device-plugin
               mountPath: /var/lib/kubelet/device-plugins
       volumes:
+        - name: config
+          configMap:
+            name: nvidia-device-plugin-config
         - name: device-plugin
           hostPath:
             path: /var/lib/kubelet/device-plugins
