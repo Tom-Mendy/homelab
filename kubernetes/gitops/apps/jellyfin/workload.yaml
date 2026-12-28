@@ -59,14 +59,14 @@ spec:
               containerPort: 8096
           startupProbe:
             httpGet:
-              path: /health
+              path: /System/Info/Public
               port: http
             periodSeconds: 5
             timeoutSeconds: 3
             failureThreshold: 60
           readinessProbe:
             httpGet:
-              path: /health
+              path: /System/Info/Public
               port: http
             periodSeconds: 10
             timeoutSeconds: 3
