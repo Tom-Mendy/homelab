@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: jellyfin-intel-device-plugin
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels:
+      app: jellyfin-intel-device-plugin
+  template:
+    metadata:
+      labels:
+        app: jellyfin-intel-device-plugin
+    spec:
+      automountServiceAccountToken: false
+      priorityClassName: system-node-critical
+      nodeSelector:
+        kubernetes.io/hostname: node2
+      containers:
+        - name: device-plugin
+          image: ghcr.io/squat/generic-device-plugin:0.3.0@sha256:6c3365006b4319e95ee76fd3bf0fab3230262843d4b6643575533b407756c598
+          args:
+            # Match node3's scheduler resource so the same Jellyfin pod can use either GPU.
+            - --domain=nvidia.com
+            - --device={"name":"gpu","groups":[{"paths":[{"path":"/dev/dri/renderD128"}]}]}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: plugins
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: drm
+              mountPath: /dev/dri
+              readOnly: true
+      volumes:
+        - name: plugins
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory
+        - name: drm
+          hostPath:
+            path: /dev/dri
+            type: Directory

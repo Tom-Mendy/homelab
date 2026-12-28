@@ -13,3 +13,6 @@ configMapGenerator:
     files:
       - install-sso.py
       - Jellyfin.Plugin.Sso.xml
+  - name: jellyfin-transcoding
+    files:
+      - start-with-gpu.sh

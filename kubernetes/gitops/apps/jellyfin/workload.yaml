@@ -16,6 +16,22 @@ spec:
         app: jellyfin
     spec:
       automountServiceAccountToken: false
+      runtimeClassName: nvidia
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [node2, node3]
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [node3]
       securityContext:
         runAsNonRoot: true
         runAsUser: 1023
@@ -73,6 +89,7 @@ spec:
       containers:
         - name: jellyfin
           image: *image
+          command: [sh, /transcoding/start-with-gpu.sh]
           ports:
             - name: http
               containerPort: 8096
@@ -104,6 +121,7 @@ spec:
             limits:
               memory: 4Gi
               ephemeral-storage: 20Gi
+              nvidia.com/gpu: 1
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -113,6 +131,9 @@ spec:
               mountPath: /config
             - name: cache
               mountPath: /cache
+            - name: transcoding
+              mountPath: /transcoding
+              readOnly: true
             - name: library
               mountPath: /media
               subPath: media
@@ -127,6 +148,9 @@ spec:
         - name: sso-defaults
           configMap:
             name: jellyfin-sso
+        - name: transcoding
+          configMap:
+            name: jellyfin-transcoding
         - name: cache
           emptyDir:
             sizeLimit: 18Gi

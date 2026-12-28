@@ -6,8 +6,31 @@ the Shows library at `/media/tv`. Keep metadata and artwork in Jellyfin's
 configuration volume. Jellyfin mounts the existing Radarr and Sonarr library
 read-only. Use scheduled scans to pick up changes made over NFS.
 
-Traefik limits the HTTPS route to `10.0.0.0/24`. Jellyfin uses software
-transcoding.
+Traefik limits the HTTPS route to `10.0.0.0/24`.
+
+## Hardware transcoding
+
+Jellyfin prefers the GTX 1080 on `node3` and falls back to the Intel HD 630 on
+`node2` when the NVIDIA node or its GPU slot is unavailable. The pod selects
+NVENC or VA-API at startup based on its allocated device. Kubernetes
+re-evaluates the preference when scheduling a pod. To return to `node3` after
+maintenance, restart the deployment when the node has a free GPU slot.
+
+The GTX 1080 has two time-sliced slots. Ollama requests one and unloads idle
+models after one minute by default. Both workloads share the physical GPU's
+memory and processing capacity.
+
+On a rebuild, install the [Intel Talos schematic][intel-schematic] on
+`node2`. It includes both `i915` and `iscsi-tools`. Apply the [node2 runtime
+patch][intel-runtime] and the [Intel device plugin][intel-plugin] before
+reconciling Jellyfin. The Intel plugin registers `nvidia.com/gpu` on `node2`
+so Jellyfin can request the same resource on either worker. The `nvidia`
+runtime handler uses plain runc on `node2`. CUDA consumers such as Ollama
+must select the NVIDIA node with `gpu: "true"`.
+
+[intel-schematic]: https://factory.talos.dev/schematics/faf8cda8f02221b31dc8338abdf17f91405e352f697a05b13c13a118ad8476d8
+[intel-runtime]: ../kubernetes/bootstrap/talos/jellyfin-intel-node2.yaml
+[intel-plugin]: ../kubernetes/bootstrap/jellyfin-intel-device.yaml
 
 ## Sign in with Kanidm
 

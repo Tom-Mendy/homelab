@@ -1,0 +1,9 @@
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: jellyfin-intel-fallback
+content: |
+  [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.nvidia]
+    runtime_type = "io.containerd.runc.v2"
+    base_runtime_spec = "/etc/cri/conf.d/base-spec.json"
+    [plugins."io.containerd.cri.v1.runtime".containerd.runtimes.nvidia.options]
+      ShimCgroup = "/podruntime/shim"
