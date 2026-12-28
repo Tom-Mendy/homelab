@@ -11,15 +11,36 @@
       <Scopes>
         <string>openid</string>
         <string>profile</string>
+        <string>groups</string>
       </Scopes>
-      <CreateAccounts>false</CreateAccounts>
-      <ManagePermissions>false</ManagePermissions>
+      <GroupsClaim>groups</GroupsClaim>
+      <GroupsFromUserInfo>false</GroupsFromUserInfo>
+      <CreateAccounts>true</CreateAccounts>
+      <ManagePermissions>true</ManagePermissions>
       <AcceptBackChannelLogout>false</AcceptBackChannelLogout>
       <SigningAlgorithms>
         <string>ES256</string>
       </SigningAlgorithms>
     </ProviderConfig>
   </Providers>
+  <GroupMappings>
+    <GroupMappingConfig>
+      <Group>homelab-admins</Group>
+      <ProviderIds>
+        <string>kanidm</string>
+      </ProviderIds>
+      <AllLibraries>true</AllLibraries>
+      <IsAdministrator>true</IsAdministrator>
+    </GroupMappingConfig>
+    <GroupMappingConfig>
+      <Group>jellyfin-users</Group>
+      <ProviderIds>
+        <string>kanidm</string>
+      </ProviderIds>
+      <AllLibraries>true</AllLibraries>
+      <IsAdministrator>false</IsAdministrator>
+    </GroupMappingConfig>
+  </GroupMappings>
   <PublicAddress>https://jellyfin.home.tom-mendy.com</PublicAddress>
   <TypeQuickConnectCode>true</TypeQuickConnectCode>
 </PluginConfiguration>

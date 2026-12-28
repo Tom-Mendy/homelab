@@ -11,20 +11,26 @@ transcoding.
 
 ## Sign in with Kanidm
 
-Sign in to Jellyfin with your existing password and open
-[Link an SSO account](https://jellyfin.home.tom-mendy.com/sso/link). Choose
-Kanidm and sign in with your own Kanidm account. The link keeps your existing
-Jellyfin account, watch history, and library permissions. On later visits,
-choose **Kanidm** on the Jellyfin web login page. For a TV or a mobile app
-that supports Quick Connect, generate a code in the app and enter it under
-**Quick Connect** in the signed-in Jellyfin web interface. Keep a separate
-local Jellyfin administrator with a password for recovery.
+Choose **Kanidm** on the Jellyfin web login page and sign in with your Kanidm
+account. The first sign-in automatically creates a matching Jellyfin account.
+If you instead want to keep an existing local Jellyfin account, watch history,
+and library permissions, sign in with its password first and open
+[Link an SSO account](https://jellyfin.home.tom-mendy.com/sso/link) to link
+Kanidm to it. For a TV or a mobile app that supports Quick Connect, generate a
+code in the app and enter it under **Quick Connect** in the signed-in Jellyfin
+web interface. Keep a separate local Jellyfin administrator with a password for
+recovery.
 
-Kanidm limits this client to `homelab-admins` and `jellyfin-users`.
-For a new viewer, add their Kanidm account to `jellyfin-users`, create their
-Jellyfin account under **Dashboard → Users**, and select which libraries they
-can access. They can then link the accounts. Jellyfin manages administrator
-rights and library access locally.
+Kanidm limits this client to `homelab-admins` and `jellyfin-users` and passes
+short group names in the `groups` claim (`groups`, `groups_name`). On each
+Kanidm sign-in, the SSO plugin syncs permissions from those groups:
+
+- `homelab-admins`: administrator rights and access to all libraries.
+- `jellyfin-users`: standard viewer access to all libraries.
+
+For a new viewer, add their Kanidm account to `jellyfin-users`. Their Jellyfin
+account and library access are provisioned automatically on their first Kanidm
+sign-in.
 
 The pinned [SSO Authentication plugin](https://github.com/be-nj/jellyfin-sso)
 uses the `jellyfin` public OIDC client with PKCE and the exact callback
