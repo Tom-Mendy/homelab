@@ -9,3 +9,7 @@ configMapGenerator:
   - name: jellyfin-database
     files:
       - database.xml
+  - name: jellyfin-sso
+    files:
+      - install-sso.py
+      - Jellyfin.Plugin.Sso.xml

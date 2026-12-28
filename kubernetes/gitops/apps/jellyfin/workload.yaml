@@ -51,6 +51,25 @@ spec:
             - name: database-defaults
               mountPath: /defaults
               readOnly: true
+        - name: install-sso
+          image: docker.io/library/python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+          command: [python, /defaults/install-sso.py]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: sso-defaults
+              mountPath: /defaults
+              readOnly: true
       containers:
         - name: jellyfin
           image: *image
@@ -105,6 +124,9 @@ spec:
         - name: database-defaults
           configMap:
             name: jellyfin-database
+        - name: sso-defaults
+          configMap:
+            name: jellyfin-sso
         - name: cache
           emptyDir:
             sizeLimit: 18Gi

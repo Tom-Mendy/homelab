@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginConfiguration>
+  <Providers>
+    <ProviderConfig>
+      <Id>kanidm</Id>
+      <Name>Kanidm</Name>
+      <Enabled>true</Enabled>
+      <Authority>https://idm.tom-mendy.com/oauth2/openid/jellyfin</Authority>
+      <ClientId>jellyfin</ClientId>
+      <ClientType>Public</ClientType>
+      <Scopes>
+        <string>openid</string>
+        <string>profile</string>
+      </Scopes>
+      <CreateAccounts>false</CreateAccounts>
+      <ManagePermissions>false</ManagePermissions>
+      <AcceptBackChannelLogout>false</AcceptBackChannelLogout>
+      <SigningAlgorithms>
+        <string>ES256</string>
+      </SigningAlgorithms>
+    </ProviderConfig>
+  </Providers>
+  <PublicAddress>https://jellyfin.home.tom-mendy.com</PublicAddress>
+  <TypeQuickConnectCode>true</TypeQuickConnectCode>
+</PluginConfiguration>
