@@ -19,17 +19,16 @@ backfill = true
 repair_conflicts = false
 
 [projects.model]
-provider = "codex"
-name = "gpt-6.2-sol"
-options.reasoningEffort = "low"
+provider = "antigravity"
+name = "gemini-4-neon"
+options.thought_level = "medium"
 ```
 
 By default, the name resolves to `/home/coder/Projects/<name>`. Set `path` to
 the registered checkout's absolute path if its folder has a different name.
 The dispatcher discovers the GitHub repository from `origin`; set `remote`
-when the project uses a different Git remote. To use Gemini Neon Medium,
-set `provider = "antigravity"`, `name = "gemini-4-neon"` and
-`options.thought_level = "medium"` in the model block.
+when the project uses a different Git remote. The example uses Gemini Neon
+with Medium reasoning effort.
 
 The pod polls GitHub every two minutes. Set `review_requested = true` to
 match GitHub's **Review requests** view for the account identified by the

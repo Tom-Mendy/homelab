@@ -8,14 +8,14 @@ backfill = true
 repair_conflicts = false
 
 [projects.model]
-provider = "codex"
-name = "gpt-6.2-sol"
-options.reasoningEffort = "low"
+provider = "antigravity"
+name = "gemini-4-neon"
+options.thought_level = "medium"
 
 [quota]
 project = "sumfeet"
 
 [quota.model]
-provider = "codex"
-name = "gpt-6.2-sol"
-options.reasoningEffort = "low"
+provider = "antigravity"
+name = "gemini-4-neon"
+options.thought_level = "medium"
