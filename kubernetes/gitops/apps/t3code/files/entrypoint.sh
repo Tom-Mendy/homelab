@@ -215,7 +215,17 @@ if [ -f "$HOME/.t3/service.env" ]; then
   . "$HOME/.t3/service.env"
   set +a
 fi
-python3 -u /opt/t3code-runtime/automation.py \
-  --config /opt/t3code-runtime/automation.toml \
-  --state /automation-state/state.json &
+automation_dir="/tmp/t3-pr-automation"
+automation_revision="$(cat /opt/t3code-runtime/automation-revision)"
+if git init --quiet "$automation_dir" \
+  && timeout 45s git -C "$automation_dir" fetch --quiet --depth=1 \
+    git@forgejo.tom-mendy.com:Tom-Mendy/t3-pr-automation.git "$automation_revision" \
+  && [ "$(git -C "$automation_dir" rev-parse FETCH_HEAD)" = "$automation_revision" ] \
+  && git -C "$automation_dir" checkout --quiet --detach "$automation_revision"; then
+  python3 -u "$automation_dir/automation.py" \
+    --config /opt/t3code-runtime/automation.toml \
+    --state /automation-state/state.json &
+else
+  echo "T3 PR Automation could not load its pinned revision." >&2
+fi
 exec t3 serve

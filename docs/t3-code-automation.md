@@ -1,7 +1,11 @@
 # Personal T3 Code automation
 
-The homelab deployment runs a dispatcher alongside T3 on `t3code-pod` in the
-`agent` namespace. Its configuration lives in
+The homelab deployment runs the private
+[T3 PR Automation](https://forgejo.tom-mendy.com/Tom-Mendy/t3-pr-automation)
+dispatcher alongside T3 on `t3code-pod` in the `agent` namespace. The pod
+fetches the commit pinned in
+`kubernetes/gitops/apps/t3code/files/automation-revision` with its existing
+Forgejo SSH identity. Its configuration lives in
 `kubernetes/gitops/apps/t3code/files/automation.toml`, and its state survives
 pod replacement on the existing NFS-backed workspace claim.
 
@@ -46,7 +50,7 @@ If the local branch name already exists, T3 gets a separate
 `t3/automation/pr-…` branch at the same commit, preserving the existing
 branch and checkout. The first turn handles the event that triggered the
 thread. For a review request, it reports actionable findings in T3.
-With `submit_reviews = true`, the agent submits a formal
+With `submit_reviews = true`, the dispatcher submits a formal
 GitHub review using the pod's identity. It checks for an existing verdict
 from that account on the same head commit before submitting. It requests
 changes for blocking findings and approves when it finds none.
@@ -63,8 +67,9 @@ When GitHub reports a conflict, the dispatcher sends one repair request per
 pair of head and base commits. This includes conflicts that appear in a PR
 recorded during the initial scan. With `repair_conflicts = false`, the thread
 reports the conflict. Enable `repair_conflicts = true` on a trusted project to
-authorize the thread to resolve it, run relevant checks and push a normal
-update to the original PR branch. The prompt requires it to stop on stale
+authorize the agent to resolve it and run relevant checks. The dispatcher
+then pushes a normal update to the original PR branch. The prompt requires it
+to stop on stale
 commits, unrelated changes or an ambiguous resolution. On Sumfeet the local
 `t3/*` worktree branch must stay local. Final merge stays subject to the
 repository's existing controls.
@@ -75,8 +80,9 @@ With `repair_review_findings = true`, the dispatcher uses the GitHub token's
 login to identify your open PRs with a **Changes requested** decision. It
 sends the outstanding review bodies and unresolved inline remarks with
 their file and line to the PR's T3 thread. The agent verifies that each
-finding still applies, makes focused fixes, runs relevant checks and pushes
-to the PR branch when successful. Repeated polls and new commits do not
+finding still applies, makes focused fixes and runs relevant checks. The
+dispatcher pushes to the PR branch when successful. Repeated polls and new commits
+do not
 redispatch the same findings. A new or edited finding can trigger another
 pass. Conflict repair takes priority, followed by requested changes and CI.
 
@@ -85,8 +91,20 @@ pass. Conflict repair takes priority, followed by requested changes and CI.
 With `repair_ci = true`, failed checks on the current PR head trigger a repair
 in the same worktree. The agent gets the failed check names and URLs, reads
 their logs and uses review remarks when they explain a failure. It verifies
-the fix before a fast-forward push to the PR branch. A fork needs write
+the fix before the dispatcher pushes to the PR branch. A fork needs write
 access for the push. An unresolved merge conflict takes priority over CI.
+
+## Task status
+
+The agent returns a proposed review or repair commit. The program validates
+the current GitHub PR and publishes the result. Inspect the persisted task
+status after rollout:
+
+```sh
+kubectl -n agent exec deploy/t3code -c t3code -- \
+  python3 /tmp/t3-pr-automation/automation.py \
+  --status --state /automation-state/state.json
+```
 
 ## Quota reports
 
@@ -96,7 +114,7 @@ readable JSON, run this command on the T3 pod:
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
   env PATH=/home/coder/.local/bin:/usr/bin:/bin \
-  python3 /opt/t3code-runtime/automation.py --quotas
+  python3 /tmp/t3-pr-automation/automation.py --quotas
 ```
 
 The command reads cached `t3 usage limits` data directly and never starts a
@@ -112,7 +130,7 @@ After the GitOps rollout, run a read-only scan:
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \\
   env PATH=/home/coder/.local/bin:/usr/bin:/bin \\
-  python3 /opt/t3code-runtime/automation.py \\
+  python3 /tmp/t3-pr-automation/automation.py \\
   --config /opt/t3code-runtime/automation.toml \\
   --state /automation-state/state.json --dry-run
 ```
