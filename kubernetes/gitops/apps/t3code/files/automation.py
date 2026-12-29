@@ -18,7 +18,8 @@ query($owner: String!, $name: String!, $endCursor: String) {
     pullRequests(states: OPEN, first: 50, after: $endCursor) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title headRefName headRefOid baseRefName baseRefOid mergeable isDraft
+        number title headRefName headRefOid baseRefName mergeable isDraft
+        baseRef { target { oid } }
         author { login }
         reviewDecision
         commits(last: 1) {
@@ -188,7 +189,7 @@ def repair_guard(pull, push):
         if push else "Do not push."
     )
     return (
-        f"Expected head {pull['headRefOid']} and base {pull['baseRefOid']}. "
+        f"Expected head {pull['headRefOid']} and base {pull['baseRef']['target']['oid']}. "
         "Recheck the PR and confirm the exact head and base, destination and a clean "
         "worktree before editing. If this checkout is older, update it safely to the "
         f"expected head first. Stop and report if verification fails. {destination} "
@@ -315,7 +316,10 @@ def dispatch(projects_root, entry, state, persist, dry_run):
             branch = pull["headRefName"]
             submit = entry.get("submit_reviews", False)
             review_key = f"{head}:{submit}"
-            base = pull["baseRefOid"]
+            base_ref = pull.get("baseRef")
+            if not base_ref or not base_ref.get("target"):
+                continue
+            base = base_ref["target"]["oid"]
             checks = failing_checks(pull) if entry.get("repair_ci") else []
             conflict = pull["mergeable"] == "CONFLICTING"
             task = None
