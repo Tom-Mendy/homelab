@@ -1,12 +1,49 @@
-apiVersion: keda.sh/v1alpha1
-kind: ClusterTriggerAuthentication
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: forgejo-postgres-secret
+  namespace: forgejo-runner
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: forgejo
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: forgejo-runner-keda-secret-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
 metadata:
   name: forgejo-postgres-auth
+  namespace: forgejo-runner
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: forgejo-postgres-secret
+    kind: SecretStore
+  target:
+    name: forgejo-postgres-auth
+    creationPolicy: Owner
+  data:
+    - secretKey: fqdn-uri
+      remoteRef:
+        key: forgejo-postgres-app
+        property: fqdn-uri
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: forgejo-postgres-auth
+  namespace: forgejo-runner
 spec:
   secretTargetRef:
     - parameter: connection
-      name: forgejo-postgres-app
-      namespace: forgejo
+      name: forgejo-postgres-auth
       key: fqdn-uri
 ---
 apiVersion: keda.sh/v1alpha1
@@ -36,7 +73,7 @@ spec:
     - type: postgresql
       authenticationRef:
         name: forgejo-postgres-auth
-        kind: ClusterTriggerAuthentication
+        kind: TriggerAuthentication
       metadata:
         targetQueryValue: "1"
         activationTargetQueryValue: "1"

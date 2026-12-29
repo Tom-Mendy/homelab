@@ -40,7 +40,8 @@
             ""
           ],
           "resources": [
-            "services"
+            "services",
+            "persistentvolumeclaims"
           ],
           "verbs": [
             "get",
