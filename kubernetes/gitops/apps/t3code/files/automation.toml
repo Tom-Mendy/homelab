@@ -5,17 +5,10 @@ name = "sumfeet"
 review_requested = true
 include_drafts = true
 backfill = true
-repair_conflicts = false
+submit_reviews = true
+repair_conflicts = true
 
 [projects.model]
-provider = "antigravity"
-name = "gemini-4-neon"
-options.thought_level = "medium"
-
-[quota]
-project = "sumfeet"
-
-[quota.model]
 provider = "antigravity"
 name = "gemini-4-neon"
 options.thought_level = "medium"
