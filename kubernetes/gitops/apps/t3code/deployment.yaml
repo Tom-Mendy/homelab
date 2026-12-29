@@ -132,6 +132,9 @@ spec:
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
+            - name: workspace
+              mountPath: /automation-state
+              subPath: t3-automation
             - name: spiffe-workload-api
               mountPath: /run/spire/sockets
               readOnly: true

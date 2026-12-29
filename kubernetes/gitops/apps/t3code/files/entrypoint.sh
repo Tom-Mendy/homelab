@@ -215,4 +215,7 @@ if [ -f "$HOME/.t3/service.env" ]; then
   . "$HOME/.t3/service.env"
   set +a
 fi
+python3 -u /opt/t3code-runtime/automation.py \
+  --config /opt/t3code-runtime/automation.toml \
+  --state /automation-state/state.json &
 exec t3 serve

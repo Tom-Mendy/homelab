@@ -12,3 +12,5 @@ configMapGenerator:
       - files/settings-sync.py
       - files/prepare-runtime.py
       - files/install-tools.sh
+      - files/automation.py
+      - files/automation.toml
