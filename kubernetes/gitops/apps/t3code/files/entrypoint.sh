@@ -222,7 +222,7 @@ if git init --quiet "$automation_dir" \
     git@forgejo.tom-mendy.com:Tom-Mendy/t3-pr-automation.git "$automation_revision" \
   && [ "$(git -C "$automation_dir" rev-parse FETCH_HEAD)" = "$automation_revision" ] \
   && git -C "$automation_dir" checkout --quiet --detach "$automation_revision"; then
-  python3 -u "$automation_dir/automation.py" \
+  PYTHONPATH="$automation_dir/src" python3 -u -m t3_pr_automation \
     --config /opt/t3code-runtime/automation.toml \
     --state /automation-state/state.json &
 else

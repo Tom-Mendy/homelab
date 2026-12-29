@@ -102,7 +102,8 @@ status after rollout:
 
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
-  python3 /tmp/t3-pr-automation/automation.py \
+  env PYTHONPATH=/tmp/t3-pr-automation/src \
+  python3 -m t3_pr_automation \
   --status --state /automation-state/state.json
 ```
 
@@ -114,7 +115,8 @@ readable JSON, run this command on the T3 pod:
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
   env PATH=/home/coder/.local/bin:/usr/bin:/bin \
-  python3 /tmp/t3-pr-automation/automation.py --quotas
+  PYTHONPATH=/tmp/t3-pr-automation/src \
+  python3 -m t3_pr_automation --quotas
 ```
 
 The command reads cached `t3 usage limits` data directly and never starts a
@@ -128,10 +130,11 @@ report unknown pace. Historical quota threads remain available in T3.
 After the GitOps rollout, run a read-only scan:
 
 ```sh
-kubectl -n agent exec deploy/t3code -c t3code -- \\
-  env PATH=/home/coder/.local/bin:/usr/bin:/bin \\
-  python3 /tmp/t3-pr-automation/automation.py \\
-  --config /opt/t3code-runtime/automation.toml \\
+kubectl -n agent exec deploy/t3code -c t3code -- \
+  env PATH=/home/coder/.local/bin:/usr/bin:/bin \
+  PYTHONPATH=/tmp/t3-pr-automation/src \
+  python3 -m t3_pr_automation \
+  --config /opt/t3code-runtime/automation.toml \
   --state /automation-state/state.json --dry-run
 ```
 
