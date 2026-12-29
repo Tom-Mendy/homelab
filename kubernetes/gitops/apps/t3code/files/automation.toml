@@ -2,11 +2,12 @@ poll_seconds = 120
 
 [[projects]]
 name = "sumfeet"
-review_requested = true
 include_drafts = true
 backfill = true
 submit_reviews = true
 repair_conflicts = true
+repair_ci = true
+repair_review_findings = true
 
 [projects.model]
 provider = "antigravity"
