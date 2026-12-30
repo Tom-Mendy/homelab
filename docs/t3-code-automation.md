@@ -5,7 +5,9 @@ The homelab deployment runs the private
 dispatcher alongside T3 on `t3code-pod` in the `agent` namespace. The pod
 fetches the commit pinned in
 `kubernetes/gitops/apps/t3code/files/automation-revision` with its existing
-Forgejo SSH identity. Its configuration lives in
+Forgejo SSH identity. At startup, `uv` installs the locked runtime dependencies
+in `/tmp/t3-pr-automation/.venv`, and the pod starts the dispatcher with `run`.
+Its configuration lives in
 `kubernetes/gitops/apps/t3code/files/automation.toml`, and its state survives
 pod replacement on the existing NFS-backed workspace claim.
 
@@ -102,9 +104,8 @@ status after rollout:
 
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
-  env PYTHONPATH=/tmp/t3-pr-automation/src \
-  python3 -m t3_pr_automation \
-  --status --state /automation-state/state.json
+  /tmp/t3-pr-automation/.venv/bin/t3-pr-automation status \
+  --state /automation-state/state.json
 ```
 
 ## Quota reports
@@ -115,8 +116,7 @@ readable JSON, run this command on the T3 pod:
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
   env PATH=/home/coder/.local/bin:/usr/bin:/bin \
-  PYTHONPATH=/tmp/t3-pr-automation/src \
-  python3 -m t3_pr_automation --quotas
+  /tmp/t3-pr-automation/.venv/bin/t3-pr-automation quotas
 ```
 
 The command reads cached `t3 usage limits` data directly and never starts a
@@ -132,10 +132,9 @@ After the GitOps rollout, run a read-only scan:
 ```sh
 kubectl -n agent exec deploy/t3code -c t3code -- \
   env PATH=/home/coder/.local/bin:/usr/bin:/bin \
-  PYTHONPATH=/tmp/t3-pr-automation/src \
-  python3 -m t3_pr_automation \
+  /tmp/t3-pr-automation/.venv/bin/t3-pr-automation run \
   --config /opt/t3code-runtime/automation.toml \
-  --state /automation-state/state.json --dry-run
+  --state /automation-state/state.json --dry-run --once
 ```
 
 The Sumfeet checkout and GitHub login were verified on the live pod.

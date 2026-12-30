@@ -221,11 +221,13 @@ if git init --quiet "$automation_dir" \
   && timeout 45s git -C "$automation_dir" fetch --quiet --depth=1 \
     git@forgejo.tom-mendy.com:Tom-Mendy/t3-pr-automation.git "$automation_revision" \
   && [ "$(git -C "$automation_dir" rev-parse FETCH_HEAD)" = "$automation_revision" ] \
-  && git -C "$automation_dir" checkout --quiet --detach "$automation_revision"; then
-  PYTHONPATH="$automation_dir/src" python3 -u -m t3_pr_automation \
+  && git -C "$automation_dir" checkout --quiet --detach "$automation_revision" \
+  && UV_PROJECT_ENVIRONMENT="$automation_dir/.venv" \
+    timeout 180s uv sync --project "$automation_dir" --locked --no-dev; then
+  PYTHONUNBUFFERED=1 "$automation_dir/.venv/bin/t3-pr-automation" run \
     --config /opt/t3code-runtime/automation.toml \
     --state /automation-state/state.json &
 else
-  echo "T3 PR Automation could not load its pinned revision." >&2
+  echo "T3 PR Automation could not prepare its pinned revision." >&2
 fi
 exec t3 serve
