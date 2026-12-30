@@ -12,13 +12,17 @@ if [[ ${1:-} == --update ]]; then
   shift
 fi
 if [[ $# == 0 ]]; then
-  set -- t3 codex opencode
+  set -- t3 codex opencode uv
 fi
 for tool in "$@"; do
   case "$tool" in
-    t3) url=https://t3.codes/install.sh; interpreter=sh ;;
-    codex) url=https://chatgpt.com/codex/install.sh; interpreter=sh ;;
-    opencode) url=https://opencode.ai/v2/install; interpreter=bash ;;
+    t3) url=https://t3.codes/install.sh; install_command=(sh) ;;
+    codex) url=https://chatgpt.com/codex/install.sh; install_command=(sh) ;;
+    opencode) url=https://opencode.ai/v2/install; install_command=(bash) ;;
+    uv)
+      url=https://astral.sh/uv/install.sh
+      install_command=(env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh)
+      ;;
     *) printf 'Unknown tool: %s\n' "$tool" >&2; exit 2 ;;
   esac
   if ! "$update" && timeout 15 "$tool" --version >/dev/null 2>&1; then
@@ -30,7 +34,7 @@ for tool in "$@"; do
   curl --fail --show-error --silent --location --connect-timeout 10 \
     --max-time 120 --retry 2 --retry-max-time 180 --retry-all-errors \
     --output "$installer" "$url"
-  timeout 300 "$interpreter" "$installer"
+  timeout 300 "${install_command[@]}" "$installer"
   rm -f "$installer"
   trap - EXIT
   if [[ "$tool" == opencode ]]; then
