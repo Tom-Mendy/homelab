@@ -20,6 +20,7 @@ configMapGenerator:
       - files/bootstrap.py
       - files/remote.py
       - files/projects.py
+      - files/projects.toml
       - files/ready.py
       - files/migrate-servers.py
 # Total number of T3 Code instances.

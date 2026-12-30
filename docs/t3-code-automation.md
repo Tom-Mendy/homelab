@@ -53,7 +53,13 @@ and restart the pod after settings sync. Verify with `t3 connect status`.
 
 ## Add a project
 
-Add a project to `files/automation.toml`. Keep its name stable across
+For the interactive T3 project picker, add the Git clone URL to
+`files/projects.toml`. Each instance registers its own workspace using
+the same origin. This list includes homelab, t3-pr-automation, infrascope,
+Portfolio and AI-tool on Forgejo. It does not enable automatic PR actions.
+
+For GitHub PR automation, add the project to `files/automation.toml`.
+These repositories also appear in T3. Keep the name stable across
 rollouts to preserve PR ownership. The Git URL identifies the repository
 on all servers. SSH and HTTPS URLs for the same GitHub owner and repository
 are equivalent.

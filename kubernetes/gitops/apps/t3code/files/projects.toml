@@ -1,0 +1,8 @@
+# Interactive T3 projects. These repositories do not opt into PR automation.
+repositories = [
+  "git@forgejo.tom-mendy.com:Tom-Mendy/homelab.git",
+  "git@forgejo.tom-mendy.com:Tom-Mendy/t3-pr-automation.git",
+  "git@forgejo.tom-mendy.com:Tom-Mendy/infrascope.git",
+  "git@forgejo.tom-mendy.com:Tom-Mendy/Portfolio.git",
+  "git@forgejo.tom-mendy.com:Tom-Mendy/AI-tool.git",
+]
