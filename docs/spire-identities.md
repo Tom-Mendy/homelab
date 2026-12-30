@@ -49,13 +49,12 @@ JWT-SVID for audience `https://secret.home.tom-mendy.com`, and exchange it at
 
 ## Native AI agent workloads (Coder replacement)
 
-Coder has been decommissioned and replaced by native Flux-managed Deployments in
+Coder has been decommissioned and replaced by native Flux-managed workloads in
 the `agent` namespace (`kubernetes/bootstrap/agents-sync.yaml`):
 
 - **Hermes** (`kubernetes/gitops/apps/hermes/`): ServiceAccount `agent/hermes`,
   static NFS PV `hermes-data-pv` preserving Matrix E2EE state and workspace data,
   OpenBao ESO secret `agent/hermes-matrix`, SPIFFE CSI socket mounted.
 - **T3Code** (`kubernetes/gitops/apps/t3code/`): ServiceAccount `agent/t3code`,
-  the primary retains its NFS-backed T3 Connect identity and SPIFFE
-  selector. StatefulSet workers have separate NFS claims and labels.
-  T3 displays the current Kubernetes node name on each server.
+  every StatefulSet pod uses the same SPIFFE selector. Each ordinal has
+  separate NFS claims. T3 displays the current Kubernetes node name.

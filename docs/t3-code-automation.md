@@ -2,8 +2,8 @@
 
 The homelab deployment runs the private
 [T3 PR Automation](https://forgejo.tom-mendy.com/Tom-Mendy/t3-pr-automation)
-dispatcher in its own Deployment in the `agent` namespace. The original
-`t3code` Deployment and `t3code-worker` StatefulSet run `t3 serve`. Required
+dispatcher in its own Deployment in the `agent` namespace. All T3
+servers run in one StatefulSet named `t3code`. Required
 hostname anti-affinity keeps servers on distinct nodes. Each has separate
 NFS settings and workspace claims, environment ID, SQLite snapshots and
 Git worktrees. T3 displays the current Kubernetes node name on each start.
@@ -18,36 +18,38 @@ server stays Pending and its PRs wait. New PRs can use the surviving server.
 
 ## Rollout and recovery
 
-Back up the existing workspace before cutover. The primary's Recreate
-strategy stops the old dispatcher before the bootstrap init container
-copies `t3-automation/state.json` into `t3code-pool` once. Legacy jobs belong
-to `t3code`. Keep that alias first. The retained RWX pool claim holds
-the authoritative state and a private seed directory with SSH keys,
-GitHub credentials and Antigravity authentication. Protect backups like
-secrets. The seed is a snapshot. Rotate credentials separately on each
-server and update the dispatcher's seed before restarting it. Preserve
-the seed directory when restoring state to prevent legacy reimport.
+The migration Job waits for removal of the old Service and the shutdown
+window before copying the original settings and workspace to new NFS
+claims. The old claims stay read-only during migration. Only `t3code-0`
+waits for the completion marker. If it stays in Init, check the logs of
+`job/t3code-migrate-ordinal-zero` in `agent` before retrying. Do not start
+another server with the same T3 Connect identity.
 
 The dispatcher installs the Forgejo commit in `files/automation-revision`.
-Stop the dispatcher before a rollback. Restore the latest state and
-reconcile worker jobs before resuming single-server operation. The original
-state file is frozen at cutover.
+On startup it translates persisted PR owners to ordinal DNS names under
+the state lock. The first migration saves `state.before-statefulset.json`.
+Stop the dispatcher and reconcile work completed since that backup before
+rolling back. Protect the RWX pool and its backups as secrets. The seed
+holds SSH keys, GitHub credentials, provider authentication and the second
+T3 Connect identity.
 
 ## Scale and connect
 
-Set `replicas[].count` for `t3code-worker` in the app's `kustomization.yaml`
-to the number of extra servers. One yields two servers in total. Kustomize
-copies the count to the dispatcher. Each ordinal gets two retained NFS
-claims and a DNS name such as `t3code-worker-0.t3code-worker`. Replicas
-beyond the eligible node count stay Pending. Before reducing the count,
-drain the highest ordinals. Restoring the count resumes their pinned PRs.
+Set `replicas[].count` for `t3code` in the app's `kustomization.yaml` to the
+total number of servers. One runs `t3code-0`. Two also runs `t3code-1`.
+Kustomize copies this count to the dispatcher. Each ordinal has retained
+NFS settings and workspace claims and stable DNS such as
+`t3code-0.t3code-pods`. Replicas beyond the eligible node count stay Pending.
+Drain the highest ordinals before scaling down. Restoring the count resumes
+their pinned PRs.
 
-The initial migration imports a separately provisioned T3 Connect identity
-from `t3-automation/connect-worker-0` for ordinal zero only. The account
-OAuth token stays on the primary. Keep the identity backup private and
-never restore it on two running servers. For additional ordinals, run
-`t3 connect link --headless` inside the new server, complete sign-in and
-restart the pod after settings sync. Verify with `t3 connect status`.
+Ordinal zero retains the original identity. Ordinal one restores its
+own provisioned link from the private seed on first boot. The account
+OAuth token remains on ordinal zero. The first two pods must report a
+reachable tunnel before joining the Service. Git checkout runs separately
+and retries without blocking the tunnel. To connect further ordinals,
+run `t3 connect link --headless` inside the new server, complete sign-in
+and restart the pod after settings sync. Verify with `t3 connect status`.
 
 ## Add a project
 

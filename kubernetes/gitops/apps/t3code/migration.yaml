@@ -1,0 +1,95 @@
+# Pre-bind the first ordinal so the migration Job and StatefulSet use
+# the same two claims, even when the pod has not been scheduled yet.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: settings-t3code-0
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: nfs-k8s
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: workspace-t3code-0
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: nfs-k8s
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 50Gi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: t3code-migrate-ordinal-zero
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: portfolio-registry-auth
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: harbor.home.tom-mendy.com/homelab/t3code-workspace@sha256:46858b365f399685d74c49cb0d191fcb68f82ecccf7203f6fc0c16d511b140e0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          command:
+            - /bin/bash
+            - -ec
+            - |
+              test ! -f /workspace/.t3-migration-complete || exit 0
+              # Wait for Flux to prune the old Service and allow the full
+              # 120-second termination window for the last sidecar sync.
+              while getent hosts t3code.agent.svc.cluster.local.; do sleep 5; done
+              sleep 130
+              test -s /old-settings/.t3/userdata/environment-id
+              test -s /old-workspace/state/.t3/userdata/statev2.sqlite
+              rsync -rlt --omit-dir-times /old-settings/ /settings/
+              for directory in state workspace-sync t3-automation; do
+                rsync -rlt --omit-dir-times "/old-workspace/$directory/" "/workspace/$directory/"
+              done
+              cmp /old-settings/.t3/userdata/environment-id /settings/.t3/userdata/environment-id
+              cmp /old-workspace/state/.t3/userdata/statev2.sqlite /workspace/state/.t3/userdata/statev2.sqlite
+              touch /workspace/.t3-migration-complete
+          volumeMounts:
+            - name: old-settings
+              mountPath: /old-settings
+              readOnly: true
+            - name: old-workspace
+              mountPath: /old-workspace
+              readOnly: true
+            - name: settings
+              mountPath: /settings
+            - name: workspace
+              mountPath: /workspace
+      volumes:
+        - name: old-settings
+          persistentVolumeClaim:
+            claimName: t3code-settings
+        - name: old-workspace
+          persistentVolumeClaim:
+            claimName: t3code-workspace
+        - name: settings
+          persistentVolumeClaim:
+            claimName: settings-t3code-0
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: workspace-t3code-0
