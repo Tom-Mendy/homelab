@@ -44,8 +44,8 @@ def initialize():
 def main():
     os.umask(0o077)
     pod = socket.gethostname()
-    secondary = pod.startswith("t3code-worker-")
-    host = f"{pod}.t3code-worker" if secondary else "t3code"
+    secondary = pod != "t3code-0"
+    host = f"{pod}.t3code-pods"
     if not secondary and not SEED.exists():
         initialize()
     while not SEED.is_dir():
@@ -60,7 +60,7 @@ def main():
                     shutil.copyfile(source, target)
     link = SEED / "connect-worker-0"
     userdata = HOME / ".t3/userdata"
-    if pod == "t3code-worker-0" and link.is_dir() and not (userdata / "environment-id").exists():
+    if pod == "t3code-1" and link.is_dir() and not (userdata / "environment-id").exists():
         shutil.copytree(link, userdata, dirs_exist_ok=True)
     SSH.mkdir(exist_ok=True)
     # Each pod publishes its SSH host key before becoming a Service endpoint.

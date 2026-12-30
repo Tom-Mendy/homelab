@@ -1,9 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: t3code
+  name: t3code-pods
   namespace: agent
 spec:
+  clusterIP: None
   selector:
     app.kubernetes.io/name: t3code
   ports:

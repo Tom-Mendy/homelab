@@ -5,10 +5,11 @@ resources:
   - storage.yaml
   - rbac.yaml
   - server
-  - worker
-  - automation.yaml
+  - legacy/deployment.yaml
+  - legacy/service.yaml
+  - legacy/automation.yaml
 configMapGenerator:
-  - name: t3code-runtime-scripts
+  - name: t3code-server-runtime
     files:
       - files/entrypoint.sh
       - files/settings-sync.py
@@ -19,18 +20,25 @@ configMapGenerator:
       - files/automation.sh
       - files/bootstrap.py
       - files/remote.py
-# Additional T3 servers beyond the original deployment.
-replicas:
-  - name: t3code-worker
-    count: 1
-replacements:
-  - source:
+      - files/ready.py
+      - files/migrate-servers.py
+  - name: t3code-runtime-scripts
+    files:
+      - legacy/files/entrypoint.sh
+      - files/settings-sync.py
+      - files/prepare-runtime.py
+      - files/install-tools.sh
+      - files/automation-revision
+      - files/automation.toml
+      - legacy/files/automation.sh
+      - legacy/files/bootstrap.py
+      - files/remote.py
+# Bring up ordinal one and verify its tunnel before moving ordinal zero.
+patches:
+  - target:
       kind: StatefulSet
-      name: t3code-worker
-      fieldPath: spec.replicas
-    targets:
-      - select:
-          kind: Deployment
-          name: t3-pr-automation
-        fieldPaths:
-          - spec.template.spec.containers.[name=dispatcher].env.[name=WORKER_COUNT].value
+      name: t3code
+    patch: |-
+      - op: add
+        path: /spec/ordinals
+        value: {start: 1}

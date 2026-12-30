@@ -217,18 +217,30 @@ if [ -f "$HOME/.t3/service.env" ]; then
 fi
 
 t3 environment name "$NODE_NAME"
-if [[ $(hostname) == t3code-worker-* ]]; then
+# Repository availability must never block T3 Connect or the interactive UI.
+(
   project="$HOME/Projects/sumfeet"
-  if [[ ! -d "$project/.git" ]]; then
-    git clone git@github.com:MrAmarok/sumfeet.git "$project"
-  fi
-  (
-    until t3 thread list --project "$project" --json >/dev/null 2>&1; do
-      t3 project add "$project" && break
-      sleep 10
-    done
-  ) &
-fi
+  export GIT_TERMINAL_PROMPT=0
+  until [[ -d "$project/.git" ]]; do
+    stage=$(mktemp -d "$HOME/.sumfeet-XXXXXXXX")
+    if timeout 300 git clone --single-branch git@github.com:MrAmarok/sumfeet.git "$stage/repo" ||
+       timeout 300 git -c credential.helper='!gh auth git-credential' clone --single-branch \
+         https://github.com/MrAmarok/sumfeet.git "$stage/https"; then
+      if [[ -d "$stage/https/.git" ]]; then
+        gh auth setup-git --hostname github.com
+        mv -T "$stage/https" "$project" || true
+      else
+        mv -T "$stage/repo" "$project" || true
+      fi
+    fi
+    rm -rf "$stage"
+    [[ -d "$project/.git" ]] || sleep 60
+  done
+  until t3 thread list --project "$project" --json >/dev/null 2>&1; do
+    t3 project add "$project" && break
+    sleep 10
+  done
+) &
 
 /usr/sbin/sshd -f /dev/null -p 2222 -h "$HOME/.ssh/pool_host" \
   -o PidFile=/tmp/pool-sshd.pid -o AuthenticationMethods=publickey \
