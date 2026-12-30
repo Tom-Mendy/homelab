@@ -53,13 +53,15 @@ and restart the pod after settings sync. Verify with `t3 connect status`.
 
 ## Add a project
 
-Register the same checkout on all servers and add its Git remote to
-the dispatcher's metadata setup in `files/automation.sh`. Update
-`files/automation.toml` with the project settings.
+Add a project to `files/automation.toml`. Keep its name stable across
+rollouts to preserve PR ownership. The Git URL identifies the repository
+on all servers. SSH and HTTPS URLs for the same GitHub owner and repository
+are equivalent.
 
 ```toml
 [[projects]]
 name = "sumfeet"
+git_url = "git@github.com:MrAmarok/sumfeet.git"
 max_active_per_server = 3
 include_drafts = true
 backfill = true
@@ -74,11 +76,12 @@ name = "gemini-4-neon"
 options.thought_level = "medium"
 ```
 
-By default, the name resolves to `/home/coder/Projects/<name>`. Set `path` to
-the registered checkout's absolute path if its folder has a different name.
-The dispatcher discovers the GitHub repository from `origin`; set `remote`
-when the project uses a different Git remote. The example uses Gemini Neon
-with Medium reasoning effort.
+Each T3 server finds a matching Git remote under `~/Projects`, clones a
+missing repository and registers the checkout with T3. The default remote
+is `origin`. If a different repository occupies the destination or several
+checkouts match without a preferred folder, resolve the conflict on that
+server. The dispatcher has no project checkout. It resolves the Git URL
+over SSH and checks the remote before assigning work to each server.
 
 The pod polls GitHub every two minutes. Sumfeet monitors all open PRs
 for conflicts and CI failures, including drafts and forks. Code review
@@ -187,8 +190,8 @@ kubectl -n agent get pods -l t3-server=true -o wide
 kubectl -n agent exec deploy/t3-pr-automation -- bash -ec '
 . /tmp/servers.env
 for host in $T3_SSH_SERVERS; do
-  ssh "$host" \
-    t3 thread list --project /home/coder/Projects/sumfeet --json >/dev/null
+  path=$(ssh "$host" t3-project-path git@github.com:MrAmarok/sumfeet.git)
+  ssh "$host" t3 thread list --project "$path" --json >/dev/null
 done'
 ```
 
