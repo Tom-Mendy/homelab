@@ -2,6 +2,7 @@ poll_seconds = 120
 
 [[projects]]
 name = "sumfeet"
+max_active_per_server = 3
 include_drafts = true
 backfill = true
 submit_reviews = true

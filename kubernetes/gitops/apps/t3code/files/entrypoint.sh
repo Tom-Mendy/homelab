@@ -215,19 +215,25 @@ if [ -f "$HOME/.t3/service.env" ]; then
   . "$HOME/.t3/service.env"
   set +a
 fi
-automation_dir="/tmp/t3-pr-automation"
-automation_revision="$(cat /opt/t3code-runtime/automation-revision)"
-if git init --quiet "$automation_dir" \
-  && timeout 45s git -C "$automation_dir" fetch --quiet --depth=1 \
-    git@forgejo.tom-mendy.com:Tom-Mendy/t3-pr-automation.git "$automation_revision" \
-  && [ "$(git -C "$automation_dir" rev-parse FETCH_HEAD)" = "$automation_revision" ] \
-  && git -C "$automation_dir" checkout --quiet --detach "$automation_revision" \
-  && UV_PROJECT_ENVIRONMENT="$automation_dir/.venv" \
-    timeout 180s uv sync --project "$automation_dir" --locked --no-dev; then
-  PYTHONUNBUFFERED=1 "$automation_dir/.venv/bin/t3-pr-automation" run \
-    --config /opt/t3code-runtime/automation.toml \
-    --state /automation-state/state.json &
-else
-  echo "T3 PR Automation could not prepare its pinned revision." >&2
+
+t3 environment name "$NODE_NAME"
+if [[ $(hostname) == t3code-worker-* ]]; then
+  project="$HOME/Projects/sumfeet"
+  if [[ ! -d "$project/.git" ]]; then
+    git clone git@github.com:MrAmarok/sumfeet.git "$project"
+  fi
+  (
+    until t3 thread list --project "$project" --json >/dev/null 2>&1; do
+      t3 project add "$project" && break
+      sleep 10
+    done
+  ) &
 fi
+
+/usr/sbin/sshd -f /dev/null -p 2222 -h "$HOME/.ssh/pool_host" \
+  -o PidFile=/tmp/pool-sshd.pid -o AuthenticationMethods=publickey \
+  -o AuthorizedKeysFile=.ssh/pool_authorized_keys -o StrictModes=no \
+  -o DisableForwarding=yes -o PermitTTY=no -o AllowUsers=coder \
+  -o "ForceCommand=/usr/bin/python3 /opt/t3code-runtime/remote.py" \
+  -o "SetEnv=PATH=$PATH"
 exec t3 serve

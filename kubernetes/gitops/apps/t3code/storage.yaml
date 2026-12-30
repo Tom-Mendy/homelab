@@ -44,3 +44,17 @@ spec:
   resources:
     requests:
       storage: 50Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: t3code-pool
+  namespace: agent
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  storageClassName: nfs-k8s
+  accessModes: [ReadWriteMany]
+  resources:
+    requests:
+      storage: 2Gi

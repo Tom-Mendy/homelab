@@ -4,7 +4,9 @@ namespace: agent
 resources:
   - storage.yaml
   - rbac.yaml
-  - deployment.yaml
+  - server
+  - worker
+  - automation.yaml
 configMapGenerator:
   - name: t3code-runtime-scripts
     files:
@@ -14,3 +16,21 @@ configMapGenerator:
       - files/install-tools.sh
       - files/automation-revision
       - files/automation.toml
+      - files/automation.sh
+      - files/bootstrap.py
+      - files/remote.py
+# Additional T3 servers beyond the original deployment.
+replicas:
+  - name: t3code-worker
+    count: 1
+replacements:
+  - source:
+      kind: StatefulSet
+      name: t3code-worker
+      fieldPath: spec.replicas
+    targets:
+      - select:
+          kind: Deployment
+          name: t3-pr-automation
+        fieldPaths:
+          - spec.template.spec.containers.[name=dispatcher].env.[name=WORKER_COUNT].value

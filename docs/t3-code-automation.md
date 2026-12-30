@@ -2,23 +2,63 @@
 
 The homelab deployment runs the private
 [T3 PR Automation](https://forgejo.tom-mendy.com/Tom-Mendy/t3-pr-automation)
-dispatcher alongside T3 on `t3code-pod` in the `agent` namespace. The pod
-fetches the commit pinned in
-`kubernetes/gitops/apps/t3code/files/automation-revision` with its existing
-Forgejo SSH identity. At startup, `uv` installs the locked runtime dependencies
-in `/tmp/t3-pr-automation/.venv`, and the pod starts the dispatcher with `run`.
-Its configuration lives in
-`kubernetes/gitops/apps/t3code/files/automation.toml`, and its state survives
-pod replacement on the existing NFS-backed workspace claim.
+dispatcher in its own Deployment in the `agent` namespace. The original
+`t3code` Deployment and `t3code-worker` StatefulSet run `t3 serve`. Required
+hostname anti-affinity keeps servers on distinct nodes. Each has separate
+NFS settings and workspace claims, environment ID, SQLite snapshots and
+Git worktrees. T3 displays the current Kubernetes node name on each start.
+SSH routing uses stable pod DNS even after a move.
+
+The dispatcher uses SSH to run the T3 CLI and Git on the selected server.
+GitHub polling and review publication run in the dispatcher. Each poll
+counts active Sumfeet threads, reserves capacity as it sends work and
+defers new turns at three per server. The count excludes other projects.
+Existing PRs stay on their recorded server. If only one node remains, one
+server stays Pending and its PRs wait. New PRs can use the surviving server.
+
+## Rollout and recovery
+
+Back up the existing workspace before cutover. The primary's Recreate
+strategy stops the old dispatcher before the bootstrap init container
+copies `t3-automation/state.json` into `t3code-pool` once. Legacy jobs belong
+to `t3code`. Keep that alias first. The retained RWX pool claim holds
+the authoritative state and a private seed directory with SSH keys,
+GitHub credentials and Antigravity authentication. Protect backups like
+secrets. The seed is a snapshot. Rotate credentials separately on each
+server and update the dispatcher's seed before restarting it. Preserve
+the seed directory when restoring state to prevent legacy reimport.
+
+The dispatcher installs the Forgejo commit in `files/automation-revision`.
+Stop the dispatcher before a rollback. Restore the latest state and
+reconcile worker jobs before resuming single-server operation. The original
+state file is frozen at cutover.
+
+## Scale and connect
+
+Set `replicas[].count` for `t3code-worker` in the app's `kustomization.yaml`
+to the number of extra servers. One yields two servers in total. Kustomize
+copies the count to the dispatcher. Each ordinal gets two retained NFS
+claims and a DNS name such as `t3code-worker-0.t3code-worker`. Replicas
+beyond the eligible node count stay Pending. Before reducing the count,
+drain the highest ordinals. Restoring the count resumes their pinned PRs.
+
+The initial migration imports a separately provisioned T3 Connect identity
+from `t3-automation/connect-worker-0` for ordinal zero only. The account
+OAuth token stays on the primary. Keep the identity backup private and
+never restore it on two running servers. For additional ordinals, run
+`t3 connect link --headless` inside the new server, complete sign-in and
+restart the pod after settings sync. Verify with `t3 connect status`.
 
 ## Add a project
 
-Register the checkout in T3 Code on the pod, then append a project entry to
-the dispatcher config:
+Register the same checkout on all servers and add its Git remote to
+the dispatcher's metadata setup in `files/automation.sh`. Update
+`files/automation.toml` with the project settings.
 
 ```toml
 [[projects]]
 name = "sumfeet"
+max_active_per_server = 3
 include_drafts = true
 backfill = true
 submit_reviews = true
@@ -103,19 +143,19 @@ the current GitHub PR and publishes the result. Inspect the persisted task
 status after rollout:
 
 ```sh
-kubectl -n agent exec deploy/t3code -c t3code -- \
+kubectl -n agent exec deploy/t3-pr-automation -c dispatcher -- \
   /tmp/t3-pr-automation/.venv/bin/t3-pr-automation status \
-  --state /automation-state/state.json
+  --state /pool/state.json
 ```
 
 ## Quota reports
 
 Open **Usage → Limits** in T3 for the provider gauges. For pacing in machine-
-readable JSON, run this command on the T3 pod:
+readable JSON, run this command on the dispatcher for the primary server.
 
 ```sh
-kubectl -n agent exec deploy/t3code -c t3code -- \
-  env PATH=/home/coder/.local/bin:/usr/bin:/bin \
+kubectl -n agent exec deploy/t3-pr-automation -c dispatcher -- \
+  bash -c '. /tmp/servers.env && exec "$@"' -- \
   /tmp/t3-pr-automation/.venv/bin/t3-pr-automation quotas
 ```
 
@@ -130,15 +170,25 @@ report unknown pace. Historical quota threads remain available in T3.
 After the GitOps rollout, run a read-only scan:
 
 ```sh
-kubectl -n agent exec deploy/t3code -c t3code -- \
-  env PATH=/home/coder/.local/bin:/usr/bin:/bin \
+kubectl -n agent exec deploy/t3-pr-automation -c dispatcher -- \
+  bash -c '. /tmp/servers.env && exec "$@"' -- \
   /tmp/t3-pr-automation/.venv/bin/t3-pr-automation run \
   --config /opt/t3code-runtime/automation.toml \
-  --state /automation-state/state.json --dry-run --once
+  --state /pool/state.json --dry-run --once
 ```
 
-The Sumfeet checkout and GitHub login were verified on the live pod.
-The quota scan returned weekly windows for Codex and Antigravity.
+Check placement and connectivity from the dispatcher. Confirm distinct
+nodes, successful listings and provider sign-in on all servers.
+
+```sh
+kubectl -n agent get pods -l t3-server=true -o wide
+kubectl -n agent exec deploy/t3-pr-automation -- bash -ec '
+. /tmp/servers.env
+for host in $T3_SSH_SERVERS; do
+  ssh "$host" \
+    t3 thread list --project /home/coder/Projects/sumfeet --json >/dev/null
+done'
+```
 
 [T3 outside agents](https://t3.codes/docs/outside-agents) ·
 [T3 usage and quota sources](https://t3.codes/docs/usage)

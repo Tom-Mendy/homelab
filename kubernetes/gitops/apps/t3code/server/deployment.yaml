@@ -16,10 +16,20 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: t3code
+        t3-server: "true"
     spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  t3-server: "true"
       # Preserve the exact machine hostname across Pod recreations for t3connect pairing.
       hostname: t3code-pod
+      # Use the node name for display only. DNS and state use stable pod identities.
       automountServiceAccountToken: false
+      enableServiceLinks: false
       serviceAccountName: t3code
       terminationGracePeriodSeconds: 120
       imagePullSecrets:
@@ -93,8 +103,31 @@ spec:
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
+        - name: bootstrap
+          image: harbor.home.tom-mendy.com/homelab/t3code-workspace@sha256:46858b365f399685d74c49cb0d191fcb68f82ecccf7203f6fc0c16d511b140e0
+          command: ["python3", "/opt/t3code-runtime/bootstrap.py"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: home
+              mountPath: /home/coder
+            - name: runtime-scripts
+              mountPath: /opt/t3code-runtime
+              readOnly: true
+            - name: pool
+              mountPath: /pool
+            - name: workspace
+              mountPath: /legacy
+              subPath: t3-automation
+              readOnly: true
       containers:
         - name: t3code
+          readinessProbe:
+            tcpSocket:
+              port: 2222
+            periodSeconds: 10
           image: harbor.home.tom-mendy.com/homelab/t3code-workspace@sha256:46858b365f399685d74c49cb0d191fcb68f82ecccf7203f6fc0c16d511b140e0
           imagePullPolicy: IfNotPresent
           command:
@@ -109,6 +142,10 @@ spec:
           env:
             - name: HOME
               value: /home/coder
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
             - name: T3CODE_SERVER_BROWSER_SANDBOX
               value: "0"
             - name: BUILDAH_ISOLATION
@@ -132,13 +169,13 @@ spec:
             - name: runtime-scripts
               mountPath: /opt/t3code-runtime
               readOnly: true
-            - name: workspace
-              mountPath: /automation-state
-              subPath: t3-automation
             - name: spiffe-workload-api
               mountPath: /run/spire/sockets
               readOnly: true
       volumes:
+        - name: pool
+          persistentVolumeClaim:
+            claimName: t3code-pool
         - name: home
           emptyDir:
             sizeLimit: 40Gi
