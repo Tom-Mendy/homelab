@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wireguard-relay
+  labels:
+    pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: wireguard-relay-dns
+  namespace: wireguard-relay
+data:
+  Corefile: |
+    .:1053 {
+      errors
+      forward . 10.0.0.71
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wireguard-relay
+  namespace: wireguard-relay
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wireguard-relay
+  template:
+    metadata:
+      labels:
+        app: wireguard-relay
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 5
+      initContainers:
+        - name: enable-forwarding
+          image: lscr.io/linuxserver/wireguard:1.0.20250521
+          command: ["sysctl", "-w", "net.ipv4.ip_forward=1"]
+          securityContext:
+            privileged: true
+      containers:
+        - name: relay
+          image: lscr.io/linuxserver/wireguard:1.0.20250521
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              ip link delete wg-relay 2>/dev/null || true
+              iptables -F INPUT
+              iptables -F FORWARD
+              iptables -t nat -F PREROUTING
+              iptables -t nat -F POSTROUTING
+              ip link add wg-relay type wireguard
+              wg setconf wg-relay /config/relay.conf
+              ip address add 10.253.81.2/24 dev wg-relay
+              iptables -A INPUT -i wg-relay -p udp --dport 1053 -m conntrack --ctorigdst 10.0.0.71 --ctorigdstport 53 -j ACCEPT
+              iptables -A INPUT -i wg-relay -j DROP
+              iptables -A INPUT -p udp --dport 1053 -j DROP
+              iptables -A INPUT -p tcp --dport 1053 -j DROP
+              iptables -P FORWARD DROP
+              iptables -A FORWARD -i eth0 -o wg-relay -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+              for client in 10.253.81.3 10.253.81.4; do
+                for host in 10.0.0.1 10.0.0.11 10.0.0.21 10.0.0.22 10.0.0.23 192.168.1.254; do
+                  iptables -A FORWARD -i wg-relay -o eth0 -s "$client" -d "$host" -j ACCEPT
+                done
+                iptables -A FORWARD -i wg-relay -o eth0 -s "$client" -d 10.0.0.70 -p tcp --dport 443 -j ACCEPT
+                iptables -t nat -A PREROUTING -i wg-relay -s "$client" -d 10.0.0.71 -p udp --dport 53 -j REDIRECT --to-ports 1053
+              done
+              iptables -t nat -A POSTROUTING -s 10.253.81.0/24 -o eth0 -j MASQUERADE
+              ip link set wg-relay up
+              exec sleep infinity
+          readinessProbe:
+            exec:
+              command: ["ip", "link", "show", "up", "dev", "wg-relay"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_ADMIN"]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+        - name: dns
+          image: registry.k8s.io/coredns/coredns:v1.14.7
+          args: ["-conf", "/etc/relay-dns/Corefile"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - name: dns-config
+              mountPath: /etc/relay-dns
+              readOnly: true
+      volumes:
+        - name: dns-config
+          configMap:
+            name: wireguard-relay-dns
+        - name: config
+          secret:
+            secretName: wireguard-relay
+            defaultMode: 256
